@@ -99,3 +99,63 @@ lint:
 # Print the version that would be stamped (for debugging)
 print-version:
     @echo {{version}}
+
+# Run tests with the race detector (same as CI)
+race:
+    go test -race ./...
+
+# Install the harness git hooks (once per clone)
+init:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git config core.hooksPath .harness/git-hooks
+    chmod +x .harness/git-hooks/pre-commit .harness/git-hooks/commit-msg
+    echo "hooks installed: core.hooksPath -> .harness/git-hooks"
+
+# Run the full harness verification (0 ERROR required to deliver)
+check:
+    python3 .harness/scripts/verify.py
+
+# Raw JSON verification output
+check-json:
+    python3 .harness/scripts/verify.py --json
+
+# Strong entry for the slow scopes: verification + race + vet + lint
+check-test: check
+    go test -race ./...
+    go vet ./...
+    golangci-lint run
+
+# Regenerate derived data only (index); re-runs verification afterwards
+fix:
+    python3 .harness/scripts/gen_guide.py
+    python3 .harness/scripts/verify.py
+
+# Run the real toolchain and write impl/test evidence with commit + at
+evidence:
+    python3 .harness/scripts/evidence.py
+
+# Reverse tests: one deliberate violation per scope + commit message checks
+selftest:
+    python3 tests/reverse.py
+    python3 tests/commit_msg.py
+
+# Head-over-head comparison: ERROR counts of HEAD~1 vs this round
+round:
+    python3 .harness/scripts/round.py
+
+# Retro fact board: numbers first, prose second
+retro:
+    python3 .harness/scripts/retro.py
+
+# Validate retro columns and ticket board
+retro-check:
+    python3 .harness/scripts/retro_check.py
+
+# Open a task worktree: sibling <repo>-wt/<id>, branch task/<id>
+task-new TASK:
+    python3 .harness/scripts/wt.py new {{TASK}}
+
+# Finish a task worktree: clean -> merged -> remove
+task-done TASK:
+    python3 .harness/scripts/wt.py finish {{TASK}}

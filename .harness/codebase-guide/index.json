@@ -1,0 +1,282 @@
+{
+  "generated_by": ".harness/scripts/gen_guide.py",
+  "depth": 2,
+  "entries": [
+    {
+      "path": ".github",
+      "kind": "dir"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "kind": "file"
+    },
+    {
+      "path": ".github/workflows",
+      "kind": "dir"
+    },
+    {
+      "path": ".golangci.yml",
+      "kind": "file"
+    },
+    {
+      "path": ".goreleaser.yaml",
+      "kind": "file"
+    },
+    {
+      "path": ".harness",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/INDEX.md",
+      "kind": "file"
+    },
+    {
+      "path": ".harness/accepted.json",
+      "kind": "file"
+    },
+    {
+      "path": ".harness/codebase-guide",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/config.json",
+      "kind": "file"
+    },
+    {
+      "path": ".harness/deliverables",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/git-hooks",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/memory",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/scripts",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/specs",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/stack-templates",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/tasks",
+      "kind": "dir"
+    },
+    {
+      "path": ".harness/workflow",
+      "kind": "dir"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "file"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "kind": "file"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "kind": "file"
+    },
+    {
+      "path": "MISSION.md",
+      "kind": "file"
+    },
+    {
+      "path": "README.md",
+      "kind": "file"
+    },
+    {
+      "path": "cmd",
+      "kind": "dir"
+    },
+    {
+      "path": "cmd/neo",
+      "kind": "dir"
+    },
+    {
+      "path": "docs",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/design",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/developer",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/parallel-execution-ui",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/parallel-subagents",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/parallel-tool-calls",
+      "kind": "dir"
+    },
+    {
+      "path": "docs/performance.md",
+      "kind": "file"
+    },
+    {
+      "path": "docs/release.md",
+      "kind": "file"
+    },
+    {
+      "path": "docs/robust-core-plan.md",
+      "kind": "file"
+    },
+    {
+      "path": "install.sh",
+      "kind": "file"
+    },
+    {
+      "path": "internal",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/agent",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/approval",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/atomicfile",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/auth",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/compact",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/config",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/llm",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/logx",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/profile",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/projectctx",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/session",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/skills",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/subagent",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/tools",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/tui",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/workflow",
+      "kind": "dir"
+    },
+    {
+      "path": "internal/workspace",
+      "kind": "dir"
+    },
+    {
+      "path": "lefthook.yml",
+      "kind": "file"
+    },
+    {
+      "path": "neo.yaml",
+      "kind": "file"
+    },
+    {
+      "path": "scripts",
+      "kind": "dir"
+    },
+    {
+      "path": "scripts/performance.sh",
+      "kind": "file"
+    },
+    {
+      "path": "scripts/sandbox.sh",
+      "kind": "file"
+    },
+    {
+      "path": "skills",
+      "kind": "dir"
+    },
+    {
+      "path": "tests",
+      "kind": "dir"
+    },
+    {
+      "path": "tests/commit_msg.py",
+      "kind": "file"
+    },
+    {
+      "path": "tests/reverse.py",
+      "kind": "file"
+    },
+    {
+      "path": "website",
+      "kind": "dir"
+    },
+    {
+      "path": "website/README.md",
+      "kind": "file"
+    },
+    {
+      "path": "website/package.json",
+      "kind": "file"
+    },
+    {
+      "path": "website/public",
+      "kind": "dir"
+    },
+    {
+      "path": "website/scripts",
+      "kind": "dir"
+    },
+    {
+      "path": "website/src",
+      "kind": "dir"
+    },
+    {
+      "path": "website/tsconfig.json",
+      "kind": "file"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {
+      "id": "T-201",
+      "title": "修反向测试：模板夹具 sample/ 断裂，selftest 一进 layout 就崩",
+      "owner": "thooh",
+      "stage": "impl",
+      "status": "done",
+      "updated": "2026-10-29"
+    },
+    {
+      "id": "T-202",
+      "title": "清模板占位：看板假任务（订单/退款）与 INDEX 引用的 D-7 缺档",
+      "owner": "thooh",
+      "stage": "impl",
+      "status": "done",
+      "updated": "2026-10-29"
+    },
+    {
+      "id": "T-203",
+      "title": "layout 存量 158 条（LAY006 x157 + LAY009 x1）清零后注册 verify",
+      "owner": "thooh",
+      "stage": "impl",
+      "status": "todo",
+      "updated": "2026-10-29"
+    },
+    {
+      "id": "T-204",
+      "title": "runtime 存量 12 条（RUNT003 x8 + RUNT001 x2 + RUNT004/RUNT008 各 1）清零后注册 verify",
+      "owner": "thooh",
+      "stage": "impl",
+      "status": "todo",
+      "updated": "2026-10-29"
+    }
+  ]
+}

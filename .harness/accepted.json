@@ -1,0 +1,11 @@
+[
+  {
+    "scope": "test",
+    "path": "internal/llm/llmtest",
+    "fingerprint": "TST001:包内没有 _test.go：导出行为必须有测试",
+    "count": 1,
+    "reason": "测试替身包（Text / ToolUse 两个构造函数）：给它写断言等于断言它自己，真实调用方在 internal/agent、internal/tools 的测试里覆盖。等 TST002 覆盖率按 include 口径真跑起来再撤这条豁免。",
+    "owner": "thooh",
+    "review_by": "2027-04-29"
+  }
+]

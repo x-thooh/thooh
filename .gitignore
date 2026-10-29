@@ -7,3 +7,6 @@
 /.codex-worktrees/
 /.neo/events.jsonl
 /.neo/eval-results/
+
+# harness 证据与门记录（本地状态，不入库）
+.harness/deliverables/
