@@ -107,6 +107,6 @@ matters most, since it is paid in every mode.
 
 - `cmd/neo/main.go`: chat startup and prompt assembly.
 - `internal/projectctx`: AGENTS.md discovery and rendering.
-- `internal/phase`: default and configured named prompts.
+- `internal/skills/defaults`: default and configured named prompts.
 - `internal/skills`: skill catalog and expansion.
 - `internal/llm/provider.go`: `SystemBlock`.
