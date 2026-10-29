@@ -185,12 +185,12 @@ func (p *part) UnmarshalJSON(data []byte) error {
 }
 
 // MarshalJSON emits a preserved response part unchanged when it is replayed.
-func (p part) MarshalJSON() ([]byte, error) {
+func (p *part) MarshalJSON() ([]byte, error) {
 	if len(p.Raw) > 0 {
 		return p.Raw, nil
 	}
 	type wirePart part
-	return json.Marshal(wirePart(p))
+	return json.Marshal(wirePart(*p))
 }
 
 type inlineData struct {

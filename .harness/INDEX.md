@@ -6,10 +6,10 @@
 ```yaml
 # 不声明 conformance 级别：只借「声明即承诺」，不取累计分级
 rules_version: 2026-10-29
-scopes_live: [baseline, conf, contract, design, docs, gates, impl, notes, release, review, test, worktree]
-scopes_todo: [layout, runtime]
+scopes_live: [baseline, conf, contract, design, docs, gates, impl, notes, release, review, runtime, test, worktree]
+scopes_todo: [layout]
 skills_declared: []
-unanchored_rules: 5
+unanchored_rules: 3
 ```
 
 ## scopes_todo 是什么

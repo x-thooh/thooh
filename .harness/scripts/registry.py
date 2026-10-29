@@ -16,6 +16,7 @@ from scopes import (
     notes,
     release,
     review,
+    runtime,
     test,
     worktree,
 )
@@ -23,9 +24,9 @@ from scopes import (
 # 顺序 = 跑的顺序（输出还会按 severity/scope/line/code 再排序）
 #
 # 上线范围按「先窄后宽」（gate-rollout §1）：只注册当场跑得绿的 scope。
-# `layout` 与 `runtime` 的实现在 `scopes/` 里但**不注册**——它们对现状仓库报 170 条
-# （157 条是导出符号的 doc 注释风格，12 条是 `%w`/panic 等代码行为）。一次铺满只会逼人
-# 把额度调到刚好不报，门禁从上线那天起就是装饰。
+# `layout` 的实现在 `scopes/` 里但**不注册**——它对现状仓库报 158 条（157 条是导出符号
+# 的 doc 注释风格，1 条是 receiver 指针/值混用）。一次铺满只会逼人把额度调到刚好不报，
+# 门禁从上线那天起就是装饰。
 # 缺口挂在 `.harness/INDEX.md` 的 scopes_todo、`specs/standards.md` 的 TODO 列，以及
 # `AGENTS.md` 各条规则标注的真实强度来源（CI 与人工评审）；分批收紧见 decisions.md D-7。
 # 未注册不等于删除：文件在、判据在，注册的前提是先修到 0 违规并补一条反向样本。
@@ -41,5 +42,6 @@ SCOPES = (
     release,
     notes,
     worktree,
+    runtime,
     baseline,
 )

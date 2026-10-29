@@ -8,7 +8,6 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/skills"
 	"github.com/owainlewis/neo/internal/workflow"
 )
 
@@ -97,7 +96,7 @@ func TestWorkflowCreateAppendsChecklistBlockAndReportsProgress(t *testing.T) {
 
 func TestSkillLabelStaysAheadOfWorkflowProgress(t *testing.T) {
 	m := makeTestModel()
-	m.skills = skills.Defaults()
+	m.skills = testSkills(t)
 	cmd := m.handleSlashCommand("/review")
 	if cmd == nil {
 		t.Fatal("expected review skill to start")

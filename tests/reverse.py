@@ -688,6 +688,38 @@ def main():
             probe_pkg('// Boom panics on purpose.\nfunc Boom() {\n\tpanic("boom")\n}\n'),
         ),
     )
+    reverse_case(
+        "runtime: fmt.Errorf 丢掉错误链",
+        "runtime",
+        "RUNT003",
+        lambda root: probe_go(
+            root,
+            probe_pkg(
+                'import "fmt"\n\n'
+                "// Wrap loses the chain.\n"
+                'func Wrap(err error) error { return fmt.Errorf("read: %v", err) }\n'
+            ),
+        ),
+    )
+    reverse_case(
+        "runtime: if err != nil 后直接 return nil",
+        "runtime",
+        "RUNT004",
+        lambda root: probe_go(
+            root,
+            probe_pkg(
+                'import "errors"\n\n'
+                "// Swallow hides a local failure.\n"
+                "func Swallow() error {\n"
+                '\terr := errors.New("boom")\n'
+                "\tif err != nil {\n"
+                "\t\treturn nil\n"
+                "\t}\n"
+                "\treturn nil\n"
+                "}\n"
+            ),
+        ),
+    )
     # 误报守卫：code_lines 保留字面量原文（RUNT008 要读它），所以「禁调用」类
     # 断言必须自己抹掉字面量。下面几条都不该报——它们只是文案。
     clean_case(
@@ -700,6 +732,41 @@ def main():
                 'var _ = "log.Fatal( 也不许"\n'
                 'var _ = "context.Background() 不是调用"\n'
                 'var _ = "time.Sleep( 只是文案"\n'
+            ),
+        ),
+    )
+    clean_case(
+        "runtime: 外层结构体的 err 字段不是被包装的错误",
+        "runtime",
+        lambda root: probe_go(
+            root,
+            probe_pkg(
+                'import "fmt"\n\n'
+                "type box struct{ err error }\n\n"
+                "// Notice formats a message; it wraps nothing.\n"
+                'func Notice(name string) box { return box{err: fmt.Errorf("%s is unavailable", name)} }\n'
+            ),
+        ),
+    )
+    clean_case(
+        "runtime: 回调入参 err 跳过一项不是吞错",
+        "runtime",
+        lambda root: probe_go(
+            root,
+            probe_pkg(
+                'import (\n\t"io/fs"\n\t"path/filepath"\n)\n\n'
+                "// Collect walks root, skipping entries it cannot read.\n"
+                "func Collect(root string) ([]string, error) {\n"
+                "\tvar out []string\n"
+                "\terr := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {\n"
+                "\t\tif err != nil {\n"
+                "\t\t\treturn nil\n"
+                "\t\t}\n"
+                "\t\tout = append(out, path)\n"
+                "\t\treturn nil\n"
+                "\t})\n"
+                "\treturn out, err\n"
+                "}\n"
             ),
         ),
     )

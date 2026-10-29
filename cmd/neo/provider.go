@@ -46,7 +46,7 @@ func checkedProvider(ctx context.Context, cfg *config.Config, name string) (llm.
 			return nil, err
 		}
 		if _, err := auth.NewTokenSource(store, auth.ProviderOpenAICodex).Token(ctx); err != nil {
-			return nil, fmt.Errorf("OpenAI subscription credentials: %w", err)
+			return nil, fmt.Errorf("load OpenAI subscription credentials: %w", err)
 		}
 	}
 	return newProvider(cfg, name)

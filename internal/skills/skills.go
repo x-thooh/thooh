@@ -39,21 +39,25 @@ const fileName = "SKILL.md"
 var defaultsFS embed.FS
 
 // Defaults returns fresh copies of the built-in skills in product order.
-func Defaults() []Skill {
+//
+// The error is only reachable when the embedded assets are inconsistent with the
+// embed directive (a build-time mistake, not a user-facing condition). Returning
+// it keeps the failure in main's hands instead of panicking inside a library.
+func Defaults() ([]Skill, error) {
 	var out []Skill
 	for _, name := range []string{"design", "plan", "build", "review"} {
 		path := "defaults/" + name + ".md"
 		b, err := fs.ReadFile(defaultsFS, path)
 		if err != nil {
-			panic("skills: missing embedded default " + path)
+			return nil, fmt.Errorf("skills: missing embedded default %s: %w", path, err)
 		}
 		s, err := parseSkill(name, b, "builtin:"+name)
 		if err != nil {
-			panic("skills: " + err.Error())
+			return nil, fmt.Errorf("skills: %s: %w", name, err)
 		}
 		out = append(out, s)
 	}
-	return out
+	return out, nil
 }
 
 // Skill is one discovered skill: how it's invoked, what it's for, and the body
@@ -80,7 +84,10 @@ type Skill struct {
 // skills follow sorted by name.
 func Load(cwd string) ([]Skill, error) {
 	byName := map[string]Skill{}
-	defaults := Defaults()
+	defaults, err := Defaults()
+	if err != nil {
+		return nil, err
+	}
 	for _, s := range defaults {
 		byName[s.Name] = s
 	}

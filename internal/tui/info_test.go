@@ -57,7 +57,7 @@ func TestSkillsAppearInHelpAndPicker(t *testing.T) {
 
 func TestBuiltInSkillsAppearInHelp(t *testing.T) {
 	m := makeTestModel()
-	m.skills = append(skills.Defaults(), skills.Skill{Name: "security", Description: "Review security", Body: "Inspect trust boundaries."})
+	m.skills = append(testSkills(t), skills.Skill{Name: "security", Description: "Review security", Body: "Inspect trust boundaries."})
 
 	help := plain(helpBlock{commands: m.slashCommands()}.render(100, nil))
 	for _, want := range []string{"/design", "/plan", "/build", "/review", "/security", "Review security"} {
@@ -74,7 +74,7 @@ func TestSkillSlashInvocationLabelsTurnAndPreservesVisibleTranscript(t *testing.
 	prov := &llmtest.FakeProvider{Responses: []llm.Response{llmtest.Text("done")}}
 	m := makeTestModel()
 	m.ag = agent.New(agent.Config{Model: "test", Provider: prov})
-	m.skills = skills.Defaults()
+	m.skills = testSkills(t)
 
 	cmd := m.handleSlashCommand("/review internal/tui")
 	if cmd == nil {
@@ -102,7 +102,7 @@ func TestSkillLikeProseRemainsAnOrdinaryPrompt(t *testing.T) {
 	prov := &llmtest.FakeProvider{Responses: []llm.Response{llmtest.Text("done")}}
 	m := makeTestModel()
 	m.ag = agent.New(agent.Config{Model: "test", Provider: prov})
-	m.skills = skills.Defaults()
+	m.skills = testSkills(t)
 	request := "Run design and plan phases for encrypted sessions"
 
 	cmd := m.submitUserTurn(request, request, nil)

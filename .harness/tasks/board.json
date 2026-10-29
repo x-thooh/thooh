@@ -29,8 +29,9 @@
       "title": "runtime 存量 12 条（RUNT003 x8 + RUNT001 x2 + RUNT004/RUNT008 各 1）清零后注册 verify",
       "owner": "thooh",
       "stage": "impl",
-      "status": "todo",
-      "updated": "2026-10-29"
+      "status": "done",
+      "updated": "2026-10-29",
+      "note": "12 条清零并注册 scope=runtime：skills.Defaults 改返回 error；RUNT003 只看 fmt.Errorf 实参、RUNT004 只判本地 err（回调入参放行）；file_picker/provider 文案；google part receiver 统一指针。反向样本 +2 正向 +2 clean，selftest 13/13。"
     },
     {
       "id": "T-205",

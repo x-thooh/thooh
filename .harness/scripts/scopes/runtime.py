@@ -86,27 +86,81 @@ def _check_context(pkg, rel, lineno, bare, findings):
         )
 
 
+def _call_text(code, marker):
+    """marker 起、括号配平的调用文本；本行内配不平就返回行尾。
+
+    判 RUNT003 只能看 fmt.Errorf(...) 自己的实参：整行里出现的 err 可能是外层
+    结构体字段（errorBlock{err: fmt.Errorf("...", cmd)}），那不是被包装的错误。
+    """
+    start = code.find(marker)
+    if start < 0:
+        return ""
+    depth = 0
+    for i in range(start, len(code)):
+        if code[i] == "(":
+            depth += 1
+        elif code[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return code[start : i + 1]
+    return code[start:]
+
+
 def _check_wrap(rel, lineno, code, bare, findings):
     # 调用看 bare（字面量里出现 fmt.Errorf( 不是调用），%w 看 code（它是格式串内容）。
-    if "fmt.Errorf(" in bare and WORD_ERR.search(bare) and "%w" not in code:
-        add(
-            findings,
-            "ERROR",
-            NAME,
-            rel,
-            lineno,
-            "RUNT003",
-            "fmt.Errorf 包装 err 却没带 %w：错误链断了，上层无法 errors.Is/As",
-        )
+    call = _call_text(bare, "fmt.Errorf(")
+    if not call or not WORD_ERR.search(call):
+        return
+    if "%w" in _call_text(code, "fmt.Errorf("):
+        return
+    add(
+        findings,
+        "ERROR",
+        NAME,
+        rel,
+        lineno,
+        "RUNT003",
+        "fmt.Errorf 包装 err 却没带 %w：错误链断了，上层无法 errors.Is/As",
+    )
+
+
+def _enclosing_signature(lines, idx):
+    """idx 所在（最内层）函数的签名文本，`{` 之前；找不到返回 ""。
+
+    从 idx 往回找最近的 func 关键字，正好覆盖 `filepath.WalkDir(root, func(...))`
+    这种把回调写在同一行的情形。
+    """
+    for i in range(idx, -1, -1):
+        code = lines[i][1]
+        pos = code.find("func")
+        while pos >= 0:
+            before = code[pos - 1] if pos > 0 else " "
+            if not (before.isalnum() or before == "_"):
+                sig = code[pos:]
+                for _, nxt in lines[i + 1 : idx + 1]:
+                    if "{" in sig:
+                        break
+                    sig += " " + nxt.strip()
+                brace = sig.find("{")
+                return sig if brace < 0 else sig[:brace]
+            pos = code.find("func", pos + 4)
+    return ""
+
+
+ERR_PARAM = re.compile(r"\berr\s+error\b")
 
 
 def _check_swallow(rel, lines, idx, findings):
     lineno, code = lines[idx]
     stripped = code.strip()
+    if not (ONE_LINE_SWALLOW.match(stripped) or BLOCK_SWALLOW.match(stripped)):
+        return
+    # err 是回调的入参时（WalkDir 等 visitor），返回 nil 是文档写明的「跳过这一项」，
+    # 不是把本地操作的失败丢掉。只判函数自己产生的 err。
+    if ERR_PARAM.search(_enclosing_signature(lines, idx)):
+        return
     if ONE_LINE_SWALLOW.match(stripped):
         add(findings, "ERROR", NAME, rel, lineno, "RUNT004", "if err != nil 后直接 return nil：吞掉了错误")
-        return
-    if not BLOCK_SWALLOW.match(stripped):
         return
     for nxt_line, nxt_code in lines[idx + 1 :]:
         if not nxt_code.strip():

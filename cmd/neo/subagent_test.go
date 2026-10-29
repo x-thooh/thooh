@@ -15,7 +15,6 @@ import (
 	"github.com/owainlewis/neo/internal/llm"
 	"github.com/owainlewis/neo/internal/llm/llmtest"
 	"github.com/owainlewis/neo/internal/profile"
-	"github.com/owainlewis/neo/internal/skills"
 	"github.com/owainlewis/neo/internal/subagent"
 	"github.com/owainlewis/neo/internal/tools"
 	"github.com/owainlewis/neo/internal/workflow"
@@ -120,7 +119,7 @@ func TestChatSystemNamesNoUnregisteredTool(t *testing.T) {
 }
 
 func TestChatSystemAdvertisesBuiltInSkillsWithoutPromptBodies(t *testing.T) {
-	system, _ := chatSystem(&config.Config{}, "", skills.Defaults(), profile.Profile{}, nil, io.Discard)
+	system, _ := chatSystem(&config.Config{}, "", defaultSkills(io.Discard), profile.Profile{}, nil, io.Discard)
 	for _, want := range []string{"# Available skills", "$design", "$plan", "$build", "$review"} {
 		if !strings.Contains(system, want) {
 			t.Fatalf("system prompt missing %q skill catalog:\n%s", want, system)

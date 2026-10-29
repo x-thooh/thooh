@@ -768,12 +768,23 @@ func sessionMetadata(sess *session.Session) session.Metadata {
 // back to the built-ins rather than failing to start.
 func loadSkills(cfg *config.Config, cwd string, errOut io.Writer) []skills.Skill {
 	if !cfg.SkillsEnabled() || cwd == "" {
-		return skills.Defaults()
+		return defaultSkills(errOut)
 	}
 	sk, err := skills.Load(cwd)
 	if err != nil {
 		fmt.Fprintf(errOut, "warning: skills: %v\n", err)
-		return skills.Defaults()
+		return defaultSkills(errOut)
+	}
+	return sk
+}
+
+// defaultSkills returns the built-ins, warning instead of exiting when the
+// embedded assets are broken: a missing builtin is degraded, not fatal.
+func defaultSkills(errOut io.Writer) []skills.Skill {
+	sk, err := skills.Defaults()
+	if err != nil {
+		fmt.Fprintf(errOut, "warning: skills: %v\n", err)
+		return nil
 	}
 	return sk
 }

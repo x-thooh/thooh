@@ -49,7 +49,10 @@ func discovered(sk []Skill) []Skill {
 }
 
 func TestDefaults_ShipInProductOrderWithBodies(t *testing.T) {
-	got := Defaults()
+	got, err := Defaults()
+	if err != nil {
+		t.Fatalf("defaults: %v", err)
+	}
 	if len(got) != len(builtinNames) {
 		t.Fatalf("defaults = %d, want %d", len(got), len(builtinNames))
 	}
@@ -164,7 +167,10 @@ func TestLoad_SkipsBodylessSkill(t *testing.T) {
 }
 
 func TestFindAndDisplayName(t *testing.T) {
-	sk := Defaults()
+	sk, err := Defaults()
+	if err != nil {
+		t.Fatalf("defaults: %v", err)
+	}
 	for _, q := range []string{"review", "/review", "$review", " Review "} {
 		if s, ok := Find(sk, q); !ok || s.Name != "review" {
 			t.Fatalf("Find(%q) = %+v, %v", q, s, ok)

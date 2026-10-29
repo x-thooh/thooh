@@ -37,8 +37,8 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
 
 已注册 scope（`just check` 真的会跑）：`scope=gates` `scope=conf` `scope=contract`
 `scope=design` `scope=docs` `scope=impl` `scope=test` `scope=review` `scope=release`
-`scope=notes` `scope=worktree`；跨阶段 `scope=baseline`。
-未上线（`scope=layout` `scope=runtime`）：见 `.harness/INDEX.md` 的 `scopes_todo` 与下面每条规则
+`scope=notes` `scope=worktree` `scope=runtime`；跨阶段 `scope=baseline`。
+未上线（`scope=layout`）：见 `.harness/INDEX.md` 的 `scopes_todo` 与下面每条规则
 标注的真实强度来源——**标 TODO 不是已覆盖**。
 
 ## 硬规则
@@ -60,10 +60,9 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
    强度来源：CI `go vet` + golangci-lint（misspell/ineffassign）+ 人工评审。收紧计划见 `INDEX.md` scopes_todo。
 9. 接口方法数不超 `max_interface_methods`。无断言（同上 `scope=layout`）；强度来源：人工评审。
 10. 库代码（非 `package main`）不许 `panic`、`log.Fatal`、`os.Exit`，不许自造
-    `context.Background()`。无断言（`scope=runtime` 未注册）；
-    强度来源：人工评审 + `internal/agent` policy-free 边界（人判项）。
-11. 包装错误必须 `%w`；`if err != nil` 后直接 `return nil` 视为吞错；错误串不带结尾标点。
-    无断言（同上 `scope=runtime`）；强度来源：人工评审。
+    `context.Background()`。`scope=runtime`
+11. 包装错误必须 `%w`；`if err != nil` 后直接 `return nil` 视为吞错（回调入参 `err`
+    返回 `nil` 是「跳过这一项」，不算）；错误串不大写开头、不带结尾标点。`scope=runtime`
 12. `build`/`vet`/`lint` 证据必须 `pass` 且 `commit` = 当前 HEAD；源码不许 CRLF、
     行尾空白、空格缩进；标准库 import 在前。`scope=impl`
 13. 每个非 main 包必须有 `_test.go`；覆盖率与 `-race` 按 `config.json`。`scope=test`

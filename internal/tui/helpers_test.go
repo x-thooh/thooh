@@ -16,6 +16,7 @@ import (
 
 	"github.com/owainlewis/neo/internal/agent"
 	"github.com/owainlewis/neo/internal/llm/llmtest"
+	"github.com/owainlewis/neo/internal/skills"
 	"github.com/owainlewis/neo/internal/tools"
 )
 
@@ -42,6 +43,17 @@ func firstLine(s string) string {
 		return s[:i]
 	}
 	return s
+}
+
+// testSkills returns the built-in skills, failing the test when the embedded
+// assets are inconsistent with the embed directive.
+func testSkills(t *testing.T) []skills.Skill {
+	t.Helper()
+	sk, err := skills.Defaults()
+	if err != nil {
+		t.Fatalf("skills.Defaults: %v", err)
+	}
+	return sk
 }
 
 // makeTestModel builds a minimal model for slash-command and state-transition

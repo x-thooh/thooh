@@ -70,14 +70,17 @@
   `registry.SCOPES`——未注册 = verify 不跑 = 入口不得当成已覆盖。注册前提：该域在本仓库
   0 违规，且配一条反向样本；一次只注册一个 scope，注册后立刻 `just check` + `just selftest`。
 - 现状（2026-10-29 直接调用 scope 实测，非估算）：layout 158 条（LAY006 导出符号缺 doc 注释
-  157、LAY009 receiver 类型混用 1）；runtime 12 条（RUNT003 缺 %w 8、RUNT001 库代码 panic 2、
-  RUNT004 吞错 1、RUNT008 错误串大写 1）。
+  157、LAY009 receiver 类型混用 1）；runtime 0 条——同日已修到 0 并注册（见下方 version 2）。
 - 为什么：一次铺满只会逼人把额度调到刚好不报，门禁从上线那天起就是装饰。未注册不等于删除：
   文件在、判据在；缺口挂在 `INDEX.md` 的 scopes_todo、`specs/standards.md` 的 TODO 列、
   `AGENTS.md` 第 8–11 条标明的真实强度来源，以及看板 T-203 / T-204。
 - 回填说明：本条被 `registry.py`、`gen_index.py`、`INDEX.md` 三处引用，原文没落盘；
   内容按三处引用与上面的实测计数重建，未新增未发生的决定。
-- written_by: session 2026-10-29（回填） / version: 1 / supersedes: — / status: active
+- version 2（2026-10-29）：`runtime` 已注册。修法：`skills.Defaults()` 改返回 error、
+  回调入参 `err` 的 RUNT004 与 `fmt.Errorf` 实参的 RUNT003 收窄误报、`file_picker`/`provider`
+  两处文案与吞错、google `part` receiver 统一为指针。反向样本补 2 条正向（RUNT003/RUNT004）
+  + 2 条 clean（结构体字段 err、WalkDir 回调）。layout 仍按本条分批推进（看板 T-203）。
+- written_by: session 2026-10-29（回填） / version: 2 / supersedes: 1 / status: active
 
 ## D-8 示例证据（example: true）的处置
 
