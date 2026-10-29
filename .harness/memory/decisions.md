@@ -86,7 +86,8 @@
   `just evidence` 跑真实工具链覆盖（它拒绝在示例配置上运行，避免示例被真数据悄悄盖住）；
   `contract.json` / `design.json` / `review.json` / `release.json` 与六份门记录保留占位，
   等第一个真实交付（有接口契约、有 MR、有 tag）时替换——**不拿假数据去掉这条 WARN**。
-- 为什么：写证据、选版本、补理由不代劳，脚本代劳等于伪造。留下来的 12 条 WARN 是
+- 为什么：写证据、选版本、补理由不代劳，脚本代劳等于伪造。留下来的 EXAMPLE001 WARN 是
   可报告的欠账；把它们「清」成绿才是不可报告的。
-- 代价：`just check` 常驻 12 条 EXAMPLE001 WARN，需要人一眼分辨「占位」与「新欠」。
+- 代价：`just check` 常驻几条 EXAMPLE001 WARN（条数随真实证据的替换进度变化，不写死），
+  需要人一眼分辨「占位」与「新欠」。
 - written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active
