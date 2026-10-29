@@ -31,6 +31,16 @@
       "stage": "impl",
       "status": "todo",
       "updated": "2026-10-29"
+    },
+    {
+      "id": "T-205",
+      "title": "round 的 HEAD~1 侧没有本地证据（deliverables 不入库），15 ERROR 全是缺文件，环比数字不可比",
+      "owner": "thooh",
+      "stage": "-",
+      "status": "todo",
+      "updated": "2026-10-29",
+      "origin": "reflect",
+      "origin_ref": "round.py @ .harness/scripts/round.py（GATE001/CTR001/IMP001 等缺文件计数）"
     }
   ]
 }
