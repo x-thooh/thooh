@@ -50,6 +50,14 @@ def skip_unregistered(name, scope):
 
 
 def copy_root(tmp):
+    """把仓库复制到临时目录（含 .git）。
+
+    `.git` 是**故意**带的：docs scope 的 Verification basis 要在历史里查得到那个 commit，
+    baseline 的「只减不增」要拿 HEAD 里的旧账本做比较。不带历史，这两条在副本里永远
+    「判不了」，样本测到的就不是断言本身了。
+    代价是副本自带本仓库的账：写账本的用例必须自己把既有豁免清干净（见
+    baseline_behavior_case），否则样本会多出第二条缺陷。
+    """
     target = Path(tmp) / "root"
     shutil.copytree(
         ROOT,
@@ -113,11 +121,40 @@ GUIDE_REL = ".harness/codebase-guide/index.json"
 GATE_DELIVERABLE = ".harness/deliverables/artifacts/contract.json"
 
 
+def pin_evidence_commit(root):
+    """把 impl/test 证据的 commit 指到当前 HEAD。
+
+    临时仓库被 git_init 造出一个新提交后，副本里的证据 commit 必然对不上——
+    那是**用例自己制造的**第二个缺陷（IMP006/TST007），会让「一个样本只报一条」失效。
+    """
+    sha = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    for rel in (".harness/deliverables/artifacts/impl.json", ".harness/deliverables/artifacts/test.json"):
+        path = root / rel
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["commit"] = sha
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def git_init(root):
-    """临时仓库自带身份，不依赖全局 git 配置。"""
-    ident = ["-c", "user.name=reverse", "-c", "user.email=reverse@example.invalid"]
+    """临时仓库自带身份，不依赖全局 git 配置。
+
+    也关掉提交钩子（`core.hooksPath=/dev/null`）：临时副本里装着本仓库的钩子，
+    而 `just init` 之后 `git commit` 会真的去跑 `just check` 与提交消息校验——
+    那些是**本仓库**的门禁，被它们拦下不是用例要测的东西，反倒会把用例变成环境依赖。
+    """
+    ident = [
+        "-c", "user.name=reverse", "-c", "user.email=reverse@example.invalid",
+        "-c", "core.hooksPath=/dev/null",
+    ]
     for step in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
         subprocess.run(["git", *ident, *step], cwd=root, check=True, capture_output=True)
+    # 证据跟到新 HEAD：副本里的证据 commit 必然对不上，不修它就是用例自造的第二个缺陷。
+    # deliverables/ 在本仓库是 gitignore 的，改它不会让工作区变脏，所以不用补提交。
+    pin_evidence_commit(root)
 
 
 def worktree_case(name, status, code, severity, expect_rc):
@@ -466,6 +503,12 @@ def baseline_behavior_case(name, defect_setup, scope, rel, code):
     COVERED.add(scope)
     with tempfile.TemporaryDirectory(prefix="go-base-behavior-") as tmp:
         root = copy_root(tmp)
+        # 副本带着本仓库的账：accepted.json 里有 1 条既有豁免（llmtest 的 TST001）。
+        # 本用例要写 1 条账本，总数会从 1 涨到 2，BASE013「只减不增」替样本多报一条 ERROR。
+        # 清豁免会换回那条 TST001，所以顺手补上它缺的 _test.go：样本只测
+        # 「账本内降级 / 账本外新欠」，其余欠账必须先清干净。
+        write_text(root, ACCEPTED_REL, "[]\n")
+        write_text(root, "internal/llm/llmtest/fake_test.go", "package llmtest\n")
         defect_setup(root)
         # 改证据文件会让 codebase-guide 索引漂移，那是第二个缺陷：先同步回去
         subprocess.run(
