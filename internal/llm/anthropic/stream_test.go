@@ -118,18 +118,26 @@ func TestParseStream_Errors(t *testing.T) {
 // error was propagated, a cancelled request looked like an empty success and
 // failed later with a decode error, hiding what actually happened.
 func TestComplete_CancellationReportsItself(t *testing.T) {
+	started := make(chan struct{}, 1)
 	released := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
 		w.(http.Flusher).Flush()
+		select {
+		case started <- struct{}{}:
+		default:
+		}
 		<-released
 	}))
 	defer srv.Close()
 	defer close(released)
 
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	go func() {
-		time.Sleep(50 * time.Millisecond)
+		// Cancel only once the request is in flight: the handler signals after
+		// flushing the headers, so this needs no guessed delay.
+		<-started
 		cancel()
 	}()
 

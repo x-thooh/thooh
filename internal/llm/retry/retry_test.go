@@ -135,10 +135,16 @@ func TestIdleBodyCancelsStalledReads(t *testing.T) {
 	body := IdleBody(pr, 50*time.Millisecond, cancel)
 	defer body.Close()
 
+	consumed := make(chan struct{})
 	go func() {
 		for i := 0; i < 3; i++ {
-			time.Sleep(20 * time.Millisecond)
-			_, _ = pw.Write([]byte("x"))
+			if _, err := pw.Write([]byte("x")); err != nil {
+				return
+			}
+			// Wait until the reader has the byte: the gap between reads must
+			// stay below the idle deadline, and a handshake is exact where a
+			// sleep would be a guess.
+			<-consumed
 		}
 		// Then stall: the guard should fire, cancel ctx, and we unblock the read.
 		<-ctx.Done()
@@ -152,6 +158,9 @@ func TestIdleBodyCancelsStalledReads(t *testing.T) {
 		var n int
 		n, err = body.Read(buf)
 		got += n
+		if n > 0 {
+			consumed <- struct{}{}
+		}
 		if err != nil {
 			break
 		}
@@ -175,9 +184,11 @@ func TestIdleBodyClosePreventsLateCancel(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = body.Close()
-	time.Sleep(30 * time.Millisecond)
-	if ctx.Err() != nil {
+	select {
+	case <-ctx.Done():
 		t.Fatal("closed body still cancelled the context")
+	case <-time.After(50 * time.Millisecond):
+		// Three idle deadlines with no cancel: the stopped timer never fires.
 	}
 }
 

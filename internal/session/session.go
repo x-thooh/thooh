@@ -69,6 +69,9 @@ type SearchWarning struct {
 // (session files themselves are never affected).
 type Store struct {
 	dir string
+	// now is the clock used for timestamps. Tests replace it to make ordering
+	// assertions exact instead of sleeping for a later millisecond.
+	now func() time.Time
 }
 
 type index struct {
@@ -98,7 +101,14 @@ func DefaultStore() (*Store, error) {
 
 // NewStore returns a store rooted at dir.
 func NewStore(dir string) *Store {
-	return &Store{dir: dir}
+	return &Store{dir: dir, now: time.Now}
+}
+
+func (s *Store) clock() time.Time {
+	if s.now == nil {
+		return time.Now().UTC()
+	}
+	return s.now().UTC()
 }
 
 // Dir reports the directory sessions are stored in.
@@ -106,7 +116,7 @@ func (s *Store) Dir() string { return s.dir }
 
 // Create saves a new session, filling in id and timestamps.
 func (s *Store) Create(ctx context.Context, meta Metadata) (*Session, error) {
-	now := time.Now().UTC()
+	now := s.clock()
 	if meta.ID == "" {
 		id, err := newID()
 		if err != nil {
@@ -165,7 +175,7 @@ func (s *Store) Save(_ context.Context, sess *Session) error {
 	if hasPathSeparator(sess.Metadata.ID) {
 		return fmt.Errorf("invalid session id %q", sess.Metadata.ID)
 	}
-	now := time.Now().UTC()
+	now := s.clock()
 	if sess.Metadata.CreatedAt.IsZero() {
 		sess.Metadata.CreatedAt = now
 	}

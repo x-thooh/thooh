@@ -183,12 +183,16 @@ func TestStoreSearchSkipsMalformedSession(t *testing.T) {
 
 func TestStoreListNewestFirst(t *testing.T) {
 	store := NewStore(t.TempDir())
-	older := &Session{Metadata: Metadata{ID: "older", CreatedAt: time.Now().Add(-time.Hour)}}
-	newer := &Session{Metadata: Metadata{ID: "newer", CreatedAt: time.Now()}}
+	base := time.Now()
+	older := &Session{Metadata: Metadata{ID: "older", CreatedAt: base.Add(-time.Hour)}}
+	newer := &Session{Metadata: Metadata{ID: "newer", CreatedAt: base}}
+	// A controlled clock makes the two saves ordered by construction; sleeping
+	// for a later millisecond would make the assertion depend on timer grain.
+	store.now = func() time.Time { return base.Add(-time.Minute) }
 	if err := store.Save(context.Background(), older); err != nil {
 		t.Fatalf("save older: %v", err)
 	}
-	time.Sleep(time.Millisecond)
+	store.now = func() time.Time { return base }
 	if err := store.Save(context.Background(), newer); err != nil {
 		t.Fatalf("save newer: %v", err)
 	}

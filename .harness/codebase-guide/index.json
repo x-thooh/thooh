@@ -199,6 +199,10 @@
       "kind": "dir"
     },
     {
+      "path": "internal/testutil",
+      "kind": "dir"
+    },
+    {
       "path": "internal/tools",
       "kind": "dir"
     },

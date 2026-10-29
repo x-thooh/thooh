@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/owainlewis/neo/internal/testutil"
 )
 
 func TestBash_SuccessReturnsOutput(t *testing.T) {
@@ -111,13 +113,10 @@ func TestBash_CancelStopsChildProcesses(t *testing.T) {
 		// The shell's > redirect creates the file before echo writes to it, so
 		// waiting on existence alone can cancel while it is still empty and
 		// leave readPID with nothing to parse.
-		for i := 0; i < 50; i++ {
-			if info, err := os.Stat(pidFile); err == nil && info.Size() > 0 {
-				cancel()
-				return
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
+		testutil.WaitFor(t, 500*time.Millisecond, func() bool {
+			info, err := os.Stat(pidFile)
+			return err == nil && info.Size() > 0
+		})
 		cancel()
 	}()
 	out, err := Bash{Timeout: 5 * time.Second}.Run(ctx, map[string]any{
@@ -159,15 +158,12 @@ func readPID(t *testing.T, path string) int {
 
 func waitForProcessExit(t *testing.T, pid int) {
 	t.Helper()
-	deadline := time.Now().Add(2 * time.Second)
-	for time.Now().Before(deadline) {
-		err := syscall.Kill(pid, 0)
-		if errors.Is(err, syscall.ESRCH) {
-			return
-		}
-		time.Sleep(20 * time.Millisecond)
+	exited := testutil.WaitFor(t, 2*time.Second, func() bool {
+		return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH)
+	})
+	if !exited {
+		t.Fatalf("process %d is still running", pid)
 	}
-	t.Fatalf("process %d is still running", pid)
 }
 
 func TestBash_RequestedTimeoutOverridesDefault(t *testing.T) {

@@ -793,6 +793,25 @@ def main():
         "TST001",
         lambda root: probe_go(root, probe_pkg("")),
     )
+    warn_case(
+        "test: t.Skip 没有给出理由",
+        "test",
+        "TST005",
+        lambda root: probe_go(
+            root,
+            probe_pkg('import "testing"\n\nfunc TestSkip(t *testing.T) { t.Skip() }\n'),
+            name="probe_test.go",
+        ),
+    )
+    clean_case(
+        "test: 带理由的 t.Skip 不算静默跳过",
+        "test",
+        lambda root: probe_go(
+            root,
+            probe_pkg('import "testing"\n\nfunc TestSkip(t *testing.T) { t.Skip("needs network") }\n'),
+            name="probe_test.go",
+        ),
+    )
     reverse_case(
         "review: author self-approves",
         "review",

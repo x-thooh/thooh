@@ -2,10 +2,10 @@ package agent
 
 import (
 	"context"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/owainlewis/neo/internal/llm"
 	"github.com/owainlewis/neo/internal/llm/llmtest"
@@ -116,6 +116,11 @@ type barrierState struct {
 	parallelRunning int
 	serialDone      bool
 	violated        bool
+	// started reports each parallel call as it begins; release holds the call
+	// until the test has observed the whole group. Together they replace a
+	// sleep long enough for the group to overlap: the barrier is deterministic.
+	started chan string
+	release map[string]chan struct{}
 }
 
 type barrierParallelTool struct{ state *barrierState }
@@ -133,7 +138,8 @@ func (t barrierParallelTool) Run(_ context.Context, input map[string]any) (strin
 	}
 	t.state.parallelRunning++
 	t.state.mu.Unlock()
-	time.Sleep(5 * time.Millisecond)
+	t.state.started <- phase
+	<-t.state.release[phase]
 	t.state.mu.Lock()
 	t.state.parallelRunning--
 	t.state.mu.Unlock()
@@ -157,7 +163,13 @@ func (t barrierSerialTool) Run(context.Context, map[string]any) (string, error) 
 }
 
 func TestAgent_SerialToolIsBarrierBetweenParallelGroups(t *testing.T) {
-	state := &barrierState{}
+	state := &barrierState{
+		started: make(chan string, 4),
+		release: map[string]chan struct{}{
+			"before": make(chan struct{}),
+			"after":  make(chan struct{}),
+		},
+	}
 	parallel := barrierParallelTool{state: state}
 	serial := barrierSerialTool{state: state}
 	prov := &llmtest.FakeProvider{Responses: []llm.Response{
@@ -171,7 +183,24 @@ func TestAgent_SerialToolIsBarrierBetweenParallelGroups(t *testing.T) {
 		llmtest.Text("done"),
 	}}
 	ag := New(Config{Model: "test", Provider: prov, Tools: tools.NewRegistry(parallel, serial)})
-	if _, err := ag.Send(context.Background(), "inspect"); err != nil {
+	errc := make(chan error, 1)
+	go func() {
+		_, err := ag.Send(context.Background(), "inspect")
+		errc <- err
+	}()
+	for i := 0; i < 2; i++ {
+		if phase := <-state.started; phase != "before" {
+			t.Fatalf("parallel call started with phase %q, want before", phase)
+		}
+	}
+	close(state.release["before"])
+	for i := 0; i < 2; i++ {
+		if phase := <-state.started; phase != "after" {
+			t.Fatalf("parallel call started with phase %q, want after", phase)
+		}
+	}
+	close(state.release["after"])
+	if err := <-errc; err != nil {
 		t.Fatal(err)
 	}
 	state.mu.Lock()
@@ -191,7 +220,9 @@ func TestAgent_EventCallbackIsSerializedDuringParallelExecution(t *testing.T) {
 		if active.Add(1) != 1 {
 			concurrent.Store(true)
 		}
-		time.Sleep(time.Millisecond)
+		// Yield while inside the callback: if events were not serialized, a
+		// second goroutine would enter here and trip the flag.
+		runtime.Gosched()
 		active.Add(-1)
 	}})
 	if _, err := ag.Send(context.Background(), "inspect"); err != nil {

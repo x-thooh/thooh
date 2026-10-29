@@ -20,7 +20,9 @@ from .common import (
 
 NAME = "test"
 REL = ".harness/deliverables/artifacts/test.json"
-SKIP = re.compile(r"\bt\.Skip(f|Now)?\(")
+# 跳过理由写在调用参数里（t.Skip("why") / t.Skipf("why: %v", err)）就算写明；
+# 只有不带参数的 t.Skip() / t.SkipNow() 才是静默跳过。
+BARE_SKIP = re.compile(r"\bt\.Skip(?:f|Now)?\(\s*\)")
 SLEEP = re.compile(r"\btime\.Sleep\(")
 
 
@@ -96,9 +98,9 @@ def check_hygiene(root, quality, findings):
             continue
         rel = rel_to(root, path)
         for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if SKIP.search(line) and "//" not in line:
+            if BARE_SKIP.search(line):
                 add(findings, "WARN", NAME, rel, idx, "TST005",
-                    "t.Skip 必须同行写明跳过理由")
+                    "t.Skip 没有给出理由：写成 t.Skip(\"why\") 或 t.Skipf(...)")
             if SLEEP.search(line):
                 add(findings, "WARN", NAME, rel, idx, "TST006",
                     "测试里 time.Sleep 会拖慢且不稳定：用 channel/Eventually")

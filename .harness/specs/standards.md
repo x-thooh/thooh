@@ -83,7 +83,7 @@
 | 覆盖率达标 | `coverage.total_min` / `core_min` | `TST002` | 本项目阈值 |
 | 并发安全 | `go test -race` = pass | `TST004` | `EG`（`-race` 是标准做法） |
 | 性能不退化 | benchmark 超基线 20% | `TST003` | 本项目阈值 |
-| 不静默跳过 | `t.Skip` 同行写理由 | `TST005`（WARN） | 本项目 |
+| 不静默跳过 | `t.Skip()` / `t.SkipNow()` 无参数 | `TST005`（WARN） | 本项目 |
 | 测试不用 Sleep | `time.Sleep(` | `TST006`（WARN） | 本项目 |
 | 证据对应当前提交 | `test.json` 的 `commit` = 当前 HEAD | `TST007` | 本项目 |
 
