@@ -26,8 +26,10 @@ type Client struct {
 	BaseDelay    time.Duration
 }
 
+// Name reports the provider name used in config and error messages.
 func (c *Client) Name() string { return c.ProviderName }
 
+// Complete sends one request and returns the parsed response.
 func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, error) {
 	model := req.Model
 	if model == "" {
@@ -90,6 +92,7 @@ type Request struct {
 	MaxTokens  int       `json:"max_tokens,omitempty"`
 }
 
+// Message is one Chat Completions message, including any tool calls.
 type Message struct {
 	Role       string     `json:"role"`
 	Content    any        `json:"content,omitempty"`
@@ -97,32 +100,38 @@ type Message struct {
 	ToolCallID string     `json:"tool_call_id,omitempty"`
 }
 
+// ContentPart is one segment of a multimodal message.
 type ContentPart struct {
 	Type     string    `json:"type"`
 	Text     string    `json:"text,omitempty"`
 	ImageURL *ImageURL `json:"image_url,omitempty"`
 }
 
+// ImageURL points at an image the model should read.
 type ImageURL struct {
 	URL string `json:"url"`
 }
 
+// ToolCall is the model's request to run a function.
 type ToolCall struct {
 	ID       string       `json:"id,omitempty"`
 	Type     string       `json:"type"`
 	Function FunctionCall `json:"function"`
 }
 
+// FunctionCall carries the function name and JSON-encoded arguments.
 type FunctionCall struct {
 	Name      string `json:"name,omitempty"`
 	Arguments string `json:"arguments,omitempty"`
 }
 
+// Tool declares a callable function to the model.
 type Tool struct {
 	Type     string       `json:"type"`
 	Function FunctionSpec `json:"function"`
 }
 
+// FunctionSpec describes a function's name, purpose, and parameters.
 type FunctionSpec struct {
 	Name        string         `json:"name"`
 	Description string         `json:"description,omitempty"`
@@ -138,11 +147,13 @@ type Response struct {
 	} `json:"error,omitempty"`
 }
 
+// Choice is one candidate completion.
 type Choice struct {
 	Message      Message `json:"message"`
 	FinishReason string  `json:"finish_reason"`
 }
 
+// Usage reports prompt and completion token counts.
 type Usage struct {
 	PromptTokens     int `json:"prompt_tokens"`
 	CompletionTokens int `json:"completion_tokens"`

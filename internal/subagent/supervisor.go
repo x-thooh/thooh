@@ -29,6 +29,7 @@ type AgentResult struct {
 	Code   string `json:"code,omitempty"`
 }
 
+// AgentMode selects what a subagent may do: work (writable) or inspect (read-only).
 type AgentMode string
 
 const (
@@ -56,6 +57,7 @@ type Supervisor struct {
 	agents int // subagents admitted in this session
 }
 
+// NewSupervisor returns a supervisor that runs subagents through runner under budget.
 func NewSupervisor(runner Runner, b Budget) *Supervisor {
 	return &Supervisor{
 		runner: runner,
@@ -177,8 +179,10 @@ type AgentTool struct {
 	Dir string
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (AgentTool) Name() string { return "agent" }
 
+// Spec describes the agent tool and its prompt/mode input schema.
 func (AgentTool) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name: "agent",
@@ -198,6 +202,7 @@ For independent investigations, issue several mode=inspect calls together. Use m
 	}
 }
 
+// Run delegates one prompt to a subagent and returns its JSON result.
 func (t AgentTool) Run(ctx context.Context, input map[string]any) (string, error) {
 	prompt, _ := input["prompt"].(string)
 	if strings.TrimSpace(prompt) == "" {
@@ -213,6 +218,7 @@ func (t AgentTool) Run(ctx context.Context, input map[string]any) (string, error
 		res.Ok, res.Kind, res.Took, res.Code, res.Output), nil
 }
 
+// ParallelSafe reports whether this call is read-only and can run beside others.
 func (AgentTool) ParallelSafe(input map[string]any) bool { return isInspectInput(input) }
 
 func isInspectInput(input map[string]any) bool {

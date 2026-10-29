@@ -334,6 +334,7 @@ func httpClient(c *http.Client) *http.Client {
 
 type pollInterval int
 
+// UnmarshalJSON accepts either a bare number or a string of digits.
 func (p *pollInterval) UnmarshalJSON(b []byte) error {
 	var n int
 	if err := json.Unmarshal(b, &n); err == nil {

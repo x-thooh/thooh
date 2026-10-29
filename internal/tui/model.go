@@ -28,6 +28,7 @@ import (
 	"github.com/owainlewis/neo/internal/workflow"
 )
 
+// Options configures the chat program: callbacks, model choices, and streams.
 type Options struct {
 	AfterSend      func() error
 	ModelChoices   []ModelChoice
@@ -39,8 +40,10 @@ type Options struct {
 	Output         io.Writer
 }
 
+// Option mutates Options during program construction.
 type Option func(*Options)
 
+// WithAfterSend runs fn after each completed turn.
 func WithAfterSend(fn func() error) Option {
 	return func(opts *Options) { opts.AfterSend = fn }
 }
@@ -55,6 +58,7 @@ func WithModelSwitcher(provider string, choices []ModelChoice, fn func(string) e
 	}
 }
 
+// WithWorkflowEvents delivers checklist events from the workflow tool.
 func WithWorkflowEvents(ch <-chan workflow.Event) Option {
 	return func(opts *Options) { opts.WorkflowEvents = ch }
 }
@@ -364,6 +368,7 @@ func (m *model) Init() tea.Cmd {
 	return nil
 }
 
+// Update handles one message and returns the model and any follow-up commands.
 func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	wasBusy := m.busy
@@ -528,6 +533,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
+// View renders the current screen.
 func (m *model) View() tea.View {
 	if m.quitting {
 		return tea.NewView("")

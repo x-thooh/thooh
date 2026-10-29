@@ -78,6 +78,7 @@ func newCodexProvider() (llm.Provider, error) {
 // codexCredentials adapts auth.TokenSource to openai.CredentialSource.
 type codexCredentials struct{ ts *auth.TokenSource }
 
+// Token refreshes the subscription token, marking a missing login as permanent.
 func (c codexCredentials) Token(ctx context.Context) (accessToken, accountID string, err error) {
 	cr, err := c.ts.Token(ctx)
 	if err != nil {

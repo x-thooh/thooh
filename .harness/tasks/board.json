@@ -21,8 +21,9 @@
       "title": "layout 存量 158 条（LAY006 x157 + LAY009 x1）清零后注册 verify",
       "owner": "thooh",
       "stage": "impl",
-      "status": "todo",
-      "updated": "2026-10-29"
+      "status": "done",
+      "updated": "2026-10-29",
+      "note": "158 条清零并注册 scope=layout：30 个文件补 157 条导出符号 doc 注释，LAY009 的 part receiver 统一为指针。反向样本补 LAY006，selftest 13/13。"
     },
     {
       "id": "T-204",

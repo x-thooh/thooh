@@ -17,16 +17,20 @@ type RetryAfter struct {
 	Present bool
 }
 
+// JitterFunc returns a random extra delay up to max.
 type JitterFunc func(max time.Duration) time.Duration
 
+// Absent is the zero RetryAfter: no retry hint was sent.
 func Absent() RetryAfter {
 	return RetryAfter{}
 }
 
+// Delay computes the wait before the next attempt using random jitter.
 func Delay(base time.Duration, attempt int, retryAfter RetryAfter) time.Duration {
 	return DelayWithJitter(base, attempt, retryAfter, randomJitter)
 }
 
+// DelayWithJitter computes the wait, honouring an explicit retry hint.
 func DelayWithJitter(base time.Duration, attempt int, retryAfter RetryAfter, jitter JitterFunc) time.Duration {
 	if retryAfter.Present {
 		return capDelay(retryAfter.Delay)
@@ -34,6 +38,7 @@ func DelayWithJitter(base time.Duration, attempt int, retryAfter RetryAfter, jit
 	return BackoffDelayWithJitter(base, attempt, jitter)
 }
 
+// BackoffDelayWithJitter applies exponential backoff plus jitter, capped at MaxDelay.
 func BackoffDelayWithJitter(base time.Duration, attempt int, jitter JitterFunc) time.Duration {
 	d := exponentialDelay(base, attempt)
 	if jitter == nil || d >= MaxDelay {
@@ -56,6 +61,7 @@ func BackoffDelayWithJitter(base time.Duration, attempt int, jitter JitterFunc) 
 	return capDelay(d + j)
 }
 
+// ParseRetryAfterHeader parses a Retry-After header as seconds or an HTTP date.
 func ParseRetryAfterHeader(value string, now time.Time) RetryAfter {
 	value = strings.TrimSpace(value)
 	if value == "" {

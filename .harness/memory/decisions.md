@@ -79,8 +79,11 @@
 - version 2（2026-10-29）：`runtime` 已注册。修法：`skills.Defaults()` 改返回 error、
   回调入参 `err` 的 RUNT004 与 `fmt.Errorf` 实参的 RUNT003 收窄误报、`file_picker`/`provider`
   两处文案与吞错、google `part` receiver 统一为指针。反向样本补 2 条正向（RUNT003/RUNT004）
-  + 2 条 clean（结构体字段 err、WalkDir 回调）。layout 仍按本条分批推进（看板 T-203）。
-- written_by: session 2026-10-29（回填） / version: 2 / supersedes: 1 / status: active
+  + 2 条 clean（结构体字段 err、WalkDir 回调）。
+- version 3（2026-10-29）：`layout` 也已注册，`scopes_todo` 清空。修法：30 个文件补 157 条
+  导出符号 doc 注释（含接口实现方法），LAY009 的 `part` receiver 已在 version 2 统一为指针。
+  反向样本补 LAY006 一条。至此 13 个 scope 全部上线。
+- written_by: session 2026-10-29（回填） / version: 3 / supersedes: 2 / status: active
 
 ## D-8 示例证据（example: true）的处置
 

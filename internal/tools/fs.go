@@ -89,14 +89,18 @@ func (s *fileState) changedSinceRead(path string) bool {
 	return current != previous
 }
 
+// ReadFile reads a file with line numbers and optional paging.
 type ReadFile struct {
 	State *fileState
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (ReadFile) Name() string { return "read_file" }
 
+// ParallelSafe reports that reads may run beside other read-only calls.
 func (ReadFile) ParallelSafe(map[string]any) bool { return true }
 
+// Spec describes the read_file tool and its path/offset/limit schema.
 func (ReadFile) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "read_file",
@@ -113,6 +117,7 @@ func (ReadFile) Spec() llm.ToolSpec {
 	}
 }
 
+// Run returns the requested slice of the file with line numbers.
 func (r ReadFile) Run(ctx context.Context, input map[string]any) (string, error) {
 	path, err := mustString(input, "path")
 	if err != nil {
@@ -241,12 +246,15 @@ func appendReadFileChunk(out *strings.Builder, chunk string) error {
 	return nil
 }
 
+// WriteFile writes content to a path, creating parent directories.
 type WriteFile struct {
 	State *fileState
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (WriteFile) Name() string { return "write_file" }
 
+// Spec describes the write_file tool and its path/content schema.
 func (WriteFile) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "write_file",
@@ -262,6 +270,7 @@ func (WriteFile) Spec() llm.ToolSpec {
 	}
 }
 
+// Run writes the file and records the new stamp.
 func (w WriteFile) Run(ctx context.Context, input map[string]any) (string, error) {
 	path, err := mustString(input, "path")
 	if err != nil {
@@ -279,12 +288,15 @@ func (w WriteFile) Run(ctx context.Context, input map[string]any) (string, error
 	return fmt.Sprintf("wrote %d bytes to %s", len(content), path), nil
 }
 
+// EditFile replaces one exact occurrence of old_string in a file.
 type EditFile struct {
 	State *fileState
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (EditFile) Name() string { return "edit_file" }
 
+// Spec describes the edit_file tool and its replacement schema.
 func (EditFile) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "edit_file",
@@ -301,6 +313,7 @@ func (EditFile) Spec() llm.ToolSpec {
 	}
 }
 
+// Run performs the replacement and records the new stamp.
 func (e EditFile) Run(ctx context.Context, input map[string]any) (string, error) {
 	path, err := mustString(input, "path")
 	if err != nil {

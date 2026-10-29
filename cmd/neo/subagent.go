@@ -34,8 +34,10 @@ type unavailableProvider struct {
 	err  error
 }
 
+// Name reports the configured provider name so error messages stay accurate.
 func (p unavailableProvider) Name() string { return p.name }
 
+// Complete always fails with the startup error this placeholder carries.
 func (p unavailableProvider) Complete(context.Context, llm.Request) (*llm.Response, error) {
 	return nil, p.err
 }

@@ -23,6 +23,7 @@ const apiKeyURL = "https://console.anthropic.com/settings/keys"
 // rather than a timeout budget.
 const defaultMaxTokens = 16384
 
+// Client calls the Anthropic Messages API.
 type Client struct {
 	APIKey     string
 	Endpoint   string
@@ -32,6 +33,7 @@ type Client struct {
 	BaseDelay  time.Duration // default: 500ms
 }
 
+// New builds a client from ANTHROPIC_API_KEY.
 func New() (*Client, error) {
 	key, err := llm.APIKeyFromEnv("ANTHROPIC_API_KEY", apiKeyURL)
 	if err != nil {
@@ -50,6 +52,7 @@ func New() (*Client, error) {
 	}, nil
 }
 
+// Name reports the provider name used in config and error messages.
 func (c *Client) Name() string { return "anthropic" }
 
 type apiRequest struct {
@@ -202,6 +205,7 @@ func cacheRequested(req llm.Request) bool {
 	return false
 }
 
+// Complete sends one request and streams the response to completion.
 func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, error) {
 	if req.MaxTokens == 0 {
 		req.MaxTokens = defaultMaxTokens

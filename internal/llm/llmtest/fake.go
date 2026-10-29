@@ -16,8 +16,10 @@ type FakeProvider struct {
 	idx       int
 }
 
+// Name reports the provider name used in config and error messages.
 func (f *FakeProvider) Name() string { return "fake" }
 
+// Complete records the request and returns the next scripted response.
 func (f *FakeProvider) Complete(_ context.Context, req llm.Request) (*llm.Response, error) {
 	f.Calls = append(f.Calls, req)
 	if f.idx >= len(f.Responses) {

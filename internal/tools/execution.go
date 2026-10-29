@@ -15,10 +15,12 @@ type CallMetadata struct {
 	GroupPos  int
 }
 
+// WithCallMetadata tags ctx with the identity of the running tool call.
 func WithCallMetadata(ctx context.Context, metadata CallMetadata) context.Context {
 	return context.WithValue(ctx, executionContextKey{}, metadata)
 }
 
+// CallMetadataFrom reads the call identity attached to ctx.
 func CallMetadataFrom(ctx context.Context) (CallMetadata, bool) {
 	metadata, ok := ctx.Value(executionContextKey{}).(CallMetadata)
 	return metadata, ok

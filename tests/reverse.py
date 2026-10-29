@@ -680,6 +680,12 @@ def main():
         ),
     )
     reverse_case(
+        "layout: 导出符号缺 doc 注释",
+        "layout",
+        "LAY006",
+        lambda root: probe_go(root, probe_pkg("func Undocumented() {}\n")),
+    )
+    reverse_case(
         "runtime: panic in library code",
         "runtime",
         "RUNT001",

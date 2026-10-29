@@ -22,6 +22,7 @@ const indexFile = "index.json"
 
 var ErrNotFound = errors.New("session not found")
 
+// Metadata is the index entry for a session: identity, origin, and timestamps.
 type Metadata struct {
 	ID    string `json:"id"`
 	Title string `json:"title,omitempty"`
@@ -42,17 +43,20 @@ type Metadata struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// Session is a saved conversation: metadata, messages, and accumulated usage.
 type Session struct {
 	Metadata Metadata      `json:"metadata"`
 	Messages []llm.Message `json:"messages"`
 	Usage    llm.Usage     `json:"usage"`
 }
 
+// SearchResult is one matching session with a context excerpt.
 type SearchResult struct {
 	Metadata Metadata
 	Excerpt  string
 }
 
+// SearchWarning records a session that could not be read during search.
 type SearchWarning struct {
 	ID  string
 	Err error
@@ -71,6 +75,7 @@ type index struct {
 	Sessions []Metadata `json:"sessions"`
 }
 
+// DefaultDir returns ~/.neo/sessions.
 func DefaultDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -82,6 +87,7 @@ func DefaultDir() (string, error) {
 	return filepath.Join(home, ".neo", "sessions"), nil
 }
 
+// DefaultStore opens the store under DefaultDir.
 func DefaultStore() (*Store, error) {
 	dir, err := DefaultDir()
 	if err != nil {
@@ -90,12 +96,15 @@ func DefaultStore() (*Store, error) {
 	return NewStore(dir), nil
 }
 
+// NewStore returns a store rooted at dir.
 func NewStore(dir string) *Store {
 	return &Store{dir: dir}
 }
 
+// Dir reports the directory sessions are stored in.
 func (s *Store) Dir() string { return s.dir }
 
+// Create saves a new session, filling in id and timestamps.
 func (s *Store) Create(ctx context.Context, meta Metadata) (*Session, error) {
 	now := time.Now().UTC()
 	if meta.ID == "" {
@@ -118,6 +127,7 @@ func (s *Store) Create(ctx context.Context, meta Metadata) (*Session, error) {
 	return sess, nil
 }
 
+// Load reads one session by id.
 func (s *Store) Load(_ context.Context, id string) (*Session, error) {
 	id, err := cleanID(id)
 	if err != nil {
@@ -140,6 +150,7 @@ func (s *Store) Load(_ context.Context, id string) (*Session, error) {
 	return &sess, nil
 }
 
+// Save writes the session file and updates the index entry.
 func (s *Store) Save(_ context.Context, sess *Session) error {
 	if sess == nil {
 		return fmt.Errorf("session: nil session")
@@ -180,6 +191,7 @@ func (s *Store) Save(_ context.Context, sess *Session) error {
 	return s.writeIndex(idx)
 }
 
+// List returns session metadata, most recently updated first.
 func (s *Store) List(_ context.Context) ([]Metadata, error) {
 	idx, err := s.readIndex()
 	if err != nil {
@@ -192,6 +204,7 @@ func (s *Store) List(_ context.Context) ([]Metadata, error) {
 	return items, nil
 }
 
+// Search finds sessions whose transcript contains query.
 func (s *Store) Search(ctx context.Context, query string) ([]SearchResult, []SearchWarning, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
@@ -224,6 +237,7 @@ func (s *Store) Search(ctx context.Context, query string) ([]SearchResult, []Sea
 	return results, warnings, nil
 }
 
+// TitleFromMessages derives a title from the first user text in the transcript.
 func TitleFromMessages(messages []llm.Message) string {
 	for _, msg := range messages {
 		if msg.Role != llm.RoleUser {
@@ -288,6 +302,7 @@ func matchingExcerpt(text string, idx, queryLen int) string {
 	return excerpt
 }
 
+// TitleFromText collapses whitespace and truncates text to a title length.
 func TitleFromText(text string) string {
 	text = strings.TrimSpace(strings.Join(strings.FieldsFunc(text, unicode.IsSpace), " "))
 	const max = 80

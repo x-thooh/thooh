@@ -27,10 +27,15 @@ var ErrIdleTimeout = idleTimeoutError{}
 
 type idleTimeoutError struct{}
 
+// Error reports the idle timeout in the same wording as the transport.
 func (idleTimeoutError) Error() string {
 	return "no data received from provider for " + IdleTimeout.String()
 }
-func (idleTimeoutError) Timeout() bool   { return true }
+
+// Timeout reports true so callers treat the idle stall as a timeout.
+func (idleTimeoutError) Timeout() bool { return true }
+
+// Temporary reports false: a stalled stream is not retried.
 func (idleTimeoutError) Temporary() bool { return false }
 
 // NewHTTPClient returns a client with connection-level deadlines and no total
@@ -73,6 +78,7 @@ func (b *idleBody) expire() {
 	b.cancel()
 }
 
+// Read resets the idle timer and reports a stall as ErrIdleTimeout.
 func (b *idleBody) Read(p []byte) (int, error) {
 	n, err := b.ReadCloser.Read(p)
 	b.mu.Lock()
@@ -90,6 +96,7 @@ func (b *idleBody) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// Close stops the idle timer and closes the underlying body.
 func (b *idleBody) Close() error {
 	b.mu.Lock()
 	b.closed = true
@@ -119,7 +126,10 @@ func Permanent(err error) error {
 
 type permanentError struct{ err error }
 
+// Error returns the wrapped error's message unchanged.
 func (e permanentError) Error() string { return e.err.Error() }
+
+// Unwrap exposes the wrapped error for errors.Is and errors.As.
 func (e permanentError) Unwrap() error { return e.err }
 
 // retryableTransportError reports whether a failed attempt is worth

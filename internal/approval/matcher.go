@@ -12,10 +12,12 @@ type Matcher struct {
 	rules []string
 }
 
+// New returns a matcher over the user's approval rules.
 func New(rules []string) Matcher {
 	return Matcher{rules: append([]string(nil), rules...)}
 }
 
+// Requires reports whether the tool call matches a rule and needs confirmation.
 func (m Matcher) Requires(tool string, args map[string]any) bool {
 	command, _ := args["command"].(string)
 	command = strings.TrimLeftFunc(command, unicode.IsSpace)

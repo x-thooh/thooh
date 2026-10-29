@@ -28,6 +28,7 @@ var (
 	secrets          []string
 )
 
+// InitFromEnv configures logging from NEO_LOG and NEO_LOG_VERBOSE.
 func InitFromEnv() error {
 	path := strings.TrimSpace(os.Getenv("NEO_LOG"))
 	verboseEnabled := envBool("NEO_LOG_VERBOSE")
@@ -62,6 +63,7 @@ func InitFromEnv() error {
 	return nil
 }
 
+// Close flushes and closes the log file, resetting logging to discard.
 func Close() error {
 	mu.Lock()
 	defer mu.Unlock()
@@ -77,12 +79,14 @@ func Close() error {
 	return err
 }
 
+// Verbose reports whether verbose payload logging is enabled.
 func Verbose() bool {
 	mu.RLock()
 	defer mu.RUnlock()
 	return verbose
 }
 
+// Debug writes one debug line with key/value attributes.
 func Debug(msg string, args ...any) {
 	mu.RLock()
 	l := logger
@@ -90,6 +94,7 @@ func Debug(msg string, args ...any) {
 	l.Debug(msg, args...)
 }
 
+// SafeString redacts secrets, then truncates to limit bytes.
 func SafeString(s string, limit int) string {
 	if limit <= 0 {
 		limit = defaultPreviewLimit
@@ -101,6 +106,7 @@ func SafeString(s string, limit int) string {
 	return redacted[:limit] + "...(truncated)"
 }
 
+// SafeAny redacts secrets inside strings, slices, and maps.
 func SafeAny(v any) any {
 	switch x := v.(type) {
 	case string:
@@ -134,6 +140,7 @@ func SafeAny(v any) any {
 	}
 }
 
+// PayloadValue returns the payload verbatim when verbose, else its size and hash.
 func PayloadValue(payload string) slog.Value {
 	payload = redactString(payload)
 	if Verbose() {

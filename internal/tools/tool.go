@@ -14,6 +14,7 @@ import (
 // never has to fire.
 const MaxOutputBytes = 64 * 1024
 
+// Tool is the interface every model-callable tool implements.
 type Tool interface {
 	Name() string
 	Spec() llm.ToolSpec
@@ -28,6 +29,7 @@ type ParallelTool interface {
 	ParallelSafe(input map[string]any) bool
 }
 
+// Registry holds the tools available in one session, keyed by name.
 type Registry struct {
 	tools map[string]Tool
 }
@@ -40,6 +42,7 @@ func NewFileTools() []Tool {
 	return []Tool{ReadFile{State: state}, WriteFile{State: state}, EditFile{State: state}}
 }
 
+// NewRegistry returns a registry containing the given tools.
 func NewRegistry(ts ...Tool) *Registry {
 	r := &Registry{tools: map[string]Tool{}}
 	for _, t := range ts {
@@ -48,6 +51,7 @@ func NewRegistry(ts ...Tool) *Registry {
 	return r
 }
 
+// Get returns the tool registered under name.
 func (r *Registry) Get(name string) (Tool, bool) {
 	t, ok := r.tools[name]
 	return t, ok
@@ -64,6 +68,7 @@ func (r *Registry) ParallelSafe(name string, input map[string]any) bool {
 	return ok && p.ParallelSafe(input)
 }
 
+// Specs returns every tool spec, sorted by name.
 func (r *Registry) Specs() []llm.ToolSpec {
 	names := r.Names()
 	out := make([]llm.ToolSpec, 0, len(names))
@@ -73,6 +78,7 @@ func (r *Registry) Specs() []llm.ToolSpec {
 	return out
 }
 
+// Names returns the registered tool names, sorted.
 func (r *Registry) Names() []string {
 	names := make([]string, 0, len(r.tools))
 	for name := range r.tools {
@@ -82,6 +88,7 @@ func (r *Registry) Names() []string {
 	return names
 }
 
+// Filter returns a registry restricted to names; unknown names are ignored.
 func (r *Registry) Filter(names []string) *Registry {
 	if len(names) == 0 {
 		return r

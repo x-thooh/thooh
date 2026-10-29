@@ -53,8 +53,10 @@ func NewCodex(src CredentialSource) *CodexClient {
 	}
 }
 
+// Name reports the provider name used in config and error messages.
 func (c *CodexClient) Name() string { return "openai-codex" }
 
+// Complete sends one request through the Codex responses endpoint.
 func (c *CodexClient) Complete(ctx context.Context, req llm.Request) (*llm.Response, error) {
 	model := req.Model
 	if model == "" {

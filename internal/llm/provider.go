@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 )
 
+// Role identifies who produced a message: the user, the assistant, or a tool result.
 type Role string
 
 const (
@@ -13,6 +14,7 @@ const (
 	RoleTool      Role = "tool"
 )
 
+// ContentBlock is one piece of a message: text, a tool call, a tool result, or an image.
 type ContentBlock struct {
 	Type      string         `json:"type"`
 	Text      string         `json:"text,omitempty"`
@@ -39,6 +41,7 @@ type ImageSource struct {
 	Data      string `json:"data"`       // base64-encoded bytes
 }
 
+// Message is one turn in the conversation, carrying its content blocks in order.
 type Message struct {
 	Role    Role           `json:"role"`
 	Content []ContentBlock `json:"content"`
@@ -48,6 +51,7 @@ type Message struct {
 	DisplayText string `json:"display_text,omitempty"`
 }
 
+// ToolSpec describes a tool the model may call, including its JSON input schema.
 type ToolSpec struct {
 	Name        string         `json:"name"`
 	Description string         `json:"description"`
@@ -63,6 +67,7 @@ type SystemBlock struct {
 	Cache bool // mark this block as a cache breakpoint (cache it and everything before it)
 }
 
+// Request is one completion request: model, system prompt, messages, and tools.
 type Request struct {
 	Model    string
 	System   string
@@ -95,12 +100,14 @@ func (u Usage) PromptTokens() int {
 	return u.InputTokens + u.CacheCreationTokens + u.CacheReadTokens
 }
 
+// Response is a provider completion: content blocks, stop reason, and token usage.
 type Response struct {
 	Content    []ContentBlock
 	StopReason string
 	Usage      Usage
 }
 
+// Provider is the minimal surface every LLM backend implements.
 type Provider interface {
 	Name() string
 	Complete(ctx context.Context, req Request) (*Response, error)

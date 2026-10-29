@@ -93,6 +93,7 @@ type contentPart struct {
 	ImageURL string `json:"image_url,omitempty"` // input_image: a data: URL
 }
 
+// MarshalJSON replays a preserved item verbatim, or encodes the struct.
 func (i inputItem) MarshalJSON() ([]byte, error) {
 	if len(i.Raw) > 0 {
 		return i.Raw, nil
@@ -153,6 +154,7 @@ type apiResponse struct {
 	Error             *responseError `json:"error,omitempty"`
 }
 
+// UnmarshalJSON decodes the output items, keeping each item's raw JSON.
 func (r *apiResponse) UnmarshalJSON(data []byte) error {
 	type wire struct {
 		Status            string            `json:"status"`

@@ -50,14 +50,18 @@ func baseArgs() []string {
 	}
 }
 
+// Grep searches the workspace with ripgrep, honouring .gitignore.
 type Grep struct {
 	Root string
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (Grep) Name() string { return "grep" }
 
+// ParallelSafe reports that searches may run beside other read-only calls.
 func (Grep) ParallelSafe(map[string]any) bool { return true }
 
+// Spec describes the grep tool and its pattern/context schema.
 func (Grep) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "grep",
@@ -75,6 +79,7 @@ func (Grep) Spec() llm.ToolSpec {
 	}
 }
 
+// Run executes ripgrep and returns matching lines.
 func (g Grep) Run(ctx context.Context, input map[string]any) (string, error) {
 	pattern, err := mustString(input, "pattern")
 	if err != nil {
@@ -91,14 +96,18 @@ func (g Grep) Run(ctx context.Context, input map[string]any) (string, error) {
 	return runSearch(ctx, g.Root, args, optInt(input, "max_matches"), "matching lines")
 }
 
+// Glob lists workspace files matching a glob, honouring .gitignore.
 type Glob struct {
 	Root string
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (Glob) Name() string { return "glob" }
 
+// ParallelSafe reports that searches may run beside other read-only calls.
 func (Glob) ParallelSafe(map[string]any) bool { return true }
 
+// Spec describes the glob tool and its pattern/max_matches schema.
 func (Glob) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "glob",
@@ -115,6 +124,7 @@ func (Glob) Spec() llm.ToolSpec {
 	}
 }
 
+// Run executes ripgrep's file listing for the glob.
 func (g Glob) Run(ctx context.Context, input map[string]any) (string, error) {
 	pattern, err := mustString(input, "pattern")
 	if err != nil {

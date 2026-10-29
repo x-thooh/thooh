@@ -73,6 +73,7 @@ func TriggerTokensForContextWindow(contextWindowTokens int) int {
 	return int(float64(contextWindowTokens) * triggerRatio)
 }
 
+// Compact summarizes older turns once the transcript crosses the trigger size.
 func (s Summarizer) Compact(ctx context.Context, messages []llm.Message, promptTokens int) (Result, error) {
 	trigger := s.TriggerTokens
 	if trigger <= 0 {

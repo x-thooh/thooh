@@ -9,6 +9,7 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+// ModelChoice is one selectable model: id, display name, and description.
 type ModelChoice struct {
 	ID          string
 	Name        string

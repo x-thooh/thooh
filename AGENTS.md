@@ -37,9 +37,8 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
 
 已注册 scope（`just check` 真的会跑）：`scope=gates` `scope=conf` `scope=contract`
 `scope=design` `scope=docs` `scope=impl` `scope=test` `scope=review` `scope=release`
-`scope=notes` `scope=worktree` `scope=runtime`；跨阶段 `scope=baseline`。
-未上线（`scope=layout`）：见 `.harness/INDEX.md` 的 `scopes_todo` 与下面每条规则
-标注的真实强度来源——**标 TODO 不是已覆盖**。
+`scope=notes` `scope=worktree` `scope=runtime` `scope=layout`；跨阶段 `scope=baseline`。
+没有未上线的 scope 了：`scopes_todo` 为空。
 
 ## 硬规则
 
@@ -55,10 +54,9 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
 6. NFR 至少覆盖 performance / observability / compatibility，每项有指标或验证方法。`scope=contract`
 7. 方案必须写清包职责、依赖无环、每个决策的被否方案、失败模式（检测 + 缓解）。`scope=design`
 8. 模块根有 `go.mod` 且 go 版本达标；`replace` 不指本地路径；`cmd/` 下只准 `package main`；
-   导出符号 doc 注释以名字开头；`main.go` 不超 `main_max_lines`。
-   无断言（`scope=layout` 未注册：违规集中在 `LAY006` 导出符号缺 doc 注释，先窄后宽）；
-   强度来源：CI `go vet` + golangci-lint（misspell/ineffassign）+ 人工评审。收紧计划见 `INDEX.md` scopes_todo。
-9. 接口方法数不超 `max_interface_methods`。无断言（同上 `scope=layout`）；强度来源：人工评审。
+   导出符号 doc 注释以名字开头；同一类型不混用指针/值 receiver；`main.go` 不超
+   `main_max_lines`。`scope=layout`
+9. 接口方法数不超 `max_interface_methods`。`scope=layout`
 10. 库代码（非 `package main`）不许 `panic`、`log.Fatal`、`os.Exit`，不许自造
     `context.Background()`。`scope=runtime`
 11. 包装错误必须 `%w`；`if err != nil` 后直接 `return nil` 视为吞错（回调入参 `err`

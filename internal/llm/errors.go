@@ -48,6 +48,7 @@ func NewHTTPError(provider string, status int, body []byte) *HTTPError {
 	return e
 }
 
+// Error renders the provider, status, type, message, and credential hint on one line.
 func (e *HTTPError) Error() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s %d", e.Provider, e.Status)

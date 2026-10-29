@@ -14,6 +14,7 @@ import (
 	"github.com/owainlewis/neo/internal/tools"
 )
 
+// EventKind names the kind of progress event the loop emits.
 type EventKind string
 
 const (
@@ -50,6 +51,7 @@ var ErrMaxOutputTokens = errors.New("response truncated: model hit its max outpu
 // reply with, so the loop would otherwise re-ask the provider until MaxTurns.
 var ErrMissingToolCall = errors.New("provider stopped for a tool call but sent none")
 
+// Event is one progress update emitted during a turn.
 type Event struct {
 	Kind      EventKind
 	Text      string
@@ -73,11 +75,13 @@ type ToolCallRef struct {
 	Args map[string]any
 }
 
+// ApprovalRequest asks the approver whether a tool call may run.
 type ApprovalRequest struct {
 	ToolName string
 	Args     map[string]any
 }
 
+// Config assembles everything the loop needs: provider, tools, prompts, and limits.
 type Config struct {
 	Model string
 	// System is the flattened system prompt. SystemBlocks, when set, carries the
@@ -97,6 +101,7 @@ type Config struct {
 	Usage            llm.Usage
 }
 
+// Agent runs the provider/tool loop and owns the conversation transcript.
 type Agent struct {
 	cfg      Config
 	messages []llm.Message
@@ -121,6 +126,7 @@ const DefaultMaxTurns = 500
 
 const DefaultMaxParallelTools = 8
 
+// New returns an agent with defaults filled in for any unset limits.
 func New(cfg Config) *Agent {
 	if cfg.MaxTurns == 0 {
 		cfg.MaxTurns = DefaultMaxTurns
@@ -149,12 +155,15 @@ func (a *Agent) SetEventHandler(fn func(Event)) {
 	a.cfg.OnEvent = fn
 }
 
+// SetApprover replaces the approval callback used before gated tool calls.
 func (a *Agent) SetApprover(fn func(context.Context, ApprovalRequest) (bool, error)) {
 	a.cfg.Approve = fn
 }
 
+// Transcript returns a copy of the conversation so callers cannot mutate it.
 func (a *Agent) Transcript() []llm.Message { return cloneMessages(a.messages) }
 
+// Model reports the model id currently in use.
 func (a *Agent) Model() string {
 	a.backendMu.RLock()
 	defer a.backendMu.RUnlock()
@@ -169,6 +178,7 @@ func (a *Agent) Backend() (string, string) {
 	return a.cfg.Provider.Name(), a.cfg.Model
 }
 
+// SetModel switches the model id, ignoring empty input.
 func (a *Agent) SetModel(model string) {
 	model = strings.TrimSpace(model)
 	if model == "" {
@@ -207,12 +217,14 @@ func (a *Agent) backend() (llm.Provider, string, compact.Compactor) {
 	return a.cfg.Provider, a.cfg.Model, a.cfg.Compactor
 }
 
+// Clear drops the transcript and usage counters, starting a fresh conversation.
 func (a *Agent) Clear() {
 	a.messages = nil
 	a.usage = llm.Usage{}
 	a.promptTokens = 0
 }
 
+// Usage reports token accounting accumulated across the conversation.
 func (a *Agent) Usage() llm.Usage {
 	return a.usage
 }
@@ -228,6 +240,7 @@ func (a *Agent) RunTool(ctx context.Context, name string, input map[string]any) 
 	return out, isErr
 }
 
+// Send runs one user turn with no image attachments.
 func (a *Agent) Send(ctx context.Context, userText string) (string, error) {
 	return a.SendWith(ctx, userText, nil)
 }

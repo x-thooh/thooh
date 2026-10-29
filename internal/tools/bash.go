@@ -31,13 +31,16 @@ const DefaultBashTimeout = 2 * time.Minute
 // over-eager number still runs the command instead of wasting a turn.
 const MaxBashTimeout = 10 * time.Minute
 
+// Bash runs a shell command in the workspace with a bounded timeout.
 type Bash struct {
 	Timeout time.Duration
 	CWD     string
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (Bash) Name() string { return "bash" }
 
+// Spec describes the bash tool and its command/timeout schema.
 func (b Bash) Spec() llm.ToolSpec {
 	maxSeconds := int(b.maxTimeout().Seconds())
 	return llm.ToolSpec{
@@ -123,6 +126,7 @@ func (b Bash) timeoutFor(input map[string]any) (time.Duration, error) {
 	return d, nil
 }
 
+// Run executes the command and returns bounded combined output.
 func (b Bash) Run(ctx context.Context, input map[string]any) (string, error) {
 	cmd, err := mustString(input, "command")
 	if err != nil {
@@ -209,6 +213,7 @@ func newBoundedOutput(limit int) boundedOutput {
 	return boundedOutput{limit: limit, headCap: headCap}
 }
 
+// Write appends p to the bounded buffer, keeping its head and tail.
 func (b *boundedOutput) Write(p []byte) (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -236,6 +241,7 @@ func (b *boundedOutput) Write(p []byte) (int, error) {
 	return n, nil
 }
 
+// String renders the buffered output, with a marker when truncated.
 func (b *boundedOutput) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()

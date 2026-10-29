@@ -47,8 +47,10 @@ func New() (*Client, error) {
 	}, nil
 }
 
+// Name reports the provider name used in config and error messages.
 func (c *Client) Name() string { return "google" }
 
+// Complete sends one request and returns the parsed response.
 func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, error) {
 	model := req.Model
 	if model == "" {

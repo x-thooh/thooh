@@ -10,6 +10,7 @@ import (
 	"github.com/owainlewis/neo/internal/tools"
 )
 
+// Status is the state of one checklist item.
 type Status string
 
 const (
@@ -20,6 +21,7 @@ const (
 	Skipped Status = "skipped"
 )
 
+// Item is one step in the visible checklist.
 type Item struct {
 	ID     string `json:"id"`
 	Text   string `json:"text"`
@@ -27,11 +29,13 @@ type Item struct {
 	Detail string `json:"detail,omitempty"`
 }
 
+// State is the checklist as shown to the user.
 type State struct {
 	Title string `json:"title,omitempty"`
 	Items []Item `json:"items"`
 }
 
+// Event is one checklist mutation sent to the TUI.
 type Event struct {
 	Generation uint64 `json:"generation,omitempty"`
 	Action     string `json:"action"`
@@ -40,12 +44,15 @@ type Event struct {
 	Detail     string `json:"detail,omitempty"`
 }
 
+// Tool exposes the checklist to the model through the tool registry.
 type Tool struct {
 	Events chan<- Event
 }
 
+// Name reports the tool name used in the registry and prompts.
 func (Tool) Name() string { return "workflow" }
 
+// Spec describes the workflow tool and its action/item schema.
 func (Tool) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "workflow",
@@ -77,6 +84,7 @@ func (Tool) Spec() llm.ToolSpec {
 	}
 }
 
+// Run applies one action to the checklist and emits the new state.
 func (t Tool) Run(ctx context.Context, input map[string]any) (string, error) {
 	action := strings.TrimSpace(stringValue(input["action"]))
 	if action == "" {

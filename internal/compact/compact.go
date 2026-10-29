@@ -6,6 +6,7 @@ import (
 	"github.com/owainlewis/neo/internal/llm"
 )
 
+// Compactor trims a transcript that no longer fits the model's context window.
 type Compactor interface {
 	// Compact trims messages when the transcript no longer fits. promptTokens is
 	// what the provider reported for the previous request, or 0 before any
@@ -21,8 +22,10 @@ type Result struct {
 	Usage    llm.Usage
 }
 
+// NoCompaction leaves the transcript untouched; it is the default compactor.
 type NoCompaction struct{}
 
+// Compact returns the messages unchanged.
 func (NoCompaction) Compact(_ context.Context, messages []llm.Message, _ int) (Result, error) {
 	return Result{Messages: messages}, nil
 }

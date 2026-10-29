@@ -10,16 +10,20 @@ import (
 
 const defaultBaseDelay = 500 * time.Millisecond
 
+// AttemptResult is what one attempt returned: body, status, and retry hint.
 type AttemptResult struct {
 	Body       []byte
 	Status     int
 	RetryAfter RetryAfter
 }
 
+// AttemptFunc performs one attempt of a retryable operation.
 type AttemptFunc func(context.Context) (AttemptResult, error)
 
+// RetryAfterBodyFunc extracts a retry hint from an error response body.
 type RetryAfterBodyFunc func([]byte) RetryAfter
 
+// Options configures retry policy: attempts, backoff, and what counts as retryable.
 type Options struct {
 	Provider       string
 	MaxRetries     int
@@ -29,6 +33,7 @@ type Options struct {
 	ErrorLabel     string
 }
 
+// Do runs attemptFn with exponential backoff until it succeeds or the budget runs out.
 func Do(ctx context.Context, opts Options, attemptFn AttemptFunc) (AttemptResult, error) {
 	maxRetries := opts.MaxRetries
 	if maxRetries < 0 {
@@ -109,10 +114,12 @@ func Do(ctx context.Context, opts Options, attemptFn AttemptFunc) (AttemptResult
 	return AttemptResult{}, lastErr
 }
 
+// DefaultRetryableStatus reports whether a status code is worth retrying.
 func DefaultRetryableStatus(status int) bool {
 	return status == 429 || status >= 500
 }
 
+// Sleep waits for d or until ctx is cancelled, whichever comes first.
 func Sleep(ctx context.Context, d time.Duration) error {
 	t := time.NewTimer(d)
 	defer t.Stop()
