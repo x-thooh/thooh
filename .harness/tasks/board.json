@@ -41,6 +41,16 @@
       "updated": "2026-10-29",
       "origin": "reflect",
       "origin_ref": "round.py @ .harness/scripts/round.py（GATE001/CTR001/IMP001 等缺文件计数）"
+    },
+    {
+      "id": "T-206",
+      "title": "benchmark ratchet 用单次运行对比上一次运行（TST003 阈值 1.2）：同一提交两次实测 1329→1966ns，会随机拦提交",
+      "owner": "thooh",
+      "stage": "-",
+      "status": "todo",
+      "updated": "2026-10-29",
+      "origin": "reflect",
+      "origin_ref": "TST003 @ .harness/scripts/evidence.py（baseline_ns_per_op 取自上一份证据）"
     }
   ]
 }
