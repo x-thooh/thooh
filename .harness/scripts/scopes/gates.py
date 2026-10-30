@@ -222,13 +222,13 @@ def check_hooks(root, findings):
     hooks_dir = root / HOOKS_DIR
     if not hooks_dir.is_dir():
         add(findings, "ERROR", NAME, HOOKS_DIR, 0, "GATE008",
-            f"缺 {HOOKS_DIR}/：提交门禁没有载体，make init 也无处可指")
+            f"缺 {HOOKS_DIR}/：提交门禁没有载体，just init 也无处可指")
         return
 
     native = {p.name for p in hooks_dir.iterdir() if p.is_file() and not p.name.startswith(".")}
     if not native:
         add(findings, "ERROR", NAME, HOOKS_DIR, 0, "GATE008",
-            f"{HOOKS_DIR}/ 里没有任何钩子脚本：门禁只剩 make check 这一道，靠人记得跑")
+            f"{HOOKS_DIR}/ 里没有任何钩子脚本：门禁只剩 just check 这一道，靠人记得跑")
     for name in sorted(native):
         path = hooks_dir / name
         if os.name != "nt" and not os.access(path, os.X_OK):

@@ -8,7 +8,7 @@ test -race/覆盖率/benchmark/lint 的真假只有工具链知道。没有产�
 规矩：
   * 所有步骤 exit 0 才写文件；任何一步失败都不写，不产生半份证据；
   * 写出的证据带 `commit`（当前 HEAD）与 `at`（UTC 时间），scope 会校验 commit；
-  * 本脚本不进 `make check`：`make check` 仍只读 JSON、不依赖 Go；
+  * 本脚本不进 `just check`：`just check` 仍只读 JSON、不依赖 Go；
   * `config.json` 仍是 `example: true` 时拒绝运行——模板的示例数据不能被真证据覆盖。
 
 用法: python3 .harness/scripts/evidence.py [--root DIR]

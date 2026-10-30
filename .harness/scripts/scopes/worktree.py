@@ -85,7 +85,7 @@ def run(ctx, findings):
         if task is None or task.get("status") == "done":
             add(findings, "ERROR", NAME, BOARD, 1, "WT001",
                 f"任务 {tid} 已结束或不在看板，本机还留着树 {path}：收尾只做了一半。"
-                f"跑 `make task-done TASK={tid}`——它会先查工作区干净、查分支已合并，再删树删分支")
+                f"跑 `just task-done TASK={tid}`——它会先查工作区干净、查分支已合并，再删树删分支")
         elif task.get("status") == "todo":
             add(findings, "WARN", NAME, BOARD, 1, "WT002",
                 f"任务 {tid} 还是 todo，本机却已经开了树 {path}：先改看板状态再开工，"
