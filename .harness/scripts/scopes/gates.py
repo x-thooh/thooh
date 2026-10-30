@@ -63,6 +63,10 @@ CONFIG = f"{HARNESS}/config.json"
 # 分两档而不是到点就拦，是因为「旧」不等于「错」——拦下的代价是逼人只改日期不改内容。
 RULES_WARN_DAYS = 60
 RULES_ERROR_DAYS = 90
+# 工具链证据（`just evidence` 生成，绑定生成时的 HEAD）不入库：入库即每次提交都过期。
+# 它们的「在不在」由 impl / test scope 按环境未就绪分档判（IMP007 / TST008），这里不重复判——
+# 同一条缺失一会儿 WARN 一会儿 ERROR，等于给一个对象两套口径，而交付门（--strict）只认一处。
+EVIDENCE = (f"{HARNESS}/deliverables/artifacts/impl.json", f"{HARNESS}/deliverables/artifacts/test.json")
 
 
 def run(ctx, findings):
@@ -312,6 +316,8 @@ def check_gate(data, rel, stage, version, gate_fields, transitions, findings):
 
 def check_deliverable(root, stage, findings):
     rel = f"{HARNESS}/deliverables/{stage['deliverable']}"
+    if rel in EVIDENCE:
+        return
     if not (root / rel).is_file():
         add(findings, "ERROR", NAME, rel, 1, "GATE006",
             f"阶段 {stage['id']} 声明了交付物 {stage['deliverable']}，但文件不存在")
