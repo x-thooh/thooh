@@ -39,10 +39,11 @@
       "title": "round 的 HEAD~1 侧没有本地证据（deliverables 不入库），15 ERROR 全是缺文件，环比数字不可比",
       "owner": "thooh",
       "stage": "-",
-      "status": "todo",
-      "updated": "2026-10-29",
+      "status": "done",
+      "updated": "2026-10-30",
       "origin": "reflect",
-      "origin_ref": "round.py @ .harness/scripts/round.py（GATE001/CTR001/IMP001 等缺文件计数）"
+      "origin_ref": "round.py @ .harness/scripts/round.py（GATE001/CTR001/IMP001 等缺文件计数）",
+      "note": "两处改判解决：门记录与四份产物入库（cbf5c63，只有 impl/test.json 仍排除）+ 证据缺失按环境未就绪分档（e9932d2，IMP007/TST008 报 WARN 不报 ERROR）。实测 HEAD~1 = 0 ERROR / 26 WARN。残余缺口另开 T-207。"
     },
     {
       "id": "T-206",
@@ -53,6 +54,16 @@
       "updated": "2026-10-29",
       "origin": "reflect",
       "origin_ref": "TST003 @ .harness/scripts/evidence.py（baseline_ns_per_op 取自上一份证据）"
+    },
+    {
+      "id": "T-207",
+      "title": "证据绑 HEAD（IMP006/TST007）：每次提交前都得重跑 just evidence，纯 harness 改动也要跑全量 Go 工具链；本轮 round 当前侧因此虚高 2 ERROR",
+      "owner": "thooh",
+      "stage": "-",
+      "status": "todo",
+      "updated": "2026-10-30",
+      "origin": "reflect",
+      "origin_ref": "IMP006 @ .harness/scripts/scopes/impl.py / TST007 @ .harness/scripts/scopes/test.py（commit 必须等于当前 HEAD）"
     }
   ]
 }
