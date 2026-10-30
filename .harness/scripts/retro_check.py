@@ -21,8 +21,10 @@ sys.path.insert(0, str(HERE))
 
 import retro_board  # noqa: E402  （先修 sys.path：脚本可被拷到别处跑）
 
-SKILL = HERE.parent
-ROOT = SKILL.parents[1]
+# HERE = <仓库根>/.harness/scripts。复盘写在仓库根的 archive/retro/（见 retro.py 的理由），
+# 所以根是 HERE 的上两级。写成 SKILL.parents[1] 会退到仓库的**同级目录**：复盘永远读不到，
+# 而「没有复盘」的退出码是 0——一个指错路径的检查器看起来和「合规」一模一样。
+ROOT = HERE.parents[1]
 
 REQUIRED = ("拦到：", "工单：")
 REVIEW = "复检："
