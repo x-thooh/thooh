@@ -32,7 +32,7 @@
 
 - 决策：`verify` 的 Go 工具链检查（build / test -race / vet / gofmt / golangci-lint）
   收编 `.github/workflows/ci.yml` 的同名命令，不另造检查；全量测试与 lint 登记为慢
-  scope，pre-commit 默认跳过并明说跳过，强入口 `make check-test`。
+  scope，pre-commit 默认跳过并明说跳过，强入口 `just check-test`。
 - 为什么：CI 已在跑同一套命令，本地提前到提交前报；攒批进 pre-commit 会逼人用
   --no-verify，比没有门禁更坏。
 - written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active

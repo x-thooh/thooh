@@ -4,7 +4,7 @@
 都必须挂在本脚本打印的数字上。复盘与工单表放 `archive/retro/`，不放 `.harness/`：
 那是本机维护历史、不是交付物布局的一部分（布局表只登记 `.harness/` 下的东西）。
 
-这边只**算数**，不判合不合规——那是 `.harness/scripts/retro_check.py`（`make retro-check`）。
+这边只**算数**，不判合不合规——那是 `.harness/scripts/retro_check.py`（`just retro-check`）。
 分开的理由：底板坏了是什么都算不出，校验器坏了是算得出却判不了，前者会掩护后者。
 栏位的定义只有一份，在 `retro_check.py` 里，这里 import 过来打印，不重写一遍。
 
@@ -80,6 +80,6 @@ def facts():
 
 if __name__ == "__main__":
     if "--check" in sys.argv:
-        print("retro: --check 已拆到 .harness/scripts/retro_check.py（同一条 make retro-check）", file=sys.stderr)
+        print("retro: --check 已拆到 .harness/scripts/retro_check.py（同一条 just retro-check）", file=sys.stderr)
         sys.exit(2)
     sys.exit(facts())
