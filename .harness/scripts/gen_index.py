@@ -66,13 +66,23 @@ def todo_scopes(root):
 
 
 def declared_skills(root):
+    """声明账本里的技能名，flow style 与 block style 都认。
+
+    只认 `declared: [a, b]` 的话，手写成 `declared:` + 缩进 `- a` 会被读成「一个都没声明」，
+    而双向对账在空集上恒真——SKL001 的守门（键名在不在）管的是键，形状认不出照样静默。
+    """
     path = root / DECLARED_REL
     if not path.is_file():
         return []
-    match = re.search(r"^declared:\s*\[([^\]]*)\]", path.read_text(encoding="utf-8"), re.M)
-    if match is None:
+    text = path.read_text(encoding="utf-8")
+    inline = re.search(r"^declared:\s*\[([^\]]*)\]", text, re.M)
+    if inline:
+        return [item.strip().strip("\"'") for item in inline.group(1).split(",") if item.strip()]
+    block = re.search(r"^declared:[ \t]*$((?:\n[ \t]*-[\t ]+.*)*)", text, re.M)
+    if block is None:
         return []
-    return [item.strip().strip("\"'") for item in match.group(1).split(",") if item.strip()]
+    names = re.findall(r"^[ \t]*-[ \t]+(.+)$", block.group(1), re.M)
+    return [name.strip().strip("\"'") for name in names if name.strip()]
 
 
 def unanchored_rules(root):
