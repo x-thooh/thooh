@@ -120,16 +120,21 @@ check:
 check-json:
     python3 .harness/scripts/verify.py --json
 
+# Verification with example data counted as ERROR: run before a real delivery
+check-strict:
+    python3 .harness/scripts/verify.py --strict
+
 # Strong entry for the slow scopes: verification + race + vet + lint
 check-test: check
     go test -race ./...
     go vet ./...
     golangci-lint run
 
-# Regenerate derived data only (index); re-runs verification afterwards
+# Auto-fix derived data only (code index + INDEX.md), then re-run verification.
+# Goes through verify --fix so the fixers stay declared by each scope, and the
+# clean-worktree precondition is enforced rather than reimplemented here.
 fix:
-    python3 .harness/scripts/gen_guide.py
-    python3 .harness/scripts/verify.py
+    python3 .harness/scripts/verify.py --fix
 
 # Run the real toolchain and write impl/test evidence with commit + at
 evidence:

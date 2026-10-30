@@ -14,13 +14,15 @@ just test             # go test ./...
 just race             # go test -race ./...（CI 同款）
 just check            # verify 全量；0 ERROR 才可交付（pre-commit 自动跑）
 just check-json       # 原始 JSON 输出
+just check-strict     # 示例数据按 ERROR 判：交付前跑这条
 just check-test       # 慢 scope 强入口：check + race + vet + lint
-just fix              # 只修派生数据（索引重生成），修完自动重跑
+just fix              # 只修派生数据（代码索引 + INDEX.md），修完自动重跑
 just evidence         # 跑真实工具链，写 impl.json / test.json（带 commit 与 at）
 just selftest         # 反向测试：每个注册 scope 至少一条违规样本 + 提交消息检查
 just init             # 装钩子：core.hooksPath → .harness/git-hooks（一次）
 just round            # 行为级环比：HEAD~1 与本轮的 ERROR 计数
 just retro            # 复盘事实底板：先有数字，再写复盘
+just retro-check      # 复盘三栏与工单表校验
 ```
 
 提交消息按 Conventional Commits 1.0.0：`<type>[(scope)][!]: <描述>`，type ∈
@@ -79,6 +81,9 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
 23. 当前实现类文档（`AGENTS.md` `ARCHITECTURE.md` `MISSION.md` `docs/developer/`）点名的仓库
     路径必须真实存在；自称 Current implementation 的文档必须有可解析的 Verification basis，
     90 天 WARN、180 天 ERROR。`scope=docs`
+24. discovery 块 `.harness/INDEX.md` 由 `.harness/scripts/gen_index.py` 生成，与现场重算的字节
+    不一致即 ERROR（手改即漂移）；`config.json` 的 `rules_version` 满 60 天 WARN、90 天 ERROR；
+    `skills/` ↔ `.harness/workflow/skills.declared.yaml` 双向对账，多一个少一个都是 ERROR。`scope=gates`
 
 ## 人判项（无断言）
 
@@ -119,11 +124,20 @@ tests/                   harness 反向测试（reverse.py / commit_msg.py）
 
 结论 = 命令 + 退出码 + 完整输出。「修好了」不算结论。
 
+## 评审与复盘
+
+- 一轮 = 一次提交：`just round` 拿 `HEAD~1` 检出到临时树跑同一批断言，与本轮比 ERROR 计数。
+  计数上升就是本轮新加的欠，说不出原因不许交付。
+- `just retro` 先算数字底板（verify 计数 / 反向用例数 / 环比），复盘正文只许写在数字上；
+  `just retro-check` 判形状：拦到 / 工单 / 复检三栏齐不齐、整轮没拦到的规则有没有给结论。
+- 门记录与证据目前仍是模板示例（`EXAMPLE001` WARN 逐条点名）。**真实交付前跑
+  `just check-strict`**：示例数据在 strict 下是 ERROR——「看起来做完了」与「做完了」的差别就在这。
+
 ## 维护本文件
 
 - 新增硬规则：同批在 `scopes/` 加断言并注册进 `registry.py`，或在「人判项/强度来源」写明；不许只写规则。
 - 上线 TODO 的 scope：先修到 0 违规再注册（一次一个 scope，加完立刻 `just check` + 反向样本）。
 - 改阈值：先改 `.harness/config.json`，再改本文件与 `.harness/specs/standards.md`，跑 `just check`。
 - 改阶段/产物：先改 `flow.json`，再改门记录与对应 scope。
-- 改索引：跑 `just fix`，不手改 `codebase-guide/index.json`。
+- 改索引：跑 `just fix`，不手改 `codebase-guide/index.json` 与 `INDEX.md`（两者都是派生物，手改即 ERROR）。
 - 本文件行数硬上限 150，由 `scope=gates` 断言。
