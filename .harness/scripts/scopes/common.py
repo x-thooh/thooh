@@ -74,6 +74,28 @@ def load_json(root, rel, scope, findings, code):
         return None
 
 
+def load_evidence(root, rel, scope, findings, strict, missing_code, load_code):
+    """读工具链证据（`just evidence` 生成的那两份），文件不存在按环境未就绪分档。
+
+    证据不入库（绑定生成时的 HEAD，入库即每次提交都过期），所以干净 clone 里它天然缺。
+    那台机器可能根本没装 Go 工具链，报 ERROR 等于让它天天红——而「天天红」训练出来的是
+    `--no-verify`。所以默认只报一条 WARN 并附 fix 提示，`--strict`（交付门）升 ERROR。
+    文件存在但读不动是真欠账，仍按 `load_code`（证据形状）报 ERROR。
+    """
+    if not (Path(root) / rel).is_file():
+        add(
+            findings,
+            "ERROR" if strict else "WARN",
+            scope,
+            rel,
+            1,
+            missing_code,
+            f"{rel} 还没生成：跑 just evidence（需要 Go 工具链）——环境未就绪，不是新欠",
+        )
+        return None
+    return load_json(root, rel, scope, findings, load_code)
+
+
 def warn_example(data, rel, scope, findings, strict):
     if isinstance(data, dict) and data.get("example") is True:
         severity = "ERROR" if strict else "WARN"

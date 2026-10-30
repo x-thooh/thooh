@@ -11,7 +11,7 @@ from .common import (
     go_files,
     go_package,
     go_src,
-    load_json,
+    load_evidence,
     number,
     quality_get,
     rel_to,
@@ -29,7 +29,7 @@ SLEEP = re.compile(r"\btime\.Sleep\(")
 def run(ctx, findings):
     root = Path(ctx["root"])
     quality = as_dict(ctx.get("quality"))
-    data = load_json(root, REL, NAME, findings, "TST002")
+    data = load_evidence(root, REL, NAME, findings, ctx["strict"], "TST008", "TST002")
     if isinstance(data, dict):
         warn_example(data, REL, NAME, findings, ctx["strict"])
         ok = check_fields(data, ("coverage", "race", "cases", "commit", "at"), NAME, REL, findings, "TST002")

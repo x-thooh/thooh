@@ -11,7 +11,7 @@ from .common import (
     check_fields,
     go_files,
     go_src,
-    load_json,
+    load_evidence,
     quality_get,
     rel_to,
     warn_example,
@@ -26,7 +26,7 @@ SPACE_INDENT = re.compile(r"^( {2,})\S")
 
 def run(ctx, findings):
     root = Path(ctx["root"])
-    data = load_json(root, REL, NAME, findings, "IMP001")
+    data = load_evidence(root, REL, NAME, findings, ctx["strict"], "IMP007", "IMP001")
     if isinstance(data, dict):
         warn_example(data, REL, NAME, findings, ctx["strict"])
         ok = check_fields(
