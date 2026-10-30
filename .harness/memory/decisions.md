@@ -96,4 +96,13 @@
   可报告的欠账；把它们「清」成绿才是不可报告的。
 - 代价：`just check` 常驻几条 EXAMPLE001 WARN（条数随真实证据的替换进度变化，不写死），
   需要人一眼分辨「占位」与「新欠」。
-- written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active
+- version 2（2026-10-30）：**入库范围改判**——整目录不入库改成「只有 `impl.json` /
+  `test.json` 不入库」（`.gitignore` 逐条点名，不再用目录级忽略）。理由：干净 clone 实测
+  15 ERROR（GATE006 缺交付物 + GUIDE001 索引过期），因为门记录与 contract/design/review/release
+  四份产物只躺在本地，checkout 出去就没有——「不入库」把证据和门记录一起漏掉了，而门记录是
+  流程事实不是工具链证据。改判后同一 clone `just check` = 0 ERROR / 26 WARN（`2dbb63b`），
+  `--strict` 仍报约 12 ERROR（示例占位 + 本机未生成证据），交付门口径不变。
+  `impl.json` / `test.json` 继续排除：它们的 `commit` 必须等于当前 HEAD（IMP006 / TST007），
+  入库即每次提交都过期。缺失改由 `load_evidence` 按「环境未就绪」分档报 WARN + fix 提示
+  （IMP007 / TST008），不再由 GATE006 重复判——一个对象两套口径，交付门只认一处。
+- written_by: session 2026-10-30 / version: 2 / supersedes: 1 / status: active
