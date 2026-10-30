@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +88,7 @@ def replace_text(root, rel, old, new):
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
-def run_verify(root, scope=None, fix=False):
+def run_verify(root, scope=None, fix=False, strict=False):
     cmd = [
         sys.executable,
         str(root / ".harness/scripts/verify.py"),
@@ -97,6 +98,8 @@ def run_verify(root, scope=None, fix=False):
     ]
     if scope:
         cmd.extend(["--scope", scope])
+    if strict:
+        cmd.append("--strict")
     if fix:
         cmd.append("--fix")
     # 不写字节码：否则 __pycache__ 会让临时仓库变脏，--fix 的前置检查会误拒
@@ -199,6 +202,21 @@ def guide_entries(root):
     return len(json.loads((root / GUIDE_REL).read_text(encoding="utf-8"))["entries"])
 
 
+def resync_derived(root):
+    """把两份派生数据（代码索引 + INDEX.md）同步回现场状态。
+
+    样本必须只有一个缺陷：改文件会让派生索引漂移，那等于给样本加第二条 ERROR，
+    「唯一 ERROR」的判据随之失效。INDEX 的输入含 config/registry/声明账本，
+    所以改 config.json 的样本光同步代码索引不够。
+    """
+    for script in ("gen_guide.py", "gen_index.py"):
+        subprocess.run(
+            [sys.executable, str(root / ".harness/scripts" / script), str(root)],
+            check=True,
+            capture_output=True,
+        )
+
+
 def codes_of(payload):
     return [finding["code"] for finding in payload["findings"]]
 
@@ -283,11 +301,7 @@ def stage_scope_case(name, scope_name, expected_code):
         edit_json(root, ".harness/workflow/flow.json",
                   lambda data: data["stages"][0]["scopes"].append(scope_name))
         append_text(root, "AGENTS.md", f"\n- `scope={scope_name}`\n")
-        subprocess.run(
-            [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-            check=True,
-            capture_output=True,
-        )
+        resync_derived(root)
         payload, rc = run_verify(root, "gates")
         errors = {f["code"] for f in payload["findings"] if f["severity"] == "ERROR"}
         if rc == 0 or errors != {expected_code}:
@@ -295,21 +309,15 @@ def stage_scope_case(name, scope_name, expected_code):
         print(f"PASS {name}: {expected_code}")
 
 
-def reverse_case(name, scope, expected_code, mutate, resync_guide=True):
+def reverse_case(name, scope, expected_code, mutate, resync=True):
     if skip_unregistered(name, scope):
         return
     COVERED.add(scope)
     with tempfile.TemporaryDirectory(prefix=f"go-{scope}-") as tmp:
         root = copy_root(tmp)
         mutate(root)
-        if resync_guide:
-            # 改文件会让 codebase-guide 索引漂移，那等于给样本加了第二个缺陷。
-            # 样本必须只有一个缺陷，所以改完先把派生数据同步回去。
-            subprocess.run(
-                [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-                check=True,
-                capture_output=True,
-            )
+        if resync:
+            resync_derived(root)
         payload, rc = run_verify(root, scope)
         findings = payload["findings"]
         errors = {finding["code"] for finding in findings if finding["severity"] == "ERROR"}
@@ -333,11 +341,7 @@ def warn_case(name, scope, expected_code, mutate):
     with tempfile.TemporaryDirectory(prefix=f"go-{scope}-warn-") as tmp:
         root = copy_root(tmp)
         mutate(root)
-        subprocess.run(
-            [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-            check=True,
-            capture_output=True,
-        )
+        resync_derived(root)
         payload, rc = run_verify(root, scope)
         findings = payload["findings"]
         warns = {finding["code"] for finding in findings if finding["severity"] == "WARN"}
@@ -361,16 +365,104 @@ def clean_case(name, scope, mutate):
     with tempfile.TemporaryDirectory(prefix=f"go-{scope}-clean-") as tmp:
         root = copy_root(tmp)
         mutate(root)
-        subprocess.run(
-            [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-            check=True,
-            capture_output=True,
-        )
+        resync_derived(root)
         payload, rc = run_verify(root, scope)
         errors = {finding["code"] for finding in payload["findings"] if finding["severity"] == "ERROR"}
         if errors or rc != 0:
             raise AssertionError(f"{name}: 合规写法被判成违规 {sorted(errors)}，exit {rc}")
         print(f"PASS {name}: 0 ERROR")
+
+
+# --- 派生索引、技能对账、证据分档 ------------------------------------------
+
+INDEX_REL = ".harness/INDEX.md"
+DECLARED_REL = ".harness/workflow/skills.declared.yaml"
+CONFIG_REL = ".harness/config.json"
+
+
+def mutate_index(root):
+    """手改派生索引：GATE010 必报，且 --fix 能重新生成回正确内容。"""
+    append_text(root, INDEX_REL, "\n<!-- 手改：派生数据不该有人动 -->\n")
+
+
+def check_index_regenerated():
+    """--fix 之后 GATE010 必须消失。verify 判的是「与现场重算逐字节相同」，
+    它不再报就是重算与磁盘已经一致——不需要样本再算一遍第二份口径。"""
+
+    def check(root, payload):
+        if "GATE010" in codes_of(payload):
+            raise AssertionError(f"GATE010 仍在：{codes_of(payload)}")
+
+    return check
+
+
+def warn_contains_case(name, scope, expected_code, mutate):
+    """WARN 档样本：要求这条 WARN 出现且 0 ERROR，不要求 WARN 集合相等。
+
+    gates 域常驻 EXAMPLE001 那几条占位 WARN，拿集合相等会把占位算成样本的第二个缺陷；
+    而「一条缺陷只出一个 ERROR」在两边都照旧——ERROR 仍然必须是空集。
+    """
+    if skip_unregistered(name, scope):
+        return
+    COVERED.add(scope)
+    with tempfile.TemporaryDirectory(prefix=f"go-{scope}-warnany-") as tmp:
+        root = copy_root(tmp)
+        mutate(root)
+        resync_derived(root)
+        payload, rc = run_verify(root, scope)
+        warns = {finding["code"] for finding in payload["findings"] if finding["severity"] == "WARN"}
+        if rc != 0 or payload["summary"]["errors"] != 0:
+            raise AssertionError(f"{name}: 期望 0 ERROR，实际 {payload['summary']['errors']}")
+        if expected_code not in warns:
+            raise AssertionError(f"{name}: 期望 {expected_code} 以 WARN 出现，实际 {sorted(warns)}")
+        print(f"PASS {name}: {expected_code} (WARN)")
+
+
+def evidence_tier_case(name, scope, expected_code, rel):
+    """证据文件缺失的两档判定：默认 WARN（环境未就绪），`--strict` 升 ERROR（交付门）。
+
+    这条样本测的是**分档**本身。两档都必须由同一个缺陷产生：默认档出 ERROR，说明环境问题
+    被记成了实债；strict 档不出 ERROR，说明交付门是空的——两种情况都只有测了才知道。
+    """
+    if skip_unregistered(name, scope):
+        return
+    COVERED.add(scope)
+    with tempfile.TemporaryDirectory(prefix=f"go-{scope}-tier-") as tmp:
+        root = copy_root(tmp)
+        git_init(root)
+        (root / rel).unlink()
+        payload, rc = run_verify(root, scope)
+        warns = {finding["code"] for finding in payload["findings"] if finding["severity"] == "WARN"}
+        if rc != 0 or payload["summary"]["errors"] != 0 or expected_code not in warns:
+            raise AssertionError(
+                f"{name}: 默认档期望 0 ERROR + {expected_code} WARN，"
+                f"实际 {payload['summary']['errors']} ERROR / warns={sorted(warns)} / rc={rc}"
+            )
+        payload, rc = run_verify(root, scope, strict=True)
+        errors = {finding["code"] for finding in payload["findings"] if finding["severity"] == "ERROR"}
+        if errors != {expected_code} or rc != 1:
+            raise AssertionError(
+                f"{name}: --strict 期望唯一 ERROR {expected_code}，实际 {sorted(errors)}，rc={rc}"
+            )
+        print(f"PASS {name}: {expected_code} (默认 WARN / strict ERROR)")
+
+
+def break_verification_basis(root):
+    """把 Verification basis 的 commit 换成一个不在历史里的 sha。
+
+    不硬写原文那行：基线每次刷新都会改它，写死等于让样本依赖某一次的日期。
+    """
+    path = root / "ARCHITECTURE.md"
+    text = path.read_text(encoding="utf-8")
+    new, n = re.subn(
+        r"(\*\*Verification basis:\*\*\s*`)[0-9a-fA-F]{7,40}(`)",
+        r"\1deadbeef\2",
+        text,
+        count=1,
+    )
+    if n != 1:
+        raise AssertionError("ARCHITECTURE.md 里没有可替换的 Verification basis：DOC102 样本已经失效")
+    path.write_text(new, encoding="utf-8")
 
 
 # --- baseline 账本 ---------------------------------------------------------
@@ -473,11 +565,7 @@ def notes_case(name, expected_code, setup):
     with tempfile.TemporaryDirectory(prefix="notes-") as tmp:
         root = copy_root(tmp)
         setup(root)
-        subprocess.run(
-            [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-            check=True,
-            capture_output=True,
-        )
+        resync_derived(root)
         payload, rc = run_verify(root, "notes")
         codes = {f["code"] for f in payload["findings"] if f["severity"] == "ERROR"}
         if rc != 1 or codes != {expected_code}:
@@ -510,12 +598,7 @@ def baseline_behavior_case(name, defect_setup, scope, rel, code):
         write_text(root, ACCEPTED_REL, "[]\n")
         write_text(root, "internal/llm/llmtest/fake_test.go", "package llmtest\n")
         defect_setup(root)
-        # 改证据文件会让 codebase-guide 索引漂移，那是第二个缺陷：先同步回去
-        subprocess.run(
-            [sys.executable, str(root / ".harness/scripts/gen_guide.py"), str(root)],
-            check=True,
-            capture_output=True,
-        )
+        resync_derived(root)
         payload, rc = run_verify(root)
         hits = [f for f in payload["findings"] if f["severity"] == "ERROR" and f["code"] == code]
         if len(hits) != 1:
@@ -670,13 +753,19 @@ def main():
         ),
     )
     reverse_case(
+        "docs: 自称 current 却没有在历史里找得到的依据",
+        "docs",
+        "DOC102",
+        break_verification_basis,
+    )
+    reverse_case(
         "layout: main.go too large",
         "layout",
         "LAY004",
         lambda root: append_text(
             root,
             "cmd/neo/main.go",
-            "".join(f"\n// pad {i}" for i in range(100)) + "\n",
+            "".join(f"\n// pad {i}" for i in range(1000)) + "\n",
         ),
     )
     reverse_case(
@@ -852,7 +941,7 @@ def main():
             ".harness/codebase-guide/index.json",
             lambda data: data["entries"].pop(0),
         ),
-        resync_guide=False,  # 这一例测的就是索引被改坏，不能同步
+        resync=False,  # 这一例测的就是索引被改坏，不能同步
     )
 
     # --- 风格类断言（来源：CodeReviewComments / Uber Go Style Guide / project-layout）---
@@ -994,6 +1083,18 @@ def main():
             ),
         ),
     )
+    evidence_tier_case(
+        "impl: 证据还没生成（环境未就绪，不是新欠）",
+        "impl",
+        "IMP007",
+        ".harness/deliverables/artifacts/impl.json",
+    )
+    evidence_tier_case(
+        "test: 证据还没生成（环境未就绪，不是新欠）",
+        "test",
+        "TST008",
+        ".harness/deliverables/artifacts/test.json",
+    )
 
     # --- --fix：只修派生数据；不越界、不猜、没有回滚点就不动手 ---
 
@@ -1002,6 +1103,12 @@ def main():
         lambda root: (git_init(root), mutate_guide(root)),
         0,
         check_guide_regenerated(),
+    )
+    fix_case(
+        "fix: 派生索引自动修好（GATE010，手改的 INDEX 重新生成）",
+        lambda root: (git_init(root), mutate_index(root)),
+        0,
+        check_index_regenerated(),
     )
     fix_case(
         "fix: 不越界（GATE006 不代劳补文件）",
@@ -1121,6 +1228,78 @@ def main():
                 }
             ),
         ),
+    )
+    # 派生数据先同步（副本缺 tests/ 会让代码索引漂移），再把 INDEX 手改坏：
+    # 那正是被测的缺陷，不能再同步回去。
+    reverse_case(
+        "gates: 手改派生索引",
+        "gates",
+        "GATE010",
+        lambda root: (resync_derived(root), mutate_index(root)),
+        resync=False,
+    )
+    reverse_case(
+        "gates: rules_version 不是日期（没有日期就没有保质期）",
+        "gates",
+        "GATE011",
+        lambda root: edit_json(root, CONFIG_REL, lambda d: d.update({"rules_version": "2026-10"})),
+    )
+    reverse_case(
+        "gates: 规则集超过保质期上限",
+        "gates",
+        "GATE011",
+        lambda root: edit_json(
+            root,
+            CONFIG_REL,
+            lambda d: d.update(
+                {"rules_version": (date.today() - timedelta(days=120)).isoformat()}
+            ),
+        ),
+    )
+    warn_contains_case(
+        "gates: 规则集进入 WARN 窗口（限时而非禁止）",
+        "gates",
+        "GATE011",
+        lambda root: edit_json(
+            root,
+            CONFIG_REL,
+            lambda d: d.update({"rules_version": (date.today() - timedelta(days=70)).isoformat()}),
+        ),
+    )
+    reverse_case(
+        "gates: 声明了技能却没装机（block 写法）",
+        "gates",
+        "SKL001",
+        lambda root: replace_text(root, DECLARED_REL, "declared: []", "declared:\n- revprobe-flow"),
+    )
+    reverse_case(
+        "gates: 声明了技能却没装机（flow 写法）",
+        "gates",
+        "SKL001",
+        lambda root: replace_text(root, DECLARED_REL, "declared: []", "declared: [revprobe-flow]"),
+    )
+    reverse_case(
+        "gates: 声明账本键名拼错（对账会恒真）",
+        "gates",
+        "SKL001",
+        lambda root: replace_text(root, DECLARED_REL, "declared: []", "declare: []"),
+    )
+    reverse_case(
+        "gates: 装了技能却没挂号（多一个也报）",
+        "gates",
+        "SKL002",
+        lambda root: write_text(
+            root,
+            "skills/revprobe-flow/SKILL.md",
+            "---\nname: revprobe-flow\ndescription: 反向测试用的占位流程\n---\n\n只在临时副本里存在。\n",
+        ),
+    )
+    # 边界（EVIDENCE 常量）也要有反例：证据文件缺失归 impl/test scope 判，
+    # GATE006 不许再报一条——同一条缺失两套口径，交付门就不知道该信谁。
+    clean_case(
+        "gates: 证据文件缺失不由 GATE006 重复报",
+        "gates",
+        lambda root: (root / ".harness/deliverables/artifacts/impl.json").unlink(),
     )
     notes_case(
         "notes: 孤儿笔记（没人链进来）",
