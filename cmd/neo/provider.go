@@ -139,6 +139,9 @@ func runLogout(streams stdio) int {
 	return 0
 }
 
+// sessionBackend restores a saved backend when its local credential source is
+// still configured. Otherwise resume is explicit about falling back to the
+// current config rather than applying a model id to the wrong provider.
 func sessionBackend(cfg *config.Config, meta session.Metadata, errOut io.Writer) (string, string) {
 	if meta.Provider == "" || meta.Model == "" {
 		return cfg.Provider, cfg.Model
