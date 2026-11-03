@@ -80,7 +80,11 @@ func doctorRipgrepCheck() doctorCheck {
 func doctorProviderCheck(cfg *config.Config) doctorCheck {
 	switch cfg.Provider {
 	case "anthropic", "openai", "openrouter", "google":
-		return doctorCheck{Status: doctorPass, Name: "provider", Detail: cfg.Provider}
+		detail := cfg.Provider
+		if cfg.Provider == "openai" && cfg.OpenAIBaseURL != "" {
+			detail += " (gateway " + cfg.OpenAIBaseURL + ")"
+		}
+		return doctorCheck{Status: doctorPass, Name: "provider", Detail: detail}
 	default:
 		return doctorCheck{Status: doctorFail, Name: "provider", Detail: fmt.Sprintf("unknown provider %q", cfg.Provider)}
 	}

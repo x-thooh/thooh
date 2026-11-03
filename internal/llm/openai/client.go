@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/owainlewis/neo/internal/llm"
@@ -26,18 +28,59 @@ type Client struct {
 }
 
 // New constructs a Client from the OPENAI_API_KEY environment variable.
-func New() (*Client, error) {
+func New() (*Client, error) { return NewWithBaseURL("") }
+
+// NewWithBaseURL constructs a Client from OPENAI_API_KEY against an
+// OpenAI-compatible gateway. A baseURL of "" targets OpenAI itself; anything
+// else names the gateway root (…/v1) or its Responses endpoint directly.
+func NewWithBaseURL(baseURL string) (*Client, error) {
 	key, err := llm.APIKeyFromEnv("OPENAI_API_KEY", apiKeyURL)
+	if err != nil {
+		return nil, err
+	}
+	endpoint, err := EndpointFor(baseURL)
 	if err != nil {
 		return nil, err
 	}
 	return &Client{
 		APIKey:     key,
-		Endpoint:   defaultEndpoint,
+		Endpoint:   endpoint,
 		HTTP:       retry.NewHTTPClient(),
 		MaxRetries: 4,
 		BaseDelay:  500 * time.Millisecond,
 	}, nil
+}
+
+// EndpointFor resolves the Responses endpoint for a gateway base URL, returning
+// OpenAI's own endpoint when baseURL is empty. The base may name the mount
+// (http://host:3425/v1), the root (http://host), or the endpoint itself
+// (http://host/v1/responses); all three reach the same place.
+func EndpointFor(baseURL string) (string, error) {
+	if strings.TrimSpace(baseURL) == "" {
+		return defaultEndpoint, nil
+	}
+	return gatewayURL(baseURL, "responses")
+}
+
+// gatewayURL appends one path segment to a gateway base URL, filling in the
+// conventional /v1 mount when the base carries no path.
+func gatewayURL(baseURL, segment string) (string, error) {
+	trimmed := strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	u, err := url.Parse(trimmed)
+	if err != nil {
+		return "", fmt.Errorf("openai_base_url %q: %w", baseURL, err)
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return "", fmt.Errorf("openai_base_url %q: expected an http(s) URL", baseURL)
+	}
+	// A base that already names the Responses endpoint is accepted by
+	// EndpointFor; strip it here so the sibling path (/models) still resolves.
+	u.Path = strings.TrimSuffix(u.Path, "/responses")
+	if u.Path == "" {
+		u.Path = "/v1"
+	}
+	u.Path = u.Path + "/" + segment
+	return u.String(), nil
 }
 
 // Name reports the provider name used in config and error messages.

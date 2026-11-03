@@ -14,6 +14,11 @@ provider: anthropic
 #   subscription → uses a ChatGPT/Codex subscription via device-code auth; run `neo login`
 # openai_auth: api_key
 
+# Optional gateway for the "openai" provider (api_key auth only): the base URL of
+# any OpenAI-compatible server, e.g. http://127.0.0.1:3425/v1. It must serve the
+# Responses API (/v1/responses); /v1/models feeds the /model picker when set.
+# openai_base_url:
+
 model: claude-opus-5
 
 # Optional backend for chat-spawned subagents. When omitted, subagents follow
@@ -84,6 +89,17 @@ output:
 # provider: openai
 # openai_auth: api_key
 # model: <openai-model-id>
+#
+# --- OpenAI-compatible gateway (local or self-hosted) ------------------------
+# The same client against a different server: it must implement the Responses
+# API, and OPENAI_API_KEY must be whatever the gateway accepts (any non-empty
+# value for an unauthenticated local one). Leave `model` unset only if the
+# gateway serves the default id; otherwise use one of its /v1/models ids.
+#
+# provider: openai
+# openai_auth: api_key
+# openai_base_url: http://127.0.0.1:3425/v1
+# model: <model-id-served-by-the-gateway>
 #
 # --- OpenAI (ChatGPT / Codex subscription) -----------------------------------
 # Uses your ChatGPT/Codex plan instead of an API key.

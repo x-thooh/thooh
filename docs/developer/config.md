@@ -20,6 +20,9 @@ provider: anthropic
 # OpenAI only: api_key uses OPENAI_API_KEY; subscription uses `neo login`.
 # openai_auth: api_key
 
+# OpenAI only: base URL of an OpenAI-compatible gateway instead of api.openai.com.
+# openai_base_url: http://127.0.0.1:3425/v1
+
 model: claude-opus-5
 
 # Optional. When omitted, subagents follow the active provider and model.
@@ -63,8 +66,15 @@ The embedded source, including annotated provider examples, is
 | `provider: anthropic` | `ANTHROPIC_API_KEY` | `internal/llm/anthropic` |
 | `provider: openai` with `openai_auth: api_key` | `OPENAI_API_KEY` | `internal/llm/openai.Client` |
 | `provider: openai` with `openai_auth: subscription` | ChatGPT/Codex device-code credentials from `~/.neo/auth.json` | `internal/llm/openai.CodexClient` |
+| `provider: openai` with `openai_base_url` | `OPENAI_API_KEY` (whatever the gateway accepts) | `internal/llm/openai.Client` against the gateway |
 | `provider: openrouter` | `OPENROUTER_API_KEY` | `internal/llm/openrouter` |
 | `provider: google` | `GOOGLE_API_KEY` | `internal/llm/google` |
+
+`openai_base_url` names an OpenAI-compatible server's root (`http://127.0.0.1:3425/v1`,
+or its `…/v1/responses` endpoint directly) and must serve the Responses API. It is
+rejected together with `openai_auth: subscription`, whose backend is always chatgpt.com.
+While it is set, `/model` lists what the gateway serves at `<base>/models` and falls back
+to the built-in OpenAI list when that request fails.
 
 When `provider: openai` omits `model`, both API-key and subscription auth default
 to `gpt-6.1-sol`. Explicit model settings and saved-session models are unchanged.

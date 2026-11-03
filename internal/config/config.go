@@ -5,6 +5,7 @@ package config
 import (
 	_ "embed"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,11 +42,15 @@ type Config struct {
 	// (default, uses OPENAI_API_KEY) or "subscription" (ChatGPT/Codex
 	// device-code credentials via `neo login`). This also applies when OpenAI
 	// is selected through /model while another provider is the startup default.
-	OpenAIAuth string     `yaml:"openai_auth"`
-	Model      string     `yaml:"model"`
-	Subagents  Backend    `yaml:"subagents"`
-	Features   Features   `yaml:"features"`
-	Compaction Compaction `yaml:"compaction"`
+	OpenAIAuth string `yaml:"openai_auth"`
+	// OpenAIBaseURL points the "openai" provider (api_key auth) at an
+	// OpenAI-compatible gateway, e.g. http://127.0.0.1:3425/v1. It must serve
+	// the Responses API. Empty means OpenAI itself.
+	OpenAIBaseURL string     `yaml:"openai_base_url"`
+	Model         string     `yaml:"model"`
+	Subagents     Backend    `yaml:"subagents"`
+	Features      Features   `yaml:"features"`
+	Compaction    Compaction `yaml:"compaction"`
 	// ToolApprovals lists optional interactive tool names and Bash prefixes.
 	ToolApprovals []string `yaml:"tool_approvals"`
 	Output        Output   `yaml:"output"`
@@ -184,6 +189,11 @@ func parseConfig(b []byte, source string) (*Config, error) {
 	if err := validateOpenAIAuth(c.OpenAIAuth, source); err != nil {
 		return nil, err
 	}
+	baseURL, err := validateOpenAIBaseURL(c.OpenAIBaseURL, c.OpenAIAuth, source)
+	if err != nil {
+		return nil, err
+	}
+	c.OpenAIBaseURL = baseURL
 	if c.Model == "" {
 		c.Model = defaultModelFor(c.Provider, c.OpenAIAuth)
 	}
@@ -232,6 +242,25 @@ func validateOpenAIAuth(mode, source string) error {
 	default:
 		return fmt.Errorf("%s: openai_auth must be one of %q, %q (got %q)", source, OpenAIAuthAPIKey, OpenAIAuthSubscription, mode)
 	}
+}
+
+// validateOpenAIBaseURL normalises the gateway address and refuses the one
+// combination that would silently do nothing: a base URL with subscription auth,
+// whose backend is always chatgpt.com.
+func validateOpenAIBaseURL(baseURL, authMode, source string) (string, error) {
+	baseURL = strings.TrimSpace(baseURL)
+	if baseURL == "" {
+		return "", nil
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", fmt.Errorf("%s: openai_base_url must be an http(s) URL with a host (got %q)", source, baseURL)
+	}
+	if authMode == OpenAIAuthSubscription {
+		return "", fmt.Errorf("%s: openai_base_url only applies to openai_auth %q; the subscription backend is chatgpt.com",
+			source, OpenAIAuthAPIKey)
+	}
+	return baseURL, nil
 }
 
 // SubscriptionAuth reports whether the openai provider should authenticate via

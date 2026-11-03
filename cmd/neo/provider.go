@@ -27,7 +27,7 @@ func newProvider(cfg *config.Config, name string) (llm.Provider, error) {
 		if cfg.OpenAIAuth == config.OpenAIAuthSubscription {
 			return newCodexProvider()
 		}
-		return openai.New()
+		return openai.NewWithBaseURL(cfg.OpenAIBaseURL)
 	case "openrouter":
 		return openrouter.New()
 	case "google":
@@ -243,19 +243,10 @@ func providerModelChoices(ctx context.Context, cfg *config.Config, provider stri
 				{ID: openai.DefaultCodexModel, Name: "GPT-6.1 Sol", Description: "Supported ChatGPT/Codex subscription model"},
 			}
 		}
-		return []tui.ModelChoice{
-			{ID: openai.DefaultModel, Name: "GPT-6.1 Sol", Description: "Recommended flagship model for coding and agentic tasks"},
-			{ID: "gpt-5.6-terra", Name: "GPT-5.6 Terra", Description: "Balance of intelligence and cost, competitive with GPT-5.5"},
-			{ID: "gpt-5.6-luna", Name: "GPT-5.6 Luna", Description: "Fastest, most affordable GPT-5.6 model"},
-			{ID: "gpt-5.2", Name: "GPT-5.2", Description: "Previous-generation flagship model"},
-			{ID: "gpt-5.1", Name: "GPT-5.1", Description: "Coding and agentic model with configurable reasoning"},
-			{ID: "gpt-5", Name: "GPT-5", Description: "Previous GPT-5 reasoning model"},
-			{ID: "gpt-5-mini", Name: "GPT-5 mini", Description: "Faster, lower-cost GPT-5 model"},
-			{ID: "gpt-5-nano", Name: "GPT-5 nano", Description: "Smallest GPT-5 model"},
-			{ID: "gpt-4.1", Name: "GPT-4.1", Description: "Non-reasoning model for general coding tasks"},
-			{ID: "gpt-4o", Name: "GPT-4o", Description: "Fast multimodal GPT-4o model"},
-			{ID: "gpt-4o-mini", Name: "GPT-4o mini", Description: "Smaller GPT-4o model"},
+		if cfg.OpenAIBaseURL != "" {
+			return gatewayModelChoices(ctx, cfg.OpenAIBaseURL, errOut)
 		}
+		return openaiAPIModelChoices()
 	case "openrouter":
 		return openRouterModelChoices(ctx, errOut)
 	case "google":
@@ -300,6 +291,45 @@ func openRouterModelChoices(ctx context.Context, errOut io.Writer) []tui.ModelCh
 			name = m.ID
 		}
 		choices = append(choices, tui.ModelChoice{ID: m.ID, Name: name, Description: m.Description})
+	}
+	return choices
+}
+
+// openaiAPIModelChoices is the built-in list for OpenAI's own API. A gateway
+// falls back to it when it cannot be queried, so the picker is never empty.
+func openaiAPIModelChoices() []tui.ModelChoice {
+	return []tui.ModelChoice{
+		{ID: openai.DefaultModel, Name: "GPT-6.1 Sol", Description: "Recommended flagship model for coding and agentic tasks"},
+		{ID: "gpt-5.6-terra", Name: "GPT-5.6 Terra", Description: "Balance of intelligence and cost, competitive with GPT-5.5"},
+		{ID: "gpt-5.6-luna", Name: "GPT-5.6 Luna", Description: "Fastest, most affordable GPT-5.6 model"},
+		{ID: "gpt-5.2", Name: "GPT-5.2", Description: "Previous-generation flagship model"},
+		{ID: "gpt-5.1", Name: "GPT-5.1", Description: "Coding and agentic model with configurable reasoning"},
+		{ID: "gpt-5", Name: "GPT-5", Description: "Previous GPT-5 reasoning model"},
+		{ID: "gpt-5-mini", Name: "GPT-5 mini", Description: "Faster, lower-cost GPT-5 model"},
+		{ID: "gpt-5-nano", Name: "GPT-5 nano", Description: "Smallest GPT-5 model"},
+		{ID: "gpt-4.1", Name: "GPT-4.1", Description: "Non-reasoning model for general coding tasks"},
+		{ID: "gpt-4o", Name: "GPT-4o", Description: "Fast multimodal GPT-4o model"},
+		{ID: "gpt-4o-mini", Name: "GPT-4o mini", Description: "Smaller GPT-4o model"},
+	}
+}
+
+// gatewayModelChoices asks an OpenAI-compatible gateway what it serves. Its
+// catalogue changes without notice and rarely carries OpenAI's own model ids, so
+// the built-in list would offer models the gateway rejects. On failure the
+// picker falls back to that list rather than going empty, and the reason is
+// printed because an unreachable gateway otherwise looks like a working one.
+func gatewayModelChoices(ctx context.Context, baseURL string, errOut io.Writer) []tui.ModelChoice {
+	fetchCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	models, err := openai.Models(fetchCtx, nil, baseURL)
+	if err != nil {
+		fmt.Fprintf(errOut, "warning: could not list gateway models from %s (%v); using the built-in OpenAI list\n", baseURL, err)
+		return openaiAPIModelChoices()
+	}
+	choices := make([]tui.ModelChoice, 0, len(models))
+	for _, m := range models {
+		choices = append(choices, tui.ModelChoice{ID: m.ID, Name: m.Name, Description: m.Description})
 	}
 	return choices
 }
