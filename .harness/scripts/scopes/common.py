@@ -197,7 +197,12 @@ def go_src(root, quality):
 
 
 def go_files(src, include_tests=True):
-    files = sorted(p for p in Path(src).rglob("*.go") if p.is_file())
+    root = Path(src)
+    files = sorted(
+        p
+        for p in root.rglob("*.go")
+        if p.is_file() and not IGNORED_DIRS.intersection(p.relative_to(root).parts)
+    )
     if include_tests:
         return files
     return [p for p in files if not p.name.endswith("_test.go")]
@@ -340,7 +345,18 @@ def go_imports(path):
 WORD_ERR = re.compile(r"\berr\b")
 
 
-GUIDE_IGNORE = {".git", "__pycache__", ".idea", ".ruff_cache", "node_modules", ".venv"}
+# build_guide walks the disk, not the git index, so gitignored state (agent-local
+# notes, build outputs) still needs an explicit skip here. /dist/ and /bin/ are
+# declared build-output roots in .gitignore; without this, a local `go build`
+# or release archive flips GUIDE001 even though no tracked file changed.
+# .worktrees/ is where agent hosts park extra checkouts; scanning them re-reads
+# this repo once per tree and turns one real finding into hundreds of fake ones.
+# The same set gates every Go-file walk, so a stray checkout cannot inflate
+# layout/runtime/test counts either.
+IGNORED_DIRS = {
+    ".git", "__pycache__", ".idea", ".ruff_cache", "node_modules", ".venv",
+    ".workbuddy-ai", ".worktrees", "dist", "bin",
+}
 GUIDE_SUFFIXES = {".py", ".json", ".md", ".sh", ".go", ".yaml", ".yml", ".toml"}
 
 
@@ -350,7 +366,7 @@ def build_guide(root, depth=2):
     entries = []
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
-        if any(part in GUIDE_IGNORE for part in rel.parts):
+        if any(part in IGNORED_DIRS for part in rel.parts):
             continue
         if len(rel.parts) > depth:
             continue
