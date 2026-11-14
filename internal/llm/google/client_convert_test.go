@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestComplete_SerializesToolResultContinuation(t *testing.T) {

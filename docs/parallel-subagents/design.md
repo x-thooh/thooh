@@ -6,13 +6,13 @@
 
 ## Outcome
 
-Neo's coordinator can launch several independent inspection subagents in one response. They run concurrently with tools, return evidence-rich summaries, and cannot race changes in the shared workspace.
+Thooh's coordinator can launch several independent inspection subagents in one response. They run concurrently with tools, return evidence-rich summaries, and cannot race changes in the shared workspace.
 
 The parent remains the coordinator, writer, and final judge.
 
 ## Why
 
-Neo already had fresh child contexts, bounded supervision, cancellation, retries, event attribution, and a first-class `agent` tool. Before this change, the missing piece was safe concurrent execution.
+Thooh already had fresh child contexts, bounded supervision, cancellation, retries, event attribution, and a first-class `agent` tool. Before this change, the missing piece was safe concurrent execution.
 
 Before this change, a dynamic child received `bash`, `read_file`, `write_file`, `edit_file`, `grep`, and `glob`. Running several such children concurrently in one worktree would have allowed write/write and read/write races. Worktree isolation could solve that, but it would add branch, merge, cleanup, and conflict behavior that was not needed to make parallel investigation valuable.
 
@@ -60,7 +60,7 @@ agent(mode=inspect, prompt="Inspect authorization checks...")
 agent(mode=inspect, prompt="Find relevant tests and gaps...")
 ```
 
-Neo runs them concurrently within the existing agent and supervisor limits. Each child gets only its prompt and inspection tools. The parent receives ordered results, compares the evidence, then decides what to change.
+Thooh runs them concurrently within the existing agent and supervisor limits. Each child gets only its prompt and inspection tools. The parent receives ordered results, compares the evidence, then decides what to change.
 
 Add a short instruction to the agent tool description:
 
@@ -134,7 +134,7 @@ Inspection without shell cannot query diffs, staged state, blame, or history. Th
 - Concurrent children retain distinct node IDs and correctly attributed events.
 - Supervisor events correlate each child node with the correct parent call and source position.
 - Results are returned in request order, including mixed success, timeout, and denial.
-- Parent cancellation stops cancellation-compliant active children, all event sends unblock, and no Neo-owned goroutine leaks.
+- Parent cancellation stops cancellation-compliant active children, all event sends unblock, and no Thooh-owned goroutine leaks.
 - Supervisor concurrency stays within existing child, agent, and wall-time budgets.
 - Budget denials are not retried.
 - Invalid input, cancellation, and parent timeout are not retried.
@@ -143,14 +143,14 @@ Inspection without shell cannot query diffs, staged state, blame, or history. Th
 ## Checks
 
 ```sh
-go test ./internal/factory ./internal/agent ./cmd/neo
+go test ./internal/factory ./internal/agent ./cmd/thooh
 go test -race ./internal/factory ./internal/agent ./internal/tui
 go test ./...
 ```
 
 Manual smoke test:
 
-1. Ask Neo to inspect three independent code areas with subagents.
+1. Ask Thooh to inspect three independent code areas with subagents.
 2. Confirm three child nodes are active at once.
 3. Confirm the parent remains responsive to interrupt.
 4. Ask an inspect child to edit a file and confirm denial.
@@ -163,5 +163,5 @@ Manual smoke test:
 - `internal/factory/supervisor_test.go`
 - `internal/factory/runner_test.go`
 - `internal/agent/agent.go`
-- `cmd/neo/factory.go`
+- `cmd/thooh/factory.go`
 - `docs/developer/tools.md`

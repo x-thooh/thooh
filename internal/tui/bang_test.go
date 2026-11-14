@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/approval"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/approval"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func TestBangCommand_EmptyShowsHelpfulError(t *testing.T) {

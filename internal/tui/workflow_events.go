@@ -3,8 +3,8 @@ package tui
 import (
 	"strings"
 
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 // handleWorkflowEvent applies one workflow tool call to the live checklist.

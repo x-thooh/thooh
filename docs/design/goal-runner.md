@@ -1,16 +1,16 @@
-# Neo Goal Runner - Design Spec
+# Thooh Goal Runner - Design Spec
 
 > **Status:** Draft. This describes proposed behavior, not the current product.
 
-This spec describes how Neo should implement `/goal`.
+This spec describes how Thooh should implement `/goal`.
 
-`/goal` gives Neo a standing objective that survives across turns in the current session.
+`/goal` gives Thooh a standing objective that survives across turns in the current session.
 
-Neo starts with the goal as the first normal user turn.
+Thooh starts with the goal as the first normal user turn.
 
-After each turn, Neo checks whether the goal is still active.
+After each turn, Thooh checks whether the goal is still active.
 
-If it is active and Neo is idle, Neo adds a continuation prompt and keeps working.
+If it is active and Thooh is idle, Thooh adds a continuation prompt and keeps working.
 
 The run stops when the goal is complete, blocked, paused, cleared, or the attempt budget is reached.
 
@@ -129,11 +129,11 @@ flowchart TD
     B -->|terminal status| I["Stop automatic continuation"]
 ```
 
-Neo Phase 1 should copy the Codex control-plane idea, but not all of Codex's machinery.
+Thooh Phase 1 should copy the Codex control-plane idea, but not all of Codex's machinery.
 
-Neo should store explicit goal state, expose a narrow goal tool, and continue only from a simple idle scheduler.
+Thooh should store explicit goal state, expose a narrow goal tool, and continue only from a simple idle scheduler.
 
-Neo should skip token accounting, hidden internal context, dynamic tool visibility, and a separate evaluator model in Phase 1.
+Thooh should skip token accounting, hidden internal context, dynamic tool visibility, and a separate evaluator model in Phase 1.
 
 ```mermaid
 flowchart TD
@@ -148,11 +148,11 @@ flowchart TD
     I --> D
 ```
 
-### Why Codex is the better base for Neo
+### Why Codex is the better base for Thooh
 
 Codex is not better because it has more features.
 
-It is better for Neo because its core abstraction is product state, not a hidden evaluator decision.
+It is better for Thooh because its core abstraction is product state, not a hidden evaluator decision.
 
 That matters for a local TUI because state transitions need to survive resume, interrupts, `/clear`, budget limits, and user commands.
 
@@ -175,7 +175,7 @@ That is easier to explain and easier to test.
 
 The tradeoff is that the model is partly grading its own work.
 
-Neo should offset that with a strong continuation prompt, concrete evidence requirements, a blocked threshold, and normal user review.
+Thooh should offset that with a strong continuation prompt, concrete evidence requirements, a blocked threshold, and normal user review.
 
 It should not add a second evaluator until there is evidence that self-reported completion is too weak.
 
@@ -186,7 +186,7 @@ It should not add a second evaluator until there is evidence that self-reported 
 | Hermes | Separate judge model after each turn. | Normal continuation prompt is queued. | Session metadata keyed by session ID. | Easy to graft onto an existing chat loop. | Judge parse failures and weak transcript evidence become product behavior. |
 | Claude Code | Small fast evaluator model through a session-scoped Stop hook. | Stop hook starts another turn when the evaluator says not done. | Current session. | Very simple user model and independent evaluation. | Requires hook/evaluator machinery and only judges surfaced evidence. |
 | Codex | Agent calls goal tools to mark complete or blocked. | Runtime injects goal context when the thread is idle. | Thread goal state. | Explicit inspectable state and serialized product transitions. | The working model can mark its own goal complete. |
-| Neo Phase 1 | Agent calls one narrow goal tool, with manager-enforced transitions. | TUI appends a visible continuation prompt only when idle and input is empty. | Optional `goal` field in session JSON. | Simple, reliable, easy to explain, close to current Neo architecture. | Completion quality depends on prompt discipline and evidence checks. |
+| Thooh Phase 1 | Agent calls one narrow goal tool, with manager-enforced transitions. | TUI appends a visible continuation prompt only when idle and input is empty. | Optional `goal` field in session JSON. | Simple, reliable, easy to explain, close to current Thooh architecture. | Completion quality depends on prompt discipline and evidence checks. |
 
 ## 2. Decision
 
@@ -212,11 +212,11 @@ Do not add a separate judge model in Phase 1.
 
 The judge model is attractive, but it adds a second provider path, latency, parse failures, and a second place for "looks done" mistakes.
 
-Neo can add an optional judge or audit pass later if self-reported completion is too weak.
+Thooh can add an optional judge or audit pass later if self-reported completion is too weak.
 
 ## 3. Product Definitions
 
-| Term | Meaning | Neo feature |
+| Term | Meaning | Thooh feature |
 |------|---------|-------------|
 | Goal | Keep working until a condition is met or the run must stop. | `/goal` |
 | Workflow | A visible series of steps for how to do current work. | `workflow` tool, often skill-assisted |
@@ -226,7 +226,7 @@ Neo can add an optional judge or audit pass later if self-reported completion is
 
 A workflow is how the agent plans and communicates the work.
 
-A goal is the durable control-plane state that decides whether Neo should continue.
+A goal is the durable control-plane state that decides whether Thooh should continue.
 
 A skill may create or recommend a workflow, but a skill is not a goal.
 
@@ -265,7 +265,7 @@ Optional later commands:
 
 Do not add `/loop` as an alias for this.
 
-When Neo eventually adds scheduled work, design it separately as automation.
+When Thooh eventually adds scheduled work, design it separately as automation.
 
 ## 5. Internal State
 
@@ -273,11 +273,11 @@ Add an `internal/goal` package.
 
 The user writes plain English.
 
-Neo stores a typed goal object.
+Thooh stores a typed goal object.
 
 Phase 1 has a simple invariant: one session can have at most one goal.
 
-The goal belongs to the session, not to the whole Neo app.
+The goal belongs to the session, not to the whole Thooh app.
 
 Starting a new session starts with no goal.
 
@@ -403,7 +403,7 @@ It avoids letting the model silently resume itself, erase the goal, or bypass bu
 
 Codex uses a strict blocked audit in its continuation prompt.
 
-Neo should enforce the threshold in code, not only in prose.
+Thooh should enforce the threshold in code, not only in prose.
 
 ## 7. Continuation Algorithm
 
@@ -434,7 +434,7 @@ Continuation turns are normal user-role messages in Phase 1.
 
 They should be visibly marked as goal continuations so transcripts are understandable.
 
-Later, Neo can add an internal-context message type if we want Codex-style hidden steering.
+Later, Thooh can add an internal-context message type if we want Codex-style hidden steering.
 
 The continuation prompt must preserve the full objective.
 
@@ -448,7 +448,7 @@ It must tell the agent to call `goal blocked` only after the blocked threshold i
 
 Phase 1 should use attempts, not token budget.
 
-Attempts are easier to reason about in Neo today because `internal/agent` already reports turn completion but does not yet have Codex-style extension token accounting.
+Attempts are easier to reason about in Thooh today because `internal/agent` already reports turn completion but does not yet have Codex-style extension token accounting.
 
 Add config:
 
@@ -477,9 +477,9 @@ Codex shows that token accounting is valuable, but it is too much for Phase 1.
 
 User input always wins.
 
-In Phase 1, that means automatic continuation only starts when Neo is idle and the user is not actively interacting with the input.
+In Phase 1, that means automatic continuation only starts when Thooh is idle and the user is not actively interacting with the input.
 
-Neo may enqueue a continuation only if:
+Thooh may enqueue a continuation only if:
 
 - the goal is still active
 - no agent turn is running
@@ -488,7 +488,7 @@ Neo may enqueue a continuation only if:
 - no pause, clear, interrupt, or cancellation is pending
 - the attempt budget has not been exhausted
 
-If the user starts typing before the continuation begins, Neo should not enqueue the continuation.
+If the user starts typing before the continuation begins, Thooh should not enqueue the continuation.
 
 After the user's next turn finishes, the goal scheduler checks again.
 
@@ -590,7 +590,7 @@ Real chat queue:
 
 - Upside: the user could submit normal messages while a goal turn is running.
 - Downside: it creates ordering, cancellation, editing, transcript, and slash-command priority questions.
-- Downside: Neo already has a simpler model where normal chat waits until the current turn finishes.
+- Downside: Thooh already has a simpler model where normal chat waits until the current turn finishes.
 - Downside: goals only need to avoid interrupting the user, not build a second input system.
 
 The Phase 1 recommendation is Codex-style goal tool plus Hermes-style TUI scheduling.

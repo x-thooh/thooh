@@ -1,13 +1,13 @@
 ---
 title: Install
-description: Install Neo from a verified GitHub release with one command.
+description: Install Thooh from a verified GitHub release with one command.
 editUrl: false
 ---
 
-Neo has one supported installation path:
+Thooh has one supported installation path:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/owainlewis/neo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/x-thooh/thooh/main/install.sh | bash
 ```
 
 The script detects macOS or Linux on AMD64 or ARM64, downloads the matching archive
@@ -21,10 +21,10 @@ installer warns when the selected directory is not on `PATH`.
 
 ## Optional: ripgrep
 
-Neo is a single binary with no required runtime. The `grep` and `glob` tools do
+Thooh is a single binary with no required runtime. The `grep` and `glob` tools do
 need [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`) on your `PATH`;
 without it they return an error and the agent falls back to `bash`. Run
-`neo doctor` to check.
+`thooh doctor` to check.
 
 ```bash
 brew install ripgrep      # macOS
@@ -42,8 +42,8 @@ curl -fsSL .../install.sh | bash -s -- --bin-dir /usr/local/bin
 ## Build for development
 
 ```bash
-git clone https://github.com/owainlewis/neo.git
-cd neo
+git clone https://github.com/x-thooh/thooh.git
+cd thooh
 just build
 ```
 

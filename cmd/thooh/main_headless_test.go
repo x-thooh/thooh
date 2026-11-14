@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/session"
+	"github.com/x-thooh/thooh/internal/session"
 )
 
 func TestPrintSessionSearchResultsIncludesMetadataAndExcerpt(t *testing.T) {

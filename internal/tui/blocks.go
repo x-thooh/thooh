@@ -10,8 +10,8 @@ import (
 	"charm.land/glamour/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 // block is one rendered unit in the scrollback.
@@ -280,7 +280,7 @@ func (b maxTurnsBlock) render(width int, _ *glamour.TermRenderer) string {
 	if strings.TrimSpace(b.label) != "" {
 		prefix = strings.TrimSpace(b.label) + " paused"
 	}
-	msg := prefix + " after reaching Neo's safety step limit. Reply to continue."
+	msg := prefix + " after reaching Thooh's safety step limit. Reply to continue."
 	if b.limit > 0 {
 		msg = fmt.Sprintf("%s after %d steps. Reply to continue.", prefix, b.limit)
 	}

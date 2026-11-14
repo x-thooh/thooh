@@ -8,9 +8,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/skills"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/skills"
 )
 
 func (m *model) submitUserTurn(displayText, agentText string, images []string) tea.Cmd {

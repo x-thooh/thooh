@@ -7,10 +7,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 // EventKind names the kind of progress event the loop emits.
@@ -120,7 +120,7 @@ type Agent struct {
 
 // DefaultMaxTurns is a high safety fuse for runaway tool loops, not a normal
 // work budget. Coding tasks can legitimately need many model/tool cycles; the
-// model should usually stop because it is done, not because Neo reached this.
+// model should usually stop because it is done, not because Thooh reached this.
 const DefaultMaxTurns = 500
 
 const DefaultMaxParallelTools = 8

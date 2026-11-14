@@ -19,7 +19,7 @@ func TestRunDispatchesHelpAndVersionToInjectedOutput(t *testing.T) {
 		want string
 	}{
 		{name: "help", args: []string{"help"}, want: "USAGE:"},
-		{name: "version", args: []string{"version"}, want: "neo version v1.2.3-test\n"},
+		{name: "version", args: []string{"version"}, want: "thooh version v1.2.3-test\n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			streams, out, errOut := bufferedStdio()
@@ -71,7 +71,7 @@ func TestRunHeadlessReportsArgumentAndProviderFailures(t *testing.T) {
 		if code := run([]string{"run", "--json"}, streams); code != 2 {
 			t.Fatalf("code = %d, want 2", code)
 		}
-		if !strings.Contains(errOut.String(), "neo run: missing prompt") {
+		if !strings.Contains(errOut.String(), "thooh run: missing prompt") {
 			t.Fatalf("stderr = %q, want missing-prompt error", errOut.String())
 		}
 	})
@@ -80,7 +80,7 @@ func TestRunHeadlessReportsArgumentAndProviderFailures(t *testing.T) {
 		root := t.TempDir()
 		t.Setenv("HOME", t.TempDir())
 		t.Chdir(root)
-		if err := os.WriteFile(filepath.Join(root, "neo.yaml"), []byte("provider: invalid\nmodel: test\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(root, "thooh.yaml"), []byte("provider: invalid\nmodel: test\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		streams, _, errOut := bufferedStdio()
@@ -120,9 +120,9 @@ func TestRunRejectsInvalidSessionInput(t *testing.T) {
 		code int
 		want string
 	}{
-		{name: "missing resume id", args: []string{"resume"}, code: 2, want: "usage: neo resume <session-id>"},
+		{name: "missing resume id", args: []string{"resume"}, code: 2, want: "usage: thooh resume <session-id>"},
 		{name: "malformed resume id", args: []string{"resume", "../bad"}, code: 1, want: "invalid session id"},
-		{name: "missing search query", args: []string{"sessions", "search"}, code: 2, want: "usage: neo sessions search <query>"},
+		{name: "missing search query", args: []string{"sessions", "search"}, code: 2, want: "usage: thooh sessions search <query>"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			streams, _, errOut := bufferedStdio()
@@ -170,7 +170,7 @@ func brokenConfigWorkspace(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	t.Setenv("HOME", t.TempDir())
-	if err := os.WriteFile(filepath.Join(root, "neo.yaml"), []byte("permissions: [invalid\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "thooh.yaml"), []byte("permissions: [invalid\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return root

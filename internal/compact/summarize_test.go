@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
 )
 
 // turns builds n alternating user/assistant messages, each ~400 chars (~100

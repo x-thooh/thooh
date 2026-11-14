@@ -2,11 +2,11 @@
 /bin/
 /dist/
 /.agent/
-/neo
+/thooh
 .DS_Store
 /.codex-worktrees/
-/.neo/events.jsonl
-/.neo/eval-results/
+/.thooh/events.jsonl
+/.thooh/eval-results/
 
 # 工具链证据：绑定生成时的 HEAD，入库即每次提交都过期（IMP006/TST007 天天红）。
 # 只这两份不入库，其余门记录与账本都是状态层的台账，必须跟着 clone 走。

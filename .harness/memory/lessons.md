@@ -37,7 +37,7 @@
 ## L-5 反向测试崩在夹具上，剩下的用例一条都没跑
 
 - 现象：`just selftest` 在第一条 layout 用例上 `FileNotFoundError`，那是模板自带的 `sample/`
-  假模块；移植到 neo 后那棵树不存在。崩掉位置之后的用例（含 contract / design / impl /
+  假模块；移植到 thooh 后那棵树不存在。崩掉位置之后的用例（含 contract / design / impl /
   test / baseline 等已注册 scope）**一条都没执行**，而在此之前没人知道。
 - 根因：夹具是仓库里的实物，移植时只搬了 `tests/reverse.py` 没搬 `sample/`。反向测试
   「崩」与「全绿」在报告里都表现为「没看到 FAIL」，区别只在读没读退出码；而 scope 覆盖

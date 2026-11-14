@@ -11,12 +11,12 @@ func TestSplashBlock_RendersCenteredWordmarkAndGuidance(t *testing.T) {
 	out := plain((splashBlock{version: "v0.2.0"}).render(80, nil))
 
 	for _, want := range []string{
-		`    _   ____________`,
-		`   / | / / ____/ __ \`,
-		`/_/ |_/_____/\____/`,
+		` _____ _   _  ___   ___  _   _`,
+		`|_   _| | | |/ _ \ / _ \| | | |`,
+		`  |_| |_| |_|\___/ \___/|_| |_|`,
 		"v0.2.0",
 		"@ add files · / commands",
-		"TIP: Press tab to show the workflow while Neo works.",
+		"TIP: Press tab to show the workflow while Thooh works.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("splash missing %q:\n%s", want, out)
@@ -26,7 +26,7 @@ func TestSplashBlock_RendersCenteredWordmarkAndGuidance(t *testing.T) {
 
 func TestSplashBlock_DoesNotRepeatFooterContext(t *testing.T) {
 	out := plain((splashBlock{version: "v0.2.0"}).render(80, nil))
-	for _, duplicate := range []string{"workflow-first coding agent", "~/Code/neo", "main", "claude-opus"} {
+	for _, duplicate := range []string{"workflow-first coding agent", "~/Code/thooh", "main", "claude-opus"} {
 		if strings.Contains(out, duplicate) {
 			t.Fatalf("splash repeated footer context %q:\n%s", duplicate, out)
 		}
@@ -34,7 +34,7 @@ func TestSplashBlock_DoesNotRepeatFooterContext(t *testing.T) {
 }
 
 func TestCenterSplashLine(t *testing.T) {
-	if got := centerSplashLine("NEO", 19); got != "        NEO" {
+	if got := centerSplashLine("THOOH", 19); got != "       THOOH" {
 		t.Fatalf("centerSplashLine() = %q", got)
 	}
 }
@@ -44,7 +44,7 @@ func TestSplashBlock_UsesCompactFallbackAtNarrowWidths(t *testing.T) {
 	b := splashBlock{version: "a-deliberately-long-version-name"}
 	out := b.render(width, nil)
 	plainOut := plain(out)
-	for _, want := range []string{"NEO", "@ add files", "/ commands", "tab → workflow"} {
+	for _, want := range []string{"THOOH", "@ add files", "/ commands", "tab → workflow"} {
 		if !strings.Contains(plainOut, want) {
 			t.Errorf("compact splash missing %q:\n%s", want, plainOut)
 		}

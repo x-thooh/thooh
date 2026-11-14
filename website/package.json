@@ -1,5 +1,5 @@
 {
-  "name": "neo-docs-website",
+  "name": "thooh-docs-website",
   "version": "0.0.1",
   "dependencies": {
     "@astrojs/starlight": "^0.41.3",

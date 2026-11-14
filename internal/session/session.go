@@ -14,8 +14,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/owainlewis/neo/internal/atomicfile"
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/atomicfile"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 const indexFile = "index.json"
@@ -65,7 +65,7 @@ type SearchWarning struct {
 // Store persists sessions as one JSON file each plus an index.json summary.
 // Index mutations are read-modify-write with an atomic rename and no
 // cross-process lock — like the auth store, this assumes a single interactive
-// CLI per sessions directory; concurrent neo processes can lose index updates
+// CLI per sessions directory; concurrent thooh processes can lose index updates
 // (session files themselves are never affected).
 type Store struct {
 	dir string
@@ -78,7 +78,7 @@ type index struct {
 	Sessions []Metadata `json:"sessions"`
 }
 
-// DefaultDir returns ~/.neo/sessions.
+// DefaultDir returns ~/.thooh/sessions.
 func DefaultDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -87,7 +87,7 @@ func DefaultDir() (string, error) {
 	if home == "" {
 		return "", fmt.Errorf("home dir: empty")
 	}
-	return filepath.Join(home, ".neo", "sessions"), nil
+	return filepath.Join(home, ".thooh", "sessions"), nil
 }
 
 // DefaultStore opens the store under DefaultDir.

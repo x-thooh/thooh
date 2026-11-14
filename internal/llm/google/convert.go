@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func buildRequest(req llm.Request) request {
@@ -153,7 +153,7 @@ func withEmptyArgs(p part) part {
 }
 
 // replayPart accepts Gemini thought metadata and raw function-call parts. The
-// latter preserves unsigned calls in a parallel response without turning Neo's
+// latter preserves unsigned calls in a parallel response without turning Thooh's
 // synthetic internal IDs into Gemini wire IDs.
 func replayPart(b llm.ContentBlock) (part, bool) {
 	if len(b.Raw) == 0 {

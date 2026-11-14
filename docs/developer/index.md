@@ -1,8 +1,8 @@
-# Neo Developer Docs
+# Thooh Developer Docs
 
-These docs are intended for both humans and Neo itself. Update them alongside behavior changes.
+These docs are intended for both humans and Thooh itself. Update them alongside behavior changes.
 
-Start here when changing Neo:
+Start here when changing Thooh:
 
 - [Architecture](architecture.md) explains the module boundaries.
 - [CLI](cli.md) documents commands and startup flow.

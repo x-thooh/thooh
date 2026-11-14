@@ -5,9 +5,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
 )
 
 func TestAgent_SetBackendPublishesAtomicProviderModelPair(t *testing.T) {

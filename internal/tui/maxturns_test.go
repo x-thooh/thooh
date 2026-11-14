@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
+	"github.com/x-thooh/thooh/internal/agent"
 )
 
 func TestModel_MaxTurnsEventAppendsDistinctBlock(t *testing.T) {

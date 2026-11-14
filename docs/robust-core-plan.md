@@ -7,7 +7,7 @@
 > [Sandbox and Tool Approvals](developer/guides/permissions.md) and the current
 > [architecture](../ARCHITECTURE.md).
 
-Neo should become a teaching-quality coding agent that is also solid enough for
+Thooh should become a teaching-quality coding agent that is also solid enough for
 real coding sessions. The core idea is simple: keep the agent loop small and
 policy-free, then layer capabilities around it as explicit interfaces with
 boring defaults.
@@ -27,7 +27,7 @@ boring defaults.
 
 ## Robust Core Milestone
 
-The first milestone should make Neo safer and more inspectable without making
+The first milestone should make Thooh safer and more inspectable without making
 the architecture harder to teach.
 
 - Add deterministic tool specs and sorted tool listings.
@@ -82,4 +82,4 @@ and one useful implementation. The intended teaching sequence is:
 8. Subagents.
 9. Observability and debugging.
 
-This keeps Neo readable while making every production concern visible.
+This keeps Thooh readable while making every production concern visible.

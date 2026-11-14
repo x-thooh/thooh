@@ -9,10 +9,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func (m *model) handleEvent(e agent.Event) {

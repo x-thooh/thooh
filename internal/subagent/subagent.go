@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 // RunOptions are immutable capabilities for one child run.

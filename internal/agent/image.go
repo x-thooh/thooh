@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // maxImageBytes caps the size of an attached image. Anthropic rejects images

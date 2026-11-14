@@ -1,4 +1,4 @@
-# Neo justfile
+# Thooh justfile
 
 # Version stamped into the binary at build time. Uses the nearest git tag
 # (with dirty suffix if there are uncommitted changes), falling back to the
@@ -9,13 +9,13 @@ version := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 default:
     @just --list
 
-# Build the neo binary (stamps Version via -ldflags)
+# Build the thooh binary (stamps Version via -ldflags)
 build:
-    go build -ldflags "-X main.Version={{version}}" -o neo ./cmd/neo
+    go build -ldflags "-X main.Version={{version}}" -o thooh ./cmd/thooh
 
-# Run neo (dev mode)
+# Run thooh (dev mode)
 dev *args:
-    go run -ldflags "-X main.Version={{version}}" ./cmd/neo {{ args }}
+    go run -ldflags "-X main.Version={{version}}" ./cmd/thooh {{ args }}
 
 # Run all tests
 test:
@@ -33,7 +33,7 @@ performance:
 sandbox *args:
     ./scripts/sandbox.sh {{ args }}
 
-# Install neo into a runnable bin directory (stamps Version)
+# Install thooh into a runnable bin directory (stamps Version)
 install:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -72,8 +72,8 @@ install:
       exit 1
     fi
 
-    GOBIN="$bin_dir" go install -ldflags "-X main.Version={{version}}" ./cmd/neo
-    echo "installed neo to $bin_dir/neo"
+    GOBIN="$bin_dir" go install -ldflags "-X main.Version={{version}}" ./cmd/thooh
+    echo "installed thooh to $bin_dir/thooh"
     if ! on_path "$bin_dir"; then
       echo "warning: $bin_dir is not on your PATH" >&2
       echo "add this to your shell rc: export PATH=\"$bin_dir:\$PATH\"" >&2
@@ -85,7 +85,7 @@ check-install-script:
 
 # Remove the built binary
 clean:
-    rm -f neo
+    rm -f thooh
 
 # Format all Go source files
 fmt:

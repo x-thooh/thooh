@@ -1,8 +1,8 @@
-# Neo Mission
+# Thooh Mission
 
 ## Purpose
 
-Neo is a fast, workflow-first coding agent for real engineering work. It turns a
+Thooh is a fast, workflow-first coding agent for real engineering work. It turns a
 task into a visible sequence of planning, tool use, delegated work, verification,
 and delivery while keeping the developer in control from one terminal.
 
@@ -34,19 +34,19 @@ In order:
 
 ## Non-goals
 
-- Neo is not a hosted agent platform or remote orchestration service.
-- Neo is not a project-management system, issue tracker, or CI service.
-- Neo does not hide autonomous background work behind an opaque interface.
-- Neo does not introduce a runtime plugin ecosystem when repository instructions,
+- Thooh is not a hosted agent platform or remote orchestration service.
+- Thooh is not a project-management system, issue tracker, or CI service.
+- Thooh does not hide autonomous background work behind an opaque interface.
+- Thooh does not introduce a runtime plugin ecosystem when repository instructions,
   skills, named phases, or built-in interfaces are sufficient.
-- Neo does not optimize hypothetical scale at the expense of local simplicity.
-- Neo does not add provider-specific policy to the core agent loop.
-- Neo does not preserve features whose complexity exceeds their demonstrated value.
-- Neo does not trade reliable behavior for decorative terminal UI complexity.
+- Thooh does not optimize hypothetical scale at the expense of local simplicity.
+- Thooh does not add provider-specific policy to the core agent loop.
+- Thooh does not preserve features whose complexity exceeds their demonstrated value.
+- Thooh does not trade reliable behavior for decorative terminal UI complexity.
 
 ## Continuous improvement
 
-When reviewing Neo for possible improvement:
+When reviewing Thooh for possible improvement:
 
 1. Read this mission, `AGENTS.md`, and the relevant developer documentation.
 2. Inspect current code, tests, open issues, and recent changes before proposing work.
@@ -57,6 +57,6 @@ When reviewing Neo for possible improvement:
 
 ## Success indicators
 
-Neo is improving when it becomes easier to understand, safer to operate, faster to
+Thooh is improving when it becomes easier to understand, safer to operate, faster to
 use, more consistent across providers, and better at showing evidence for completed
 work without growing unnecessary machinery.

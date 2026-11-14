@@ -86,13 +86,13 @@ jobs:
             GOOS="${os}" GOARCH="${arch}" go build \
               -trimpath \
               -ldflags "-s -w -X main.Version=${VERSION}" \
-              -o "${stage_dir}/neo" \
-              ./cmd/neo
+              -o "${stage_dir}/thooh" \
+              ./cmd/thooh
 
             cp LICENSE README.md "${stage_dir}/"
 
-            archive="neo_${os}_${arch}_${VERSION}.tar.gz"
-            tar -C "${stage_dir}" -czf "dist/${archive}" neo LICENSE README.md
+            archive="thooh_${os}_${arch}_${VERSION}.tar.gz"
+            tar -C "${stage_dir}" -czf "dist/${archive}" thooh LICENSE README.md
 
             rm -rf "${stage_dir}"
           done

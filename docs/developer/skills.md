@@ -1,7 +1,7 @@
 # Skills
 
 A skill is a focused prompt for one interactive turn, stored as a `SKILL.md`
-file. Neo ships with four built-in skills and discovers more from the user's
+file. Thooh ships with four built-in skills and discovers more from the user's
 home directory and the project.
 
 ```text
@@ -27,13 +27,13 @@ always available, even when `features.skills` is off.
 ## Discovery and override
 
 ```text
-~/.neo/skills/<name>/SKILL.md            user-global
-<repo-or-cwd>/.neo/skills/<name>/SKILL.md   project
+~/.thooh/skills/<name>/SKILL.md            user-global
+<repo-or-cwd>/.thooh/skills/<name>/SKILL.md   project
 ```
 
 Later sources win by name: a project skill replaces a global one, and either
 replaces a built-in of the same name. To change how `/review` behaves in one
-repository, create `.neo/skills/review/SKILL.md`. Built-ins keep their order
+repository, create `.thooh/skills/review/SKILL.md`. Built-ins keep their order
 at the front of the slash picker; discovered skills follow, sorted by name.
 
 A `SKILL.md` has optional YAML frontmatter and a markdown body:
@@ -55,7 +55,7 @@ usable through `$name` but cannot be invoked with a slash.
 
 The system prompt advertises names and descriptions only. A skill body is sent
 only when it is invoked: `/name args` expands to the body plus an `Arguments`
-section, and `$name` prefixes the message with the body. Headless `neo run`
+section, and `$name` prefixes the message with the body. Headless `thooh run`
 does not advertise or expand skills.
 
 The TUI shows the invoked skill's name as the turn label ahead of workflow and

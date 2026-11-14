@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // MaxBashOutputBytes bounds command output in memory while leaving enough of

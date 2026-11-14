@@ -6,12 +6,12 @@ export default defineConfig({
   site: 'https://neoharness.dev',
   integrations: [
     starlight({
-      title: 'Neo',
+      title: 'Thooh',
       description: 'A fast, workflow-native coding agent built for real engineering.',
       favicon: '/favicon.svg',
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/owainlewis/neo' }],
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/x-thooh/thooh' }],
       editLink: {
-        baseUrl: 'https://github.com/owainlewis/neo/edit/main/website/',
+        baseUrl: 'https://github.com/x-thooh/thooh/edit/main/website/',
       },
       customCss: ['./src/styles/custom.css'],
       pagination: false,

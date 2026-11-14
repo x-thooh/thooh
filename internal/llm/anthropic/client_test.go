@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
 )
 
 // sseResponse renders a finished response as the event stream the Messages API
@@ -98,7 +98,7 @@ func TestNewAPIKeyGuidance(t *testing.T) {
 		"ANTHROPIC_API_KEY",
 		"https://console.anthropic.com/settings/keys",
 		"export ANTHROPIC_API_KEY=\"your-api-key\"",
-		"neo doctor",
+		"thooh doctor",
 	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not contain %q", err, want)

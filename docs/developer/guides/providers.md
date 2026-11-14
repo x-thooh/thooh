@@ -2,17 +2,17 @@
 
 ## The Simple Idea
 
-A provider is the adapter between Neo and a model API. Neo speaks its own small internal language; providers translate that into Anthropic, OpenAI, OpenRouter, or Gemini requests.
+A provider is the adapter between Thooh and a model API. Thooh speaks its own small internal language; providers translate that into Anthropic, OpenAI, OpenRouter, or Gemini requests.
 
 ## The Problem
 
-Different model APIs use different request shapes, response shapes, tool-call formats, auth methods, retry behavior, and token accounting. OpenRouter uses an OpenAI-compatible Chat Completions shape while OpenAI itself uses the newer Responses API in Neo.
+Different model APIs use different request shapes, response shapes, tool-call formats, auth methods, retry behavior, and token accounting. OpenRouter uses an OpenAI-compatible Chat Completions shape while OpenAI itself uses the newer Responses API in Thooh.
 
-Neo should not bake any one provider into the agent loop.
+Thooh should not bake any one provider into the agent loop.
 
-## How Neo Solves It
+## How Thooh Solves It
 
-Neo defines one provider interface:
+Thooh defines one provider interface:
 
 ```go
 type Provider interface {
@@ -27,7 +27,7 @@ The core loop sends an `llm.Request`. The provider returns an `llm.Response`. Ev
 
 `Complete` is blocking by design and always returns a finished response, but the
 Anthropic adapter uses the streaming endpoint underneath and reassembles the
-events in `stream.go`. Nothing is emitted as it arrives: Neo renders completed
+events in `stream.go`. Nothing is emitted as it arrives: Thooh renders completed
 blocks, so streaming here is a transport decision, not a UI one.
 
 Two reasons for it:
@@ -49,19 +49,24 @@ surfaces as a decode failure rather than the cancellation that happened.
 | --- | --- | --- |
 | `provider: anthropic` | `ANTHROPIC_API_KEY` | `internal/llm/anthropic` |
 | `provider: openai` + `openai_auth: api_key` | `OPENAI_API_KEY` | `internal/llm/openai.Client` |
-| `provider: openai` + `openai_auth: subscription` | `neo login` device-code credentials | `internal/llm/openai.CodexClient` |
+| `provider: openai` + `openai_auth: subscription` | `thooh login` device-code credentials | `internal/llm/openai.CodexClient` |
 | `provider: openrouter` | `OPENROUTER_API_KEY` | `internal/llm/openrouter` |
 | `provider: google` | `GOOGLE_API_KEY` | `internal/llm/google` |
 
-When an API-key provider is selected without its key, Neo names the required
+When an API-key provider is selected without its key, Thooh names the required
 environment variable, links to the provider's key-creation page, shows an
-`export` command with a placeholder value, and suggests `neo doctor` to check
+`export` command with a placeholder value, and suggests `thooh doctor` to check
 the local setup. This guidance does not apply to OpenAI subscription auth,
-which uses `neo login` instead.
+which uses `thooh login` instead.
+
+With `openai_base_url` set, `OPENAI_API_KEY` is optional: Thooh omits the
+Authorization header when it is unset, so a local unauthenticated gateway needs
+no credentials at all. A gateway that does require a key answers 401, and the
+error hint names `OPENAI_API_KEY`.
 
 ## How Models Are Chosen
 
-The config `model` value is passed through to the provider. If omitted, Neo chooses a provider-aware default.
+The config `model` value is passed through to the provider. If omitted, Thooh chooses a provider-aware default.
 
 In the TUI, `/model` opens a model picker. It changes the active model for the current session and saves that session metadata.
 
@@ -81,4 +86,4 @@ In the TUI, `/model` opens a model picker. It changes the active model for the c
 - `internal/llm/openrouter`: OpenRouter adapter wiring.
 - `internal/llm/google`: Google Gemini adapter.
 - `internal/auth`: subscription credential storage and refresh.
-- `cmd/neo/main.go`: provider selection.
+- `cmd/thooh/main.go`: provider selection.

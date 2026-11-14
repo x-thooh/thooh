@@ -764,7 +764,7 @@ def main():
         "LAY004",
         lambda root: append_text(
             root,
-            "cmd/neo/main.go",
+            "cmd/thooh/main.go",
             "".join(f"\n// pad {i}" for i in range(1000)) + "\n",
         ),
     )

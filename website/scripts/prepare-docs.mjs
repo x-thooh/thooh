@@ -16,13 +16,13 @@ const destDir = resolve(websiteDir, 'src/content/docs/docs/reference');
 
 // These pages are the landing pages for the "Internals" sidebar group —
 // implementation-level material for people extending or contributing to
-// Neo, not required reading to use it. That framing is added here at the
+// Thooh, not required reading to use it. That framing is added here at the
 // website layer instead of in the source Markdown.
 const CONTRIBUTOR_NOTE_PATHS = new Set(['index.md', 'guides/index.md']);
 const CONTRIBUTOR_NOTE =
   ':::note[For contributors]\n' +
-  "This section explains Neo's internals for people extending or contributing to it. " +
-  "If you just want to use Neo, you don't need any of this — see " +
+  "This section explains Thooh's internals for people extending or contributing to it. " +
+  "If you just want to use Thooh, you don't need any of this — see " +
   '[Install](/docs/install/) and [Quick start](/docs/quick-start/) instead.\n' +
   ':::\n\n';
 

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 type serialTestTool struct{}

@@ -1,4 +1,4 @@
-# neo docs website
+# thooh docs website
 
 Astro + [Starlight](https://starlight.astro.build), with a custom product landing page and a
 shared, technical visual system for the documentation. Published through GitHub Pages, with

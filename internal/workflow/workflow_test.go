@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func TestToolCreateEmitsWorkflow(t *testing.T) {

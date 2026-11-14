@@ -7,8 +7,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
 )
 
 // maxStreamLineBytes bounds one SSE data line. Deltas are small; a line beyond
@@ -40,7 +40,7 @@ type streamEvent struct {
 
 // parseStream reassembles a streaming response into the same value the
 // non-streaming endpoint would have returned. Nothing is emitted as it
-// arrives: Neo renders completed blocks, and streaming exists here so a long
+// arrives: Thooh renders completed blocks, and streaming exists here so a long
 // generation is not bounded by a single request timeout, not to paint text.
 func parseStream(r io.Reader) (*llm.Response, error) {
 	var (

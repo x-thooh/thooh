@@ -9,7 +9,7 @@ import (
 func TestFeatures_AgentsFileDefaultsOnWhenAbsent(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -23,7 +23,7 @@ func TestFeatures_AgentsFileDefaultsOnWhenAbsent(t *testing.T) {
 func TestFeatures_AgentsFileExplicitFalseDisables(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\nfeatures:\n  agents_file: false\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\nfeatures:\n  agents_file: false\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -37,7 +37,7 @@ func TestFeatures_AgentsFileExplicitFalseDisables(t *testing.T) {
 func TestFeatures_SkillsDefaultsOnExplicitFalseDisables(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -46,7 +46,7 @@ func TestFeatures_SkillsDefaultsOnExplicitFalseDisables(t *testing.T) {
 			t.Fatal("expected skills to default on when omitted")
 		}
 
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\nfeatures:\n  skills: false\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\nfeatures:\n  skills: false\n")
 		cfg, err = Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -60,7 +60,7 @@ func TestFeatures_SkillsDefaultsOnExplicitFalseDisables(t *testing.T) {
 func TestOutput_VerboseDefaultsOffWhenAbsent(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -74,7 +74,7 @@ func TestOutput_VerboseDefaultsOffWhenAbsent(t *testing.T) {
 func TestOutput_VerboseExplicitTrueEnables(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\noutput:\n  verbose: true\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\noutput:\n  verbose: true\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -88,7 +88,7 @@ func TestOutput_VerboseExplicitTrueEnables(t *testing.T) {
 func TestOutput_VerboseExplicitFalseStaysOff(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\noutput:\n  verbose: false\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\noutput:\n  verbose: false\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -102,7 +102,7 @@ func TestOutput_VerboseExplicitFalseStaysOff(t *testing.T) {
 func TestFeatures_LegacyMemoryKeyIsIgnored(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\nfeatures:\n  memory: true\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\nfeatures:\n  memory: true\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -116,7 +116,7 @@ func TestFeatures_LegacyMemoryKeyIsIgnored(t *testing.T) {
 func TestFeatures_PromptCachingDefaultsOnExplicitFalseDisables(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -125,7 +125,7 @@ func TestFeatures_PromptCachingDefaultsOnExplicitFalseDisables(t *testing.T) {
 			t.Fatal("expected prompt_caching to default on when omitted")
 		}
 
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\nfeatures:\n  prompt_caching: false\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\nfeatures:\n  prompt_caching: false\n")
 		cfg, err = Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -139,7 +139,7 @@ func TestFeatures_PromptCachingDefaultsOnExplicitFalseDisables(t *testing.T) {
 func TestToolApprovals_DefaultsEmpty(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -153,7 +153,7 @@ func TestToolApprovals_DefaultsEmpty(t *testing.T) {
 func TestToolApprovals_TrimsAndDeduplicates(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\ntool_approvals:\n  - ' git '\n  - write_file\n  - git\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\ntool_approvals:\n  - ' git '\n  - write_file\n  - git\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -167,7 +167,7 @@ func TestToolApprovals_TrimsAndDeduplicates(t *testing.T) {
 func TestToolApprovals_RejectsEmptyEntry(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\ntool_approvals:\n  - '   '\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\ntool_approvals:\n  - '   '\n")
 		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "must not be empty") {
 			t.Fatalf("error = %v, want empty-entry error", err)
 		}
@@ -177,7 +177,7 @@ func TestToolApprovals_RejectsEmptyEntry(t *testing.T) {
 func TestPermissions_RejectsRemovedConfigWithMigration(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\npermissions:\n  mode: readonly\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\npermissions:\n  mode: readonly\n")
 		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "use tool_approvals") {
 			t.Fatalf("error = %v, want migration error", err)
 		}

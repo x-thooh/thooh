@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestBuildRequest_SystemMessagesToolsAndToolResults(t *testing.T) {

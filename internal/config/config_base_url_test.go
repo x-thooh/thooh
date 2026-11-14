@@ -24,7 +24,7 @@ func TestLoad_OpenAIBaseURL(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			withTempDir(t, func(dir string) {
 				t.Setenv("HOME", dir)
-				writeFile(t, filepath.Join(dir, "neo.yaml"), tc.body)
+				writeFile(t, filepath.Join(dir, "thooh.yaml"), tc.body)
 				cfg, err := Load()
 				if tc.wantErr != "" {
 					if err == nil || !strings.Contains(err.Error(), tc.wantErr) {

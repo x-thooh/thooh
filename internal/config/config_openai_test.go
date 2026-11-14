@@ -9,7 +9,7 @@ import (
 func TestLoad_OpenAIProviderGetsOpenAIDefaultModel(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -26,7 +26,7 @@ func TestLoad_OpenAIProviderGetsOpenAIDefaultModel(t *testing.T) {
 func TestLoad_OpenAIDefaultsToAPIKeyAuth(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -43,7 +43,7 @@ func TestLoad_OpenAIDefaultsToAPIKeyAuth(t *testing.T) {
 func TestLoad_OpenAIAcceptsExplicitAPIKeyAuth(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\nopenai_auth: api_key\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\nopenai_auth: api_key\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -60,7 +60,7 @@ func TestLoad_OpenAIAcceptsExplicitAPIKeyAuth(t *testing.T) {
 func TestLoad_OpenAISubscriptionGetsCodexModel(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\nopenai_auth: subscription\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\nopenai_auth: subscription\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -77,12 +77,12 @@ func TestLoad_OpenAISubscriptionGetsCodexModel(t *testing.T) {
 func TestLoad_RejectsInvalidOpenAIAuthMode(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "openai_auth: nope\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "openai_auth: nope\n")
 		_, err := Load()
 		if err == nil {
 			t.Fatal("expected invalid openai_auth to fail")
 		}
-		for _, want := range []string{"neo.yaml", "openai_auth", OpenAIAuthAPIKey, OpenAIAuthSubscription, "nope"} {
+		for _, want := range []string{"thooh.yaml", "openai_auth", OpenAIAuthAPIKey, OpenAIAuthSubscription, "nope"} {
 			if !strings.Contains(err.Error(), want) {
 				t.Fatalf("error %q does not contain %q", err.Error(), want)
 			}
@@ -93,7 +93,7 @@ func TestLoad_RejectsInvalidOpenAIAuthMode(t *testing.T) {
 func TestLoad_OpenAIAuthDoesNotChangeAnthropicStartupDefault(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: anthropic\nopenai_auth: subscription\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: anthropic\nopenai_auth: subscription\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -115,7 +115,7 @@ func TestLoad_OpenAIDefaultModels(t *testing.T) {
 		t.Run(auth, func(t *testing.T) {
 			withTempDir(t, func(dir string) {
 				t.Setenv("HOME", dir)
-				writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\nopenai_auth: "+auth+"\nsubagents:\n  provider: openai\n")
+				writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\nopenai_auth: "+auth+"\nsubagents:\n  provider: openai\n")
 				cfg, err := Load()
 				if err != nil {
 					t.Fatal(err)

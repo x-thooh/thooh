@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/agent"
+	"github.com/x-thooh/thooh/internal/agent"
 )
 
 func groupedCall(kind agent.EventKind, id, name string, args map[string]any, text string, failed bool) agent.Event {

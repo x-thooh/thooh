@@ -1,4 +1,4 @@
-module github.com/owainlewis/neo
+module github.com/x-thooh/thooh
 
 go 1.25.12
 

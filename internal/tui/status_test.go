@@ -7,7 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 func TestWorkflowBlockRenderShowsProgressAndCompletion(t *testing.T) {

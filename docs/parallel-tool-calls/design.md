@@ -6,7 +6,7 @@
 
 ## Outcome
 
-Neo executes independent, non-mutating tool calls concurrently when a model returns several calls in one response. Mutating and unknown tools remain serial.
+Thooh executes independent, non-mutating tool calls concurrently when a model returns several calls in one response. Mutating and unknown tools remain serial.
 
 The model does not decide whether a call is safe to parallelize. The runtime does.
 
@@ -71,7 +71,7 @@ The coordinator checks steering before every group or serial call and after each
 
 ## Getting Models To Use It
 
-Neo cannot parallelize work that the model emits across separate responses. Add one short stable instruction:
+Thooh cannot parallelize work that the model emits across separate responses. Add one short stable instruction:
 
 > When you need several independent reads, searches, or inspections, issue those tool calls together in one response.
 
@@ -137,5 +137,5 @@ go test ./...
 - `internal/agent/agent.go`
 - `internal/agent/agent_test.go`
 - `internal/tools/*_test.go`
-- `cmd/neo/main.go`
+- `cmd/thooh/main.go`
 - Provider adapter tests under `internal/llm/`

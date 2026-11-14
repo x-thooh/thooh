@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// workspaceWithAgents builds a repo whose .neo/agents holds the given files,
+// workspaceWithAgents builds a repo whose .thooh/agents holds the given files,
 // with HOME pointed at a separate tree so global profiles can be added too.
 func workspaceWithAgents(t *testing.T, files map[string]string) (cwd, home string) {
 	t.Helper()
@@ -17,7 +17,7 @@ func workspaceWithAgents(t *testing.T, files map[string]string) (cwd, home strin
 	if err := os.Mkdir(filepath.Join(cwd, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeAgents(t, filepath.Join(cwd, ".neo", "agents"), files)
+	writeAgents(t, filepath.Join(cwd, ".thooh", "agents"), files)
 	return cwd, home
 }
 
@@ -55,7 +55,7 @@ func TestLoad_ReturnsTheBody(t *testing.T) {
 
 func TestLoad_ProjectShadowsGlobal(t *testing.T) {
 	cwd, home := workspaceWithAgents(t, map[string]string{"reviewer.md": "project version"})
-	writeAgents(t, filepath.Join(home, ".neo", "agents"), map[string]string{
+	writeAgents(t, filepath.Join(home, ".thooh", "agents"), map[string]string{
 		"reviewer.md": "global version",
 		"solo.md":     "only global",
 	})

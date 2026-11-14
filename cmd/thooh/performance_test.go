@@ -4,8 +4,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/profile"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/profile"
 )
 
 // Two budgets, because the prompt is no longer one size. The core is sent on

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
 )
 
 // Client talks to an OpenAI-compatible Chat Completions endpoint.
@@ -159,7 +159,7 @@ type Usage struct {
 	CompletionTokens int `json:"completion_tokens"`
 }
 
-// BuildRequest converts Neo's provider-neutral request to Chat Completions.
+// BuildRequest converts Thooh's provider-neutral request to Chat Completions.
 func BuildRequest(req llm.Request, model string) Request {
 	messages := make([]Message, 0, len(req.Messages)+1)
 	if system := systemText(req); system != "" {
@@ -269,7 +269,7 @@ func toTools(tools []llm.ToolSpec) []Tool {
 	return out
 }
 
-// ToLLMResponse converts Chat Completions output into Neo's neutral response.
+// ToLLMResponse converts Chat Completions output into Thooh's neutral response.
 func ToLLMResponse(out Response) (*llm.Response, error) {
 	if out.Error != nil {
 		return nil, fmt.Errorf("chat completions: %s", out.Error.Message)

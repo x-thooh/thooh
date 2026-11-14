@@ -9,18 +9,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/auth"
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/profile"
-	"github.com/owainlewis/neo/internal/session"
+	"github.com/x-thooh/thooh/internal/auth"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/profile"
+	"github.com/x-thooh/thooh/internal/session"
 )
 
 func TestChatSessionProvider_RejectsExpiredSubscriptionCredentialOnResume(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	store := auth.NewStore(filepath.Join(home, ".neo", "auth.json"))
+	store := auth.NewStore(filepath.Join(home, ".thooh", "auth.json"))
 	if err := store.Set(auth.ProviderOpenAICodex, auth.Credentials{
 		AccessToken: "expired",
 		ExpiresAt:   time.Now().Add(-time.Hour),
@@ -71,7 +71,7 @@ func TestDoctorChecksContinueAfterConfigFailure(t *testing.T) {
 	root := t.TempDir()
 	t.Chdir(root)
 	t.Setenv("HOME", t.TempDir())
-	if err := os.WriteFile(filepath.Join(root, "neo.yaml"), []byte("permissions: [invalid\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "thooh.yaml"), []byte("permissions: [invalid\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -137,7 +137,7 @@ func TestChatSystem_AgentProfileReplacesTheBuiltInPrompt(t *testing.T) {
 	if !strings.Contains(system, agentProfile.Body) {
 		t.Fatalf("profile body missing:\n%s", system)
 	}
-	if strings.Contains(system, "You are neo, a coding agent") {
+	if strings.Contains(system, "You are thooh, a coding agent") {
 		t.Fatalf("the built-in prompt must be replaced, not appended:\n%s", system)
 	}
 	// Everything after the base block still composes.
@@ -151,7 +151,45 @@ func TestChatSystem_AgentProfileReplacesTheBuiltInPrompt(t *testing.T) {
 
 func TestChatSystem_NoProfileKeepsTheCodingPrompt(t *testing.T) {
 	system, _ := chatSystem(&config.Config{}, t.TempDir(), nil, profile.Profile{}, chatRegistry(), io.Discard)
-	if !strings.Contains(system, "You are neo, a coding agent") {
+	if !strings.Contains(system, "You are thooh, a coding agent") {
 		t.Fatalf("default prompt changed:\n%s", system)
+	}
+}
+
+func TestDoctorCredentialCheck_GatewayNeedsNoKey(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+
+	cfg := &config.Config{
+		Provider:      "openai",
+		OpenAIAuth:    config.OpenAIAuthAPIKey,
+		OpenAIBaseURL: "http://127.0.0.1:3425/v1",
+	}
+	got := doctorCredentialCheck(cfg)
+	if got.Status != doctorPass {
+		t.Fatalf("status = %s, want pass (%s)", got.Status, got.Detail)
+	}
+	if !strings.Contains(got.Detail, "OPENAI_API_KEY") {
+		t.Fatalf("detail should name the optional key, got %q", got.Detail)
+	}
+}
+
+func TestDoctorCredentialCheck_DirectOpenAIStillNeedsKey(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+
+	got := doctorCredentialCheck(&config.Config{Provider: "openai", OpenAIAuth: config.OpenAIAuthAPIKey})
+	if got.Status != doctorFail {
+		t.Fatalf("status = %s, want fail (%s)", got.Status, got.Detail)
+	}
+}
+
+func TestProviderCredentialPresent_GatewayNeedsNoKey(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+
+	gateway := &config.Config{Provider: "openai", OpenAIBaseURL: "http://127.0.0.1:3425/v1"}
+	if !providerCredentialPresent(gateway, "openai") {
+		t.Fatal("unauthenticated gateway should count as configured")
+	}
+	if providerCredentialPresent(&config.Config{Provider: "openai"}, "openai") {
+		t.Fatal("direct OpenAI without a key should not count as configured")
 	}
 }

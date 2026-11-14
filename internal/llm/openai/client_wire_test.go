@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestToResponse_EmptyRefusalIsNotBlankSuccess(t *testing.T) {

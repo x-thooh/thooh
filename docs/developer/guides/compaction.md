@@ -12,9 +12,9 @@ Every model has a context limit. Long coding sessions can accumulate user messag
 
 If the transcript gets too large, the next provider call may fail or become wastefully expensive.
 
-## How Neo Solves It Today
+## How Thooh Solves It Today
 
-Neo summarizes old turns once the transcript gets large:
+Thooh summarizes old turns once the transcript gets large:
 
 - `compact.Compactor` is the interface; the agent calls it before every provider call, passing the prompt size the provider reported for the previous request.
 - `compact.Summarizer` is wired in by the chat command. When that reported size passes 70% of the configured context window, it asks the provider to summarize the oldest turns and replaces them with a single user message carrying the summary. The most recent messages are kept verbatim.
@@ -38,14 +38,14 @@ first turn after a resume falls back to the estimate.
 
 ## Context Window Setting
 
-Neo uses a conservative default context window of 200k tokens and compacts at 70% of it. Users on larger-context models can raise it in `neo.yaml`:
+Thooh uses a conservative default context window of 200k tokens and compacts at 70% of it. Users on larger-context models can raise it in `thooh.yaml`:
 
 ```yaml
 compaction:
   context_window_tokens: 1000000
 ```
 
-Neo does not maintain a model catalog for compaction. Unknown or custom models use the same conservative default unless the user sets an override.
+Thooh does not maintain a model catalog for compaction. Unknown or custom models use the same conservative default unless the user sets an override.
 
 ## Strategy Options
 

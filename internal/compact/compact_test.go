@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestNoCompactionPreservesMessages(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestComplete_ToolCallRoundTrip(t *testing.T) {
@@ -21,7 +21,7 @@ func TestComplete_ToolCallRoundTrip(t *testing.T) {
 
 	req := llm.Request{
 		Model:  "m",
-		System: "you are neo",
+		System: "you are thooh",
 		Tools: []llm.ToolSpec{{
 			Name:        "bash",
 			Description: "run a command",
@@ -38,7 +38,7 @@ func TestComplete_ToolCallRoundTrip(t *testing.T) {
 
 	// Request translation: system -> instructions, one user message input item,
 	// and one flat function tool.
-	if captured.Instructions != "you are neo" {
+	if captured.Instructions != "you are thooh" {
 		t.Fatalf("instructions: got %q", captured.Instructions)
 	}
 	if len(captured.Input) != 1 || captured.Input[0].Type != "message" || captured.Input[0].Role != "user" {

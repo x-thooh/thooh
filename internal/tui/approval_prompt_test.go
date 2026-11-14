@@ -5,7 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
+	"github.com/x-thooh/thooh/internal/agent"
 )
 
 func TestApprovalPromptRepliesFromKeypress(t *testing.T) {

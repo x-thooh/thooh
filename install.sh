@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Neo install script
+# Thooh install script
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/owainlewis/neo/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/x-thooh/thooh/main/install.sh | bash
 #   bash install.sh [--bin-dir <dir>] [--version <tag>] [--no-api-key-check]
 set -euo pipefail
 
@@ -21,8 +21,8 @@ die()     { printf "%s  %s%s\n" >&2    "${RED}✗${RESET}"   "$*" "${RESET}"; ex
 header()  { printf "\n%s%s%s\n\n"      "${BOLD}" "$*" "${RESET}"; }
 
 # ── Defaults ────────────────────────────────────────────────────────────────
-REPO="owainlewis/neo"
-BIN_NAME="neo"
+REPO="x-thooh/thooh"
+BIN_NAME="thooh"
 VERSION=""          # empty = latest release tag
 BIN_DIR=""          # empty = auto-detect
 CHECK_API_KEY=true
@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
 Usage: install.sh [options]
 
 Options:
-  --bin-dir <dir>       Directory to install neo into  (default: ~/.local/bin)
+  --bin-dir <dir>       Directory to install thooh into  (default: ~/.local/bin)
   --version <tag>       Release tag to install         (default: latest)
   --no-api-key-check    Skip ANTHROPIC_API_KEY reminder
   -h, --help            Show this help
@@ -147,7 +147,7 @@ install_from_release() {
   local version="$1" platform="$2" bin_dir="$3"
 
   # Expected GoReleaser asset name pattern: neo_<os>_<arch>.tar.gz
-  local asset="neo_${platform}.tar.gz"
+  local asset="thooh_${platform}.tar.gz"
   local url="https://github.com/${REPO}/releases/download/${version}/${asset}"
   local tmp_dir
   tmp_dir=$(mktemp -d)
@@ -205,7 +205,7 @@ check_api_key() {
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 main() {
-  header "Installing Neo"
+  header "Installing Thooh"
 
   local platform
   platform=$(detect_platform)
@@ -226,7 +226,7 @@ main() {
   check_api_key
 
   echo ""
-  success "Done!  Run ${BOLD}neo${RESET}${GREEN} to start."
+  success "Done!  Run ${BOLD}thooh${RESET}${GREEN} to start."
   echo ""
 }
 

@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/owainlewis/neo/internal/atomicfile"
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/atomicfile"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // MaxReadBytes caps the total bytes ReadFile will return in a single call.

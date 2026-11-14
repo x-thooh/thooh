@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 type scriptedRunner struct {

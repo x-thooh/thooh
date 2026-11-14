@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-build_dir="$(mktemp -d "${TMPDIR:-/tmp}/neo-performance.XXXXXX")"
+build_dir="$(mktemp -d "${TMPDIR:-/tmp}/thooh-performance.XXXXXX")"
 trap 'rm -rf "$build_dir"' EXIT
 
 cd "$repo_dir"
@@ -10,18 +10,18 @@ cd "$repo_dir"
 goos="$(go env GOOS)"
 goarch="$(go env GOARCH)"
 goversion="$(go env GOVERSION)"
-binary="$build_dir/neo"
+binary="$build_dir/thooh"
 
 CGO_ENABLED=0 go build \
   -trimpath \
   -ldflags "-s -w -X main.Version=benchmark" \
   -o "$binary" \
-  ./cmd/neo
+  ./cmd/thooh
 
 binary_bytes="$(wc -c < "$binary" | tr -d '[:space:]')"
 binary_budget_bytes=$((20 * 1024 * 1024))
 
-echo "Neo performance baseline"
+echo "Thooh performance baseline"
 echo "go: $goversion"
 echo "target: $goos/$goarch"
 echo "stripped_binary_bytes: $binary_bytes"
@@ -38,4 +38,4 @@ go test \
   -bench 'Benchmark(ChatSystem|WorkflowRender|RegistrySpecs)$' \
   -benchmem \
   -count "${BENCH_COUNT:-5}" \
-  ./cmd/neo ./internal/tui ./internal/tools
+  ./cmd/thooh ./internal/tui ./internal/tools

@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Transport deadlines. Neo never sets http.Client.Timeout: a total deadline
+// Transport deadlines. Thooh never sets http.Client.Timeout: a total deadline
 // caps how long one generation may take, which is exactly the cliff a long
 // reasoning turn falls off. Instead the connection has to keep showing signs
 // of life. Headers must arrive within ResponseHeaderTimeout (a non-streaming

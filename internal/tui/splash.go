@@ -14,21 +14,21 @@ type splashBlock struct {
 	version string
 }
 
-var neoWordmark = []string{
-	`    _   ____________`,
-	`   / | / / ____/ __ \`,
-	`  /  |/ / __/ / / / /`,
-	` / /|  / /___/ /_/ /`,
-	`/_/ |_/_____/\____/`,
+var thoohWordmark = []string{
+	` _____ _   _  ___   ___  _   _`,
+	`|_   _| | | |/ _ \ / _ \| | | |`,
+	`  | | | |_| | | | | | | | |_| |`,
+	`  | | |  _  | |_| | |_| |  _  |`,
+	`  |_| |_| |_|\___/ \___/|_| |_|`,
 }
 
 func (b splashBlock) render(width int, _ *glamour.TermRenderer) string {
 	width = max(width, 1)
-	lines := make([]string, 0, len(neoWordmark)+6)
-	wordmark := neoWordmark
-	for _, line := range neoWordmark {
+	lines := make([]string, 0, len(thoohWordmark)+6)
+	wordmark := thoohWordmark
+	for _, line := range thoohWordmark {
 		if lipgloss.Width(line) > width {
-			wordmark = []string{"NEO"}
+			wordmark = []string{"THOOH"}
 			break
 		}
 	}
@@ -51,9 +51,9 @@ func (b splashBlock) render(width int, _ *glamour.TermRenderer) string {
 		)
 	}
 
-	workflowHint := "TIP: Press tab to show the workflow while Neo works."
+	workflowHint := "TIP: Press tab to show the workflow while Thooh works."
 	if lipgloss.Width(workflowHint) <= width {
-		lines = append(lines, centerSplashLine(styDim.Render("TIP: ")+styMuted.Render("Press tab to show the workflow while Neo works."), width))
+		lines = append(lines, centerSplashLine(styDim.Render("TIP: ")+styMuted.Render("Press tab to show the workflow while Thooh works."), width))
 	} else {
 		lines = append(lines, centerSplashLine(styMuted.Render("tab → workflow"), width))
 	}

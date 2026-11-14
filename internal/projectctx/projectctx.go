@@ -3,7 +3,7 @@
 //
 // This is a layered capability, not core behavior: the agent loop works fine
 // without it. It is gated by the config feature flag `features.agents_file` and
-// wired in at the chat surface (cmd/neo), keeping the core policy-free.
+// wired in at the chat surface (cmd/thooh), keeping the core policy-free.
 package projectctx
 
 import (
@@ -13,10 +13,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
-// fileName is the instruction file neo looks for. AGENTS.md is the emerging
+// fileName is the instruction file thooh looks for. AGENTS.md is the emerging
 // cross-tool convention for agent-readable project guidance.
 const fileName = "AGENTS.md"
 
@@ -30,7 +30,7 @@ type Doc struct {
 // returned in increasing priority (earlier = more general, later = more
 // specific):
 //
-//   - ~/.neo/AGENTS.md                 user-global guidance
+//   - ~/.thooh/AGENTS.md                 user-global guidance
 //   - AGENTS.md from the repo root down to cwd, outermost first
 //
 // The upward walk stops at the repository root (the first ancestor containing
@@ -43,7 +43,7 @@ func Load(cwd string) ([]Doc, error) {
 
 	// User-global, lowest priority.
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		d, ok, err := readDoc(filepath.Join(home, ".neo", fileName))
+		d, ok, err := readDoc(filepath.Join(home, ".thooh", fileName))
 		if err != nil {
 			loadErrs = append(loadErrs, err)
 		} else if ok {

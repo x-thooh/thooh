@@ -1,5 +1,5 @@
-// Package config loads neo's single configuration file
-// (neo.yaml / ~/.neo/config.yaml / embedded default).
+// Package config loads thooh's single configuration file
+// (thooh.yaml / ~/.thooh/config.yaml / embedded default).
 package config
 
 import (
@@ -15,8 +15,8 @@ import (
 
 // Resolution paths and embedded fallback.
 const (
-	projectConfigName = "neo.yaml"
-	userConfigDir     = ".neo"
+	projectConfigName = "thooh.yaml"
+	userConfigDir     = ".thooh"
 	userConfigName    = "config.yaml"
 
 	defaultModel           = "claude-opus-5"
@@ -31,16 +31,16 @@ const (
 	OpenAIAuthSubscription = "subscription"
 )
 
-//go:embed defaults/neo.yaml
+//go:embed defaults/thooh.yaml
 var embeddedConfigYAML []byte
 
-// Config is the parsed neo.yaml.
+// Config is the parsed thooh.yaml.
 type Config struct {
 	// Provider selects the LLM backend: "anthropic" (default), "openai", "openrouter", or "google".
 	Provider string `yaml:"provider"`
 	// OpenAIAuth selects how the "openai" provider authenticates: "api_key"
 	// (default, uses OPENAI_API_KEY) or "subscription" (ChatGPT/Codex
-	// device-code credentials via `neo login`). This also applies when OpenAI
+	// device-code credentials via `thooh login`). This also applies when OpenAI
 	// is selected through /model while another provider is the startup default.
 	OpenAIAuth string `yaml:"openai_auth"`
 	// OpenAIBaseURL points the "openai" provider (api_key auth) at an
@@ -73,10 +73,10 @@ func (c *Config) SubagentsConfigured() bool {
 	return c.Subagents.Provider != "" || c.Subagents.Model != ""
 }
 
-// Output configures how Neo renders tool activity during a chat session.
+// Output configures how Thooh renders tool activity during a chat session.
 type Output struct {
 	// Verbose restores the full tool call/result rendering (complete file
-	// contents, command output, etc). Defaults to false: Neo shows live activity
+	// contents, command output, etc). Defaults to false: Thooh shows live activity
 	// and concise completed receipts while still surfacing errors in full.
 	Verbose *bool `yaml:"verbose"`
 }
@@ -95,7 +95,7 @@ type Compaction struct {
 // Features toggles optional, layered capabilities. The core agent loop is never
 // gated by a feature — only capabilities built on top of it. Each flag is a
 // tri-state *bool: nil ("absent from config") falls back to a built-in default,
-// so a minimal neo.yaml still gets the full experience; set a flag to false to
+// so a minimal thooh.yaml still gets the full experience; set a flag to false to
 // turn the capability off explicitly.
 type Features struct {
 	AgentsFile    *bool `yaml:"agents_file"`    // load AGENTS.md into the chat system prompt
@@ -126,7 +126,7 @@ func featureEnabled(flag *bool, def bool) bool {
 
 // Load reads the first available config file:
 //
-//	./neo.yaml → ~/.neo/config.yaml → embedded default
+//	./thooh.yaml → ~/.thooh/config.yaml → embedded default
 //
 // First hit wins — no merging.
 func Load() (*Config, error) {
@@ -148,7 +148,7 @@ func Load() (*Config, error) {
 		return cfg, nil
 	}
 
-	cfg, err := parseConfig(embeddedConfigYAML, "embedded:neo.yaml")
+	cfg, err := parseConfig(embeddedConfigYAML, "embedded:thooh.yaml")
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +173,7 @@ func parseConfig(b []byte, source string) (*Config, error) {
 		return nil, fmt.Errorf("%s: permissions has been removed; use tool_approvals for optional interactive confirmations", source)
 	}
 	if _, ok := keys["phases"]; ok {
-		return nil, fmt.Errorf("%s: phases has been removed; put each prompt in .neo/skills/<name>/SKILL.md (a skill named design, plan, build, or review replaces the built-in one)", source)
+		return nil, fmt.Errorf("%s: phases has been removed; put each prompt in .thooh/skills/<name>/SKILL.md (a skill named design, plan, build, or review replaces the built-in one)", source)
 	}
 
 	var c Config

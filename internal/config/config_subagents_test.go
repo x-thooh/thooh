@@ -9,7 +9,7 @@ import (
 func TestLoad_ExplicitModelOverridesProviderDefault(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\nmodel: gpt-custom\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\nmodel: gpt-custom\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -23,7 +23,7 @@ func TestLoad_ExplicitModelOverridesProviderDefault(t *testing.T) {
 func TestLoad_SubagentsBackendDefaultsToCoordinator(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openai\nmodel: gpt-main\nsubagents:\n  model: gpt-worker\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openai\nmodel: gpt-main\nsubagents:\n  model: gpt-worker\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -40,7 +40,7 @@ func TestLoad_SubagentsBackendDefaultsToCoordinator(t *testing.T) {
 func TestLoad_SubagentsProviderGetsProviderDefaultModel(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "subagents:\n  provider: google\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "subagents:\n  provider: google\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -54,7 +54,7 @@ func TestLoad_SubagentsProviderGetsProviderDefaultModel(t *testing.T) {
 func TestLoad_SubagentsBackendAbsentFollowsCoordinator(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: main-model\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: main-model\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -68,12 +68,12 @@ func TestLoad_SubagentsBackendAbsentFollowsCoordinator(t *testing.T) {
 func TestLoad_RejectsUnknownSubagentsProvider(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "subagents:\n  provider: mystery\n  model: worker\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "subagents:\n  provider: mystery\n  model: worker\n")
 		_, err := Load()
 		if err == nil {
 			t.Fatal("expected unknown subagents provider to fail")
 		}
-		for _, want := range []string{"neo.yaml", "subagents.provider", "mystery"} {
+		for _, want := range []string{"thooh.yaml", "subagents.provider", "mystery"} {
 			if !strings.Contains(err.Error(), want) {
 				t.Fatalf("error %q does not contain %q", err.Error(), want)
 			}
@@ -84,7 +84,7 @@ func TestLoad_RejectsUnknownSubagentsProvider(t *testing.T) {
 func TestLoad_CompactionContextWindowOverride(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\ncompaction:\n  context_window_tokens: 1000000\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\ncompaction:\n  context_window_tokens: 1000000\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)

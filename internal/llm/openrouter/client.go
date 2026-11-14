@@ -11,9 +11,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/chatcompletions"
-	"github.com/owainlewis/neo/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/chatcompletions"
+	"github.com/x-thooh/thooh/internal/llm/retry"
 )
 
 const (

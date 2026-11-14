@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func newTestClient(srv *httptest.Server) *Client {
@@ -33,7 +33,7 @@ func TestNewAPIKeyGuidance(t *testing.T) {
 		"OPENAI_API_KEY",
 		"https://platform.openai.com/api-keys",
 		"export OPENAI_API_KEY=\"your-api-key\"",
-		"neo doctor",
+		"thooh doctor",
 	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not contain %q", err, want)

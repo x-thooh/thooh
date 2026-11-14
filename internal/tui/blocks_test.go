@@ -8,7 +8,7 @@ import (
 
 	"charm.land/glamour/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
+	"github.com/x-thooh/thooh/internal/agent"
 )
 
 func TestTextBlockRenderTrimsMarkdownEdgeNewlines(t *testing.T) {

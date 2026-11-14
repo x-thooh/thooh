@@ -3,7 +3,7 @@ package openai
 import (
 	"encoding/json"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // DefaultModel is used when an API-key request carries no model.
@@ -11,7 +11,7 @@ const DefaultModel = "gpt-6.1-sol"
 
 // --- wire types -------------------------------------------------------------
 
-// apiRequest is the Responses API request body. Store is always false: neo is
+// apiRequest is the Responses API request body. Store is always false: thooh is
 // stateless and replays the full transcript each turn, so there is nothing to
 // persist server-side. Stream is set per-transport.
 type apiRequest struct {
@@ -52,7 +52,7 @@ type inputItem struct {
 
 	// Raw is an opaque provider-specific Responses item (for example,
 	// reasoning). When present, it is marshaled verbatim so stateless
-	// conversations can replay items the API requires but neo does not interpret.
+	// conversations can replay items the API requires but thooh does not interpret.
 	Raw json.RawMessage `json:"-"`
 
 	// type == "message"

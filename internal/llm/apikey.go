@@ -15,7 +15,7 @@ func APIKeyFromEnv(environmentVariable, keyURL string) (string, error) {
 	}
 
 	return "", fmt.Errorf(
-		"%s is not set. Create an API key at %s, then export it with `export %s=\"your-api-key\"`. Run `neo doctor` to check your setup",
+		"%s is not set. Create an API key at %s, then export it with `export %s=\"your-api-key\"`. Run `thooh doctor` to check your setup",
 		environmentVariable,
 		keyURL,
 		environmentVariable,

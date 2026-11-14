@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 // maxToolResultContentBytes is the backstop for tool output that reached the

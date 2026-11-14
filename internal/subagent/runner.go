@@ -7,17 +7,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
-const dynamicAgentSystemPrompt = `You are a focused subagent spawned by Neo's chat coordinator.
+const dynamicAgentSystemPrompt = `You are a focused subagent spawned by Thooh's chat coordinator.
 
 You have no memory of the parent conversation except the prompt you receive. Follow that prompt exactly, use tools as needed, and return a concise report with evidence. Do not commit changes unless explicitly asked.`
 
-// AgentRunner runs chat-spawned subagents on Neo's core agent loop. Each call
+// AgentRunner runs chat-spawned subagents on Thooh's core agent loop. Each call
 // gets a fresh agent with the standard coding tool set and no nested agent tool.
 type AgentRunner struct {
 	backendMu    sync.RWMutex

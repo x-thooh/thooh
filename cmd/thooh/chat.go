@@ -7,17 +7,17 @@ import (
 	"io"
 	"os"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/approval"
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/session"
-	"github.com/owainlewis/neo/internal/subagent"
-	"github.com/owainlewis/neo/internal/tools"
-	"github.com/owainlewis/neo/internal/tui"
-	"github.com/owainlewis/neo/internal/workflow"
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/approval"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/session"
+	"github.com/x-thooh/thooh/internal/subagent"
+	"github.com/x-thooh/thooh/internal/tools"
+	"github.com/x-thooh/thooh/internal/tui"
+	"github.com/x-thooh/thooh/internal/workflow"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
 func runChat(ctx context.Context, agentName string, streams stdio) int {

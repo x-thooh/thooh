@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func TestAgent_RestoresTranscriptFromConfig(t *testing.T) {

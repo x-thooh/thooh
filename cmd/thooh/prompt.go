@@ -7,13 +7,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/profile"
-	"github.com/owainlewis/neo/internal/projectctx"
-	"github.com/owainlewis/neo/internal/skills"
-	"github.com/owainlewis/neo/internal/tools"
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/profile"
+	"github.com/x-thooh/thooh/internal/projectctx"
+	"github.com/x-thooh/thooh/internal/skills"
+	"github.com/x-thooh/thooh/internal/tools"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
 func newRegistry(cwd, root string, extra ...tools.Tool) *tools.Registry {

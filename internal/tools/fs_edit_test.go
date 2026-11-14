@@ -31,7 +31,7 @@ func TestWriteFile_CreatesAndIsAtomic(t *testing.T) {
 	// No leftover temp files in the target directory.
 	entries, _ := os.ReadDir(filepath.Dir(path))
 	for _, e := range entries {
-		if strings.HasPrefix(e.Name(), ".neo-write-") {
+		if strings.HasPrefix(e.Name(), ".thooh-write-") {
 			t.Fatalf("leftover temp file: %s", e.Name())
 		}
 	}

@@ -25,7 +25,7 @@ func repo(t *testing.T) (root, cwd, home string) {
 
 func writeSkill(t *testing.T, base, name, body string) {
 	t.Helper()
-	dir := filepath.Join(base, ".neo", "skills", name)
+	dir := filepath.Join(base, ".thooh", "skills", name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

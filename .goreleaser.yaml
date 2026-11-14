@@ -1,11 +1,11 @@
 version: 2
 
-project_name: neo
+project_name: thooh
 
 builds:
-  - id: neo
-    main: ./cmd/neo
-    binary: neo
+  - id: thooh
+    main: ./cmd/thooh
+    binary: thooh
     env:
       - CGO_ENABLED=0
     goos:
@@ -20,9 +20,9 @@ builds:
       - -s -w -X main.Version={{ .Version }}
 
 archives:
-  - id: neo
+  - id: thooh
     ids:
-      - neo
+      - thooh
     formats:
       - tar.gz
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
@@ -49,10 +49,10 @@ changelog:
 release:
   github:
     owner: owainlewis
-    name: neo
+    name: thooh
   footer: |
     ## Install
 
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/owainlewis/neo/main/install.sh | bash
+    curl -fsSL https://raw.githubusercontent.com/x-thooh/thooh/main/install.sh | bash
     ```

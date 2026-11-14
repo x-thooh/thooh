@@ -8,7 +8,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/owainlewis/neo/internal/session"
+	"github.com/x-thooh/thooh/internal/session"
 )
 
 func runSessions(ctx context.Context, args []string, streams stdio) int {
@@ -17,13 +17,13 @@ func runSessions(ctx context.Context, args []string, streams stdio) int {
 	}
 	if args[0] == "search" {
 		if len(args) < 2 {
-			fmt.Fprintln(streams.err, "usage: neo sessions search <query>")
+			fmt.Fprintln(streams.err, "usage: thooh sessions search <query>")
 			return 2
 		}
 		return searchSessions(ctx, strings.Join(args[1:], " "), streams)
 	}
 	fmt.Fprintf(streams.err, "unknown sessions command: %s\n", args[0])
-	fmt.Fprintln(streams.err, "usage: neo sessions [search <query>]")
+	fmt.Fprintln(streams.err, "usage: thooh sessions [search <query>]")
 	return 2
 }
 

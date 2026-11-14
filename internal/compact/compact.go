@@ -3,7 +3,7 @@ package compact
 import (
 	"context"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // Compactor trims a transcript that no longer fits the model's context window.

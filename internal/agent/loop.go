@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func (a *Agent) run(ctx context.Context) (string, error) {

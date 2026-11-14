@@ -1,5 +1,5 @@
-# neo default configuration.
-# Override by creating ./neo.yaml in a project, or ~/.neo/config.yaml globally.
+# thooh default configuration.
+# Override by creating ./thooh.yaml in a project, or ~/.thooh/config.yaml globally.
 # The first file found wins — config files are NOT merged.
 
 # LLM backend: "anthropic" (default), "openai", "openrouter", or "google".
@@ -11,7 +11,7 @@ provider: anthropic
 
 # How OpenAI authenticates when it is the configured provider:
 #   api_key      → uses OPENAI_API_KEY (default)
-#   subscription → uses a ChatGPT/Codex subscription via device-code auth; run `neo login`
+#   subscription → uses a ChatGPT/Codex subscription via device-code auth; run `thooh login`
 # openai_auth: api_key
 
 # Optional gateway for the "openai" provider (api_key auth only): the base URL of
@@ -43,8 +43,8 @@ compaction:
 # Optional, layered capabilities. Each defaults to on when omitted; set a flag
 # to false to disable it. The core agent loop is never affected by these.
 features:
-  agents_file: true # load AGENTS.md (project tree + ~/.neo) into the system prompt
-  skills: true      # discover .neo/skills, advertise them, expand $name and /name references
+  agents_file: true # load AGENTS.md (project tree + ~/.thooh) into the system prompt
+  skills: true      # discover .thooh/skills, advertise them, expand $name and /name references
   prompt_caching: true # cache_control the static system prompt prefix to cut input cost
 
 # Tool activity rendering during chat:
@@ -56,20 +56,20 @@ features:
 output:
   verbose: false
 
-# Agent prompts are files, not config: put markdown in ~/.neo/agents/<name>.md
-# or .neo/agents/<name>.md and run `neo --agent=<name>` to replace the built-in
-# system prompt. `neo agents` lists them.
+# Agent prompts are files, not config: put markdown in ~/.thooh/agents/<name>.md
+# or .thooh/agents/<name>.md and run `thooh --agent=<name>` to replace the built-in
+# system prompt. `thooh agents` lists them.
 
-# Skills are files too: ~/.neo/skills/<name>/SKILL.md or
-# .neo/skills/<name>/SKILL.md, invoked as /name args or $name. Neo ships with
+# Skills are files too: ~/.thooh/skills/<name>/SKILL.md or
+# .thooh/skills/<name>/SKILL.md, invoked as /name args or $name. Thooh ships with
 # design, plan, build, and review; a skill with one of those names replaces it.
 
 # ----------------------------------------------------------------------------
 # Example provider configurations
 # ----------------------------------------------------------------------------
 # Copy ONE of the blocks below over the `provider`/`model` lines above to switch
-# backends. Remember: the first config file found wins, so edit the file neo is
-# actually loading (./neo.yaml in a project, or ~/.neo/config.yaml globally).
+# backends. Remember: the first config file found wins, so edit the file thooh is
+# actually loading (./thooh.yaml in a project, or ~/.thooh/config.yaml globally).
 #
 # Leave `model` unset to use the provider's built-in default. Model names move
 # fast — check each provider's current model list rather than copying an id from
@@ -92,9 +92,10 @@ output:
 #
 # --- OpenAI-compatible gateway (local or self-hosted) ------------------------
 # The same client against a different server: it must implement the Responses
-# API, and OPENAI_API_KEY must be whatever the gateway accepts (any non-empty
-# value for an unauthenticated local one). Leave `model` unset only if the
-# gateway serves the default id; otherwise use one of its /v1/models ids.
+# API. OPENAI_API_KEY is optional here — when unset no Authorization header is
+# sent, which is what an unauthenticated local gateway expects. Set it to
+# whatever the gateway accepts if yours requires auth. Leave `model` unset only
+# if the gateway serves the default id; otherwise use one of its /v1/models ids.
 #
 # provider: openai
 # openai_auth: api_key
@@ -103,8 +104,8 @@ output:
 #
 # --- OpenAI (ChatGPT / Codex subscription) -----------------------------------
 # Uses your ChatGPT/Codex plan instead of an API key.
-# Run `neo login` once to authorize (device-code flow); credentials are stored
-# in ~/.neo/auth.json. Remove them later with `neo logout`.
+# Run `thooh login` once to authorize (device-code flow); credentials are stored
+# in ~/.thooh/auth.json. Remove them later with `thooh logout`.
 # Leave `model` unset to use gpt-6.1-sol.
 #
 # provider: openai

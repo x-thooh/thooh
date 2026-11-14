@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/skills"
-	"github.com/owainlewis/neo/internal/tools"
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/skills"
+	"github.com/x-thooh/thooh/internal/tools"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 func TestResetConversationClearsConversationState(t *testing.T) {
@@ -100,7 +100,7 @@ func TestResetConversationRetainsLongLivedSettings(t *testing.T) {
 	m := makeTestModel()
 	m.modelTag = "selected-model"
 	m.providerTag = "openai"
-	m.cwd = "~/Code/neo"
+	m.cwd = "~/Code/thooh"
 	m.branch = "feature"
 	m.mdStyleName = "light"
 	m.skills = []skills.Skill{{Name: "review", Body: "Review it"}}
@@ -129,7 +129,7 @@ func TestResetConversationRetainsLongLivedSettings(t *testing.T) {
 	if got := m.ag.Model(); got != "test" {
 		t.Fatalf("agent model = %q, want retained test model", got)
 	}
-	if m.modelTag != "selected-model" || m.providerTag != "openai" || m.cwd != "~/Code/neo" || m.branch != "feature" {
+	if m.modelTag != "selected-model" || m.providerTag != "openai" || m.cwd != "~/Code/thooh" || m.branch != "feature" {
 		t.Fatalf("backend or workspace settings changed: model=%q provider=%q cwd=%q branch=%q",
 			m.modelTag, m.providerTag, m.cwd, m.branch)
 	}

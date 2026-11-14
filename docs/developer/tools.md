@@ -1,6 +1,6 @@
 # Tools
 
-Neo exposes a small built-in tool surface to the model.
+Thooh exposes a small built-in tool surface to the model.
 
 | Tool | Surface | Description |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Neo exposes a small built-in tool surface to the model.
 | `glob` | Chat and headless | List workspace files matching a glob pattern, honouring `.gitignore`. Supports `**` for recursive matches. Returns one path per line. |
 | `grep` | Chat and headless | Search the workspace with a regular expression, honouring `.gitignore`. Returns matching lines as `path:line:text`. |
 | `read_file` | Chat and headless | Read a file from disk, prefixing each line with its 1-indexed number and a tab so the numbers match what `grep` reports. Returns up to `tools.MaxOutputBytes` (64 KiB); use `offset` and `limit` to page through larger files. |
-| `workflow` | Interactive chat | Create or update the visible workflow checklist. Neo attaches tool and subagent activity to the active item automatically. |
+| `workflow` | Interactive chat | Create or update the visible workflow checklist. Thooh attaches tool and subagent activity to the active item automatically. |
 | `write_file` | Chat and headless | Write content to a file, creating parent directories. Overwrites the file if it exists. |
 
 Independent inspect calls issued in one model response can run concurrently.
@@ -43,7 +43,7 @@ duration: falling back to the default would kill the long command anyway, with a
 message that never mentions the ignored argument, and a zero deadline would
 cancel the command before it started.
 
-The command's own deadline is not the only one it can hit. `neo run` bounds the
+The command's own deadline is not the only one it can hit. `thooh run` bounds the
 whole session (10 minutes by default, `--timeout` to change it), and when that
 expires first the error says so rather than blaming the requested timeout. It
 also means a `timeout` near the ceiling is only reachable in interactive chat or
@@ -80,7 +80,7 @@ are ordinary project files; `.git/` is excluded explicitly, since
 Output is read incrementally and ripgrep is stopped once `max_matches` lines
 have been collected. A broad pattern over a large workspace can produce far more
 than will ever be returned, and buffering it first would let a model-chosen
-pattern decide how much memory Neo uses. The consequence is that truncation is
+pattern decide how much memory Thooh uses. The consequence is that truncation is
 reported without a total: counting the rest means reading it.
 
 `max_matches` bounds output lines, not matches. With `context_lines` set, the
@@ -93,7 +93,7 @@ suggesting one would only waste a turn. Inspect subagents therefore lose search
 entirely on a machine without ripgrep and will say so.
 
 There is no Go fallback: a second implementation would mean two sets of ignore
-rules and two output shapes. `neo doctor` reports ripgrep as a warning, not a
+rules and two output shapes. `thooh doctor` reports ripgrep as a warning, not a
 failure, for the same reason.
 
 They stay separate tools rather than folding into `bash` because they are
@@ -109,6 +109,6 @@ partial output.
 
 ## Execution and confirmations
 
-Neo relies on its VM or sandbox for security boundaries. Interactive users can
+Thooh relies on its VM or sandbox for security boundaries. Interactive users can
 set `tool_approvals` to confirm exact tool names or Bash command prefixes. The
 list is empty by default and is not applied to headless or child agents.

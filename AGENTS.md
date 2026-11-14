@@ -100,7 +100,7 @@ feat/fix/docs/style/refactor/perf/test/build/ci/chore/revert。由 `commit-msg` 
 AGENTS.md                本文件（地图）          MISSION.md      使命、优先级、non-goals
 ARCHITECTURE.md          系统现状（自称 Current，受 scope=docs 对账）
 justfile                 统一命令入口（含 harness 命令）
-cmd/neo/                 composition root（装配与产品策略只在这）
+cmd/thooh/                 composition root（装配与产品策略只在这）
 internal/                agent 核心循环 / llm provider / tools / approval / tui / subagent +
                          config session skills projectctx workflow compact auth atomicfile logx profile workspace
 docs/                    developer/ 现状文档；design/ 与 parallel-* 历史设计（不对账）

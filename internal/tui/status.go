@@ -9,7 +9,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 // setDotColor swaps the spinner's foreground so the pulsing dot reflects

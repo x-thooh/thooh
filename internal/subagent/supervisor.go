@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 // Runner runs a fresh subagent with immutable per-run capabilities. Requiring
@@ -173,7 +173,7 @@ func (s *Supervisor) finish(id int, out string, ok bool) {
 	s.attribute(id, AgentEvent{Kind: kind, Body: clip(out, 100)})
 }
 
-// AgentTool exposes subagent delegation to the model through Neo's tool registry.
+// AgentTool exposes subagent delegation to the model through Thooh's tool registry.
 type AgentTool struct {
 	Sup *Supervisor
 	Dir string

@@ -5,7 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/owainlewis/neo/internal/logx"
+	"github.com/x-thooh/thooh/internal/logx"
 )
 
 func (m *model) handleKey(msg tea.KeyMsg) tea.Cmd {

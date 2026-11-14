@@ -2,7 +2,7 @@
 
 ## The Simple Idea
 
-Neo trusts its execution environment for security. A VM or sandbox decides
+Thooh trusts its execution environment for security. A VM or sandbox decides
 which files, processes, networks, credentials, and external services an agent
 can reach.
 
@@ -10,13 +10,13 @@ Interactive users can add confirmation prompts for selected tools or Bash
 command prefixes. These prompts help prevent accidental execution. They are not
 a security boundary.
 
-## Why Neo Does Not Classify Risk
+## Why Thooh Does Not Classify Risk
 
 Shell commands can be expressed through wrappers, scripts, aliases, variables,
 substitutions, or indirect tools. A command classifier can look reassuring
 without reliably containing an agent.
 
-Neo therefore does not maintain trusted, ask, or read-only permission modes. It
+Thooh therefore does not maintain trusted, ask, or read-only permission modes. It
 does not classify destructive commands or infer paths from shell text. The
 runtime environment owns containment.
 
@@ -26,7 +26,7 @@ external services still allows changes outside its filesystem.
 
 ## Optional Interactive Confirmations
 
-Configure a default-empty list in `neo.yaml`:
+Configure a default-empty list in `thooh.yaml`:
 
 ```yaml
 tool_approvals:
@@ -43,7 +43,7 @@ Each entry has two independent meanings:
 The next Bash character must be whitespace or the end of the command. `git`
 matches `git status`, but not `github`. Matching is case-sensitive.
 
-Neo trims entries when loading configuration, rejects empty entries, and keeps
+Thooh trims entries when loading configuration, rejects empty entries, and keeps
 the first exact duplicate. It does not parse command chains or attempt to find
 equivalent commands.
 
@@ -58,7 +58,7 @@ answer the prompt.
 
 They do not apply to:
 
-- `neo run`
+- `thooh run`
 - work subagents
 - inspect subagents
 
@@ -71,11 +71,11 @@ permissions. Their tool registry contains only `read_file`, `grep`, and `glob`.
 ## Migration
 
 The old `permissions:` configuration and `--permission` CLI option have been
-removed. Neo rejects them with migration guidance instead of silently changing
+removed. Thooh rejects them with migration guidance instead of silently changing
 their meaning.
 
 Remove the old mode and add `tool_approvals` only for calls you want to confirm.
-Run Neo inside a suitable VM or sandbox.
+Run Thooh inside a suitable VM or sandbox.
 
 ## Where To Look
 

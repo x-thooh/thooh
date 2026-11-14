@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/subagent"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/subagent"
 )
 
 // subagentBackend resolves the optional worker backend. The zero-value config

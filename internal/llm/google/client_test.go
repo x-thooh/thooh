@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func newTestClient(srv *httptest.Server) *Client {
@@ -42,7 +42,7 @@ func TestNew_MissingAPIKey(t *testing.T) {
 	for _, want := range []string{
 		"https://aistudio.google.com/app/apikey",
 		"export GOOGLE_API_KEY=\"your-api-key\"",
-		"neo doctor",
+		"thooh doctor",
 	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not contain %q", err, want)
@@ -72,7 +72,7 @@ func TestComplete_BuildsRequestWithSystemPromptMessagesAndTools(t *testing.T) {
 
 	req := llm.Request{
 		Model:     "gemini-test",
-		System:    "you are neo",
+		System:    "you are thooh",
 		MaxTokens: 123,
 		Messages: []llm.Message{{Role: llm.RoleUser, Content: []llm.ContentBlock{
 			{Type: "text", Text: "hello"},
@@ -93,7 +93,7 @@ func TestComplete_BuildsRequestWithSystemPromptMessagesAndTools(t *testing.T) {
 	if key != "test-key" {
 		t.Fatalf("api key header = %q", key)
 	}
-	if captured.SystemInstruction == nil || captured.SystemInstruction.Parts[0].Text != "you are neo" {
+	if captured.SystemInstruction == nil || captured.SystemInstruction.Parts[0].Text != "you are thooh" {
 		t.Fatalf("bad system instruction: %+v", captured.SystemInstruction)
 	}
 	if len(captured.Contents) != 1 || captured.Contents[0].Role != "user" || captured.Contents[0].Parts[0].Text != "hello" {

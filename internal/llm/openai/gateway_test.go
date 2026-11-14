@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestEndpointFor(t *testing.T) {
@@ -90,5 +91,75 @@ func TestModelsRejectsBadGatewayAnswers(t *testing.T) {
 	_, err := Models(context.Background(), server.Client(), server.URL)
 	if err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("err: got %v want the status", err)
+	}
+}
+
+func TestNewWithBaseURL_KeyIsOptionalForGateway(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+
+	client, err := NewWithBaseURL("http://127.0.0.1:3425/v1")
+	if err != nil {
+		t.Fatalf("unauthenticated gateway should not need a key: %v", err)
+	}
+	if client.APIKey != "" {
+		t.Fatalf("APIKey = %q, want empty", client.APIKey)
+	}
+	if client.Endpoint != "http://127.0.0.1:3425/v1/responses" {
+		t.Fatalf("Endpoint = %q", client.Endpoint)
+	}
+}
+
+func TestNewWithBaseURL_UsesConfiguredGatewayKey(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "gw-key")
+
+	client, err := NewWithBaseURL("https://gw.example.com/v1")
+	if err != nil {
+		t.Fatalf("NewWithBaseURL: %v", err)
+	}
+	if client.APIKey != "gw-key" {
+		t.Fatalf("APIKey = %q, want gw-key", client.APIKey)
+	}
+}
+
+func TestNew_StillRequiresKeyForOpenAIItself(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+
+	if _, err := NewWithBaseURL(""); err == nil {
+		t.Fatal("direct OpenAI without a key: want the setup error, got none")
+	}
+}
+
+func TestDoRequest_AuthorizationHeader(t *testing.T) {
+	cases := []struct {
+		name string
+		key  string
+		want string
+	}{
+		{name: "no key omits header", key: "", want: ""},
+		{name: "key is forwarded", key: "gw-key", want: "Bearer gw-key"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var gotAuth string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				gotAuth = r.Header.Get("Authorization")
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer server.Close()
+
+			client := &Client{
+				APIKey:     tc.key,
+				Endpoint:   server.URL,
+				HTTP:       server.Client(),
+				MaxRetries: 1,
+				BaseDelay:  time.Millisecond,
+			}
+			if _, _, _, err := client.doRequest(context.Background(), []byte(`{}`)); err != nil {
+				t.Fatalf("doRequest: %v", err)
+			}
+			if gotAuth != tc.want {
+				t.Fatalf("Authorization = %q, want %q", gotAuth, tc.want)
+			}
+		})
 	}
 }

@@ -8,7 +8,7 @@ import (
 )
 
 // withTempDir runs fn from a temp working directory so project-relative
-// config lookups can't pick up the repo's actual neo.yaml.
+// config lookups can't pick up the repo's actual thooh.yaml.
 func withTempDir(t *testing.T, fn func(dir string)) {
 	t.Helper()
 	dir := t.TempDir()
@@ -57,12 +57,12 @@ func TestLoad_FallsBackToEmbeddedWhenNoLocalConfig(t *testing.T) {
 
 func TestLoad_RejectsRemovedPhasesKey(t *testing.T) {
 	withTempDir(t, func(dir string) {
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "phases:\n  security:\n    prompt: inspect\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "phases:\n  security:\n    prompt: inspect\n")
 		_, err := Load()
 		if err == nil {
 			t.Fatal("expected removed phases key to fail")
 		}
-		for _, want := range []string{"neo.yaml", "phases has been removed", ".neo/skills"} {
+		for _, want := range []string{"thooh.yaml", "phases has been removed", ".thooh/skills"} {
 			if !strings.Contains(err.Error(), want) {
 				t.Fatalf("error %q missing %q", err.Error(), want)
 			}
@@ -73,13 +73,13 @@ func TestLoad_RejectsRemovedPhasesKey(t *testing.T) {
 func TestLoad_PrefersProjectConfig(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: project-model\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: project-model\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
 		}
-		if cfg.Source() != "neo.yaml" {
-			t.Fatalf("expected source 'neo.yaml', got %q", cfg.Source())
+		if cfg.Source() != "thooh.yaml" {
+			t.Fatalf("expected source 'thooh.yaml', got %q", cfg.Source())
 		}
 		if cfg.Model != "project-model" {
 			t.Fatalf("expected project model, got %q", cfg.Model)
@@ -90,7 +90,7 @@ func TestLoad_PrefersProjectConfig(t *testing.T) {
 func TestLoad_RejectsInvalidYAML(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: [unclosed\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: [unclosed\n")
 		if _, err := Load(); err == nil {
 			t.Fatal("expected error on malformed yaml")
 		}
@@ -100,7 +100,7 @@ func TestLoad_RejectsInvalidYAML(t *testing.T) {
 func TestLoad_DefaultsProviderToAnthropic(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "model: m\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "model: m\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -114,7 +114,7 @@ func TestLoad_DefaultsProviderToAnthropic(t *testing.T) {
 func TestLoad_OpenRouterProviderGetsOpenRouterDefaultModel(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: openrouter\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: openrouter\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)
@@ -131,7 +131,7 @@ func TestLoad_OpenRouterProviderGetsOpenRouterDefaultModel(t *testing.T) {
 func TestLoad_GoogleProviderGetsGoogleDefaultModel(t *testing.T) {
 	withTempDir(t, func(dir string) {
 		t.Setenv("HOME", dir)
-		writeFile(t, filepath.Join(dir, "neo.yaml"), "provider: google\n")
+		writeFile(t, filepath.Join(dir, "thooh.yaml"), "provider: google\n")
 		cfg, err := Load()
 		if err != nil {
 			t.Fatalf("load: %v", err)

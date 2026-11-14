@@ -6,7 +6,7 @@ import (
 
 	"charm.land/bubbles/v2/viewport"
 
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 // BenchmarkWorkflowRender measures a representative pure TUI render path.

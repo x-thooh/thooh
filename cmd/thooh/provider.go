@@ -9,16 +9,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/auth"
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/anthropic"
-	"github.com/owainlewis/neo/internal/llm/google"
-	"github.com/owainlewis/neo/internal/llm/openai"
-	"github.com/owainlewis/neo/internal/llm/openrouter"
-	"github.com/owainlewis/neo/internal/llm/retry"
-	"github.com/owainlewis/neo/internal/session"
-	"github.com/owainlewis/neo/internal/tui"
+	"github.com/x-thooh/thooh/internal/auth"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/anthropic"
+	"github.com/x-thooh/thooh/internal/llm/google"
+	"github.com/x-thooh/thooh/internal/llm/openai"
+	"github.com/x-thooh/thooh/internal/llm/openrouter"
+	"github.com/x-thooh/thooh/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/session"
+	"github.com/x-thooh/thooh/internal/tui"
 )
 
 func newProvider(cfg *config.Config, name string) (llm.Provider, error) {
@@ -69,7 +69,7 @@ func newCodexProvider() (llm.Provider, error) {
 	if _, ok, err := store.Get(auth.ProviderOpenAICodex); err != nil {
 		return nil, err
 	} else if !ok {
-		return nil, fmt.Errorf("not logged in to an OpenAI subscription: run `neo login`")
+		return nil, fmt.Errorf("not logged in to an OpenAI subscription: run `thooh login`")
 	}
 	src := auth.NewTokenSource(store, auth.ProviderOpenAICodex)
 	return openai.NewCodex(codexCredentials{ts: src}), nil
@@ -82,7 +82,7 @@ type codexCredentials struct{ ts *auth.TokenSource }
 func (c codexCredentials) Token(ctx context.Context) (accessToken, accountID string, err error) {
 	cr, err := c.ts.Token(ctx)
 	if err != nil {
-		// Only `neo login` fixes a missing or rejected login, so the provider
+		// Only `thooh login` fixes a missing or rejected login, so the provider
 		// must not spend its retry budget on it. A transient refresh failure
 		// (network, token endpoint 5xx) stays retryable.
 		if errors.Is(err, auth.ErrLoginRequired) {
@@ -120,7 +120,7 @@ func runLogin(ctx context.Context, streams stdio) int {
 		return 1
 	}
 	fmt.Fprintln(streams.out, "Login complete. Credentials saved to "+store.Path()+".")
-	fmt.Fprintln(streams.out, "Set `provider: openai` and `openai_auth: subscription` in neo.yaml to use them.")
+	fmt.Fprintln(streams.out, "Set `provider: openai` and `openai_auth: subscription` in thooh.yaml to use them.")
 	return 0
 }
 
@@ -224,6 +224,11 @@ func providerCredentialPresent(cfg *config.Config, provider string) bool {
 			}
 			_, ok, err := store.Get(auth.ProviderOpenAICodex)
 			return err == nil && ok
+		}
+		// A configured gateway may not need credentials at all; the client
+		// omits Authorization when OPENAI_API_KEY is unset.
+		if cfg.OpenAIBaseURL != "" {
+			return true
 		}
 		return strings.TrimSpace(os.Getenv("OPENAI_API_KEY")) != ""
 	case "openrouter":

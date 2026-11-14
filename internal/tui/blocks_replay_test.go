@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestRecoveredToolFailureRendersAndSummaryIsDone(t *testing.T) {

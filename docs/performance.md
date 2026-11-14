@@ -1,6 +1,6 @@
 # Performance baseline
 
-Neo tracks a small local baseline so contributors can notice meaningful growth
+Thooh tracks a small local baseline so contributors can notice meaningful growth
 without turning variable timings into flaky CI gates.
 
 Run the release-shaped build and stable microbenchmarks from the repository
@@ -59,5 +59,5 @@ regression. Run `just performance` at least twice with the Go version declared
 by `go.mod`, use the median result from the reported samples, and include the
 before/after output in the pull request. If an intentional change exceeds a
 size budget, update the corresponding constant in `scripts/performance.sh` or
-`cmd/neo/performance_test.go` and explain why in the pull request. Do not update
+`cmd/thooh/performance_test.go` and explain why in the pull request. Do not update
 a baseline or budget to hide a one-off noisy result.

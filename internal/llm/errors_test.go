@@ -21,7 +21,7 @@ func TestNewHTTPErrorParsesProviderShapes(t *testing.T) {
 		{"openrouter", "openrouter", 401, `{"error":{"message":"Missing Authentication header","code":401}}`,
 			"openrouter 401: Missing Authentication header (check OPENROUTER_API_KEY)"},
 		{"codex", "openai-codex", 403, `{"error":{"message":"forbidden"}}`,
-			"openai-codex 403: forbidden (run `neo login`)"},
+			"openai-codex 403: forbidden (run `thooh login`)"},
 		{"html", "anthropic", 502, "<html><body>Bad Gateway</body></html>",
 			"anthropic 502: <html><body>Bad Gateway</body></html>"},
 	}

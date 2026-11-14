@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
 )
 
 func TestAgent_TextOnlyTurnReturnsText(t *testing.T) {

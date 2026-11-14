@@ -6,10 +6,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/owainlewis/neo/internal/atomicfile"
+	"github.com/x-thooh/thooh/internal/atomicfile"
 )
 
-// Store persists subscription credentials to a JSON file (default ~/.neo/auth.json),
+// Store persists subscription credentials to a JSON file (default ~/.thooh/auth.json),
 // keyed by provider id. The file holds bearer/refresh tokens, so it is written
 // with 0600 permissions. Each mutation does a read-modify-write with an atomic
 // rename; there is no cross-process lock, which is sufficient for a single
@@ -21,13 +21,13 @@ type Store struct {
 // NewStore returns a Store backed by path.
 func NewStore(path string) *Store { return &Store{path: path} }
 
-// DefaultStore returns the Store at ~/.neo/auth.json.
+// DefaultStore returns the Store at ~/.thooh/auth.json.
 func DefaultStore() (*Store, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, fmt.Errorf("locate home directory: %w", err)
 	}
-	return NewStore(filepath.Join(home, ".neo", "auth.json")), nil
+	return NewStore(filepath.Join(home, ".thooh", "auth.json")), nil
 }
 
 // Path is the file backing this store.

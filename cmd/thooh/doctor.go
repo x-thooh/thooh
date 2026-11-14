@@ -10,10 +10,10 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/owainlewis/neo/internal/auth"
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/session"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/auth"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/session"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 type doctorStatus string
@@ -107,9 +107,19 @@ func doctorCredentialCheck(cfg *config.Config) doctorCheck {
 			if _, ok, err := store.Get(auth.ProviderOpenAICodex); err != nil {
 				return doctorCheck{Status: doctorFail, Name: "credentials", Detail: "could not read OpenAI subscription credentials"}
 			} else if !ok {
-				return doctorCheck{Status: doctorFail, Name: "credentials", Detail: "run `neo login` for OpenAI subscription auth"}
+				return doctorCheck{Status: doctorFail, Name: "credentials", Detail: "run `thooh login` for OpenAI subscription auth"}
 			}
 			return doctorCheck{Status: doctorPass, Name: "credentials", Detail: "OpenAI subscription credentials are present"}
+		}
+		if cfg.OpenAIBaseURL != "" && strings.TrimSpace(os.Getenv("OPENAI_API_KEY")) == "" {
+			// A gateway may be local and unauthenticated; the client then omits
+			// the Authorization header. A gateway that does require a key will
+			// answer 401 and the error hint will name OPENAI_API_KEY.
+			return doctorCheck{
+				Status: doctorPass,
+				Name:   "credentials",
+				Detail: "no key configured for gateway " + cfg.OpenAIBaseURL + " (set OPENAI_API_KEY if it returns 401)",
+			}
 		}
 		return envCredentialCheck("OPENAI_API_KEY")
 	default:

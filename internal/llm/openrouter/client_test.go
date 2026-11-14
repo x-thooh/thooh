@@ -20,7 +20,7 @@ func TestNewRequiresAPIKey(t *testing.T) {
 	for _, want := range []string{
 		"https://openrouter.ai/keys",
 		"export OPENROUTER_API_KEY=\"your-api-key\"",
-		"neo doctor",
+		"thooh doctor",
 	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not contain %q", err, want)

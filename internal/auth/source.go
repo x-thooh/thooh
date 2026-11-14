@@ -32,10 +32,10 @@ func NewTokenSource(store *Store, key string) *TokenSource {
 	return &TokenSource{store: store, key: key, refresh: RefreshOpenAI}
 }
 
-// ErrLoginRequired marks credential failures that only `neo login` can fix:
+// ErrLoginRequired marks credential failures that only `thooh login` can fix:
 // nothing stored, no refresh token, or a refresh the token endpoint rejected.
 // Callers use it to avoid retrying what cannot succeed.
-var ErrLoginRequired = errors.New("run `neo login`")
+var ErrLoginRequired = errors.New("run `thooh login`")
 
 // Token returns current, non-expired credentials, refreshing if needed. It
 // returns an error wrapping ErrLoginRequired when the user must log in again.

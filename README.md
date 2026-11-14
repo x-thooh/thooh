@@ -2,26 +2,26 @@
 
 **Fast · Workflow-first · Open source**
 
-# Neo
+# Thooh
 
 ### Built for real engineering.
 
-Neo turns complex repository work into a visible workflow. Keep the plan,
+Thooh turns complex repository work into a visible workflow. Keep the plan,
 tools, tests, reviews, and delivery moving in one terminal.
 
-[![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/) [![GitHub release](https://img.shields.io/github/v/release/owainlewis/neo?style=flat-square&color=0A84FF)](https://github.com/owainlewis/neo/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/) [![GitHub release](https://img.shields.io/github/v/release/x-thooh/thooh?style=flat-square&color=0A84FF)](https://github.com/x-thooh/thooh/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square)](LICENSE)
 
-[Quick start](#quick-start) · [Documentation](website/src/content/docs/docs/quick-start.md) · [Releases](https://github.com/owainlewis/neo/releases)
+[Quick start](#quick-start) · [Documentation](website/src/content/docs/docs/quick-start.md) · [Releases](https://github.com/x-thooh/thooh/releases)
 
 </div>
 
 <a href="#quick-start">
-  <img src="docs/screenshot.png" alt="Neo running in a terminal">
+  <img src="docs/screenshot.png" alt="Thooh running in a terminal">
 </a>
 
 ## From task to verified change
 
-Neo works where engineering happens: in your repository, with your project
+Thooh works where engineering happens: in your repository, with your project
 instructions, tools, and git history. Give it a real task and follow the work
 from first inspection to tested change.
 
@@ -40,10 +40,10 @@ from first inspection to tested change.
 
 ## Quick start
 
-### 1. Install Neo
+### 1. Install Thooh
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/owainlewis/neo/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/x-thooh/thooh/main/install.sh | bash
 ```
 
 The installer downloads the matching GitHub release and verifies its SHA-256
@@ -52,7 +52,7 @@ for version pinning and custom install directories.
 
 ### 2. Connect a model
 
-Neo uses Anthropic by default:
+Thooh uses Anthropic by default:
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
@@ -60,16 +60,16 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 Prefer OpenAI, Gemini, or OpenRouter? The
 [provider guide](website/src/content/docs/docs/quick-start.md) covers API keys,
-ChatGPT/Codex subscription login, and the small `neo.yaml` config.
+ChatGPT/Codex subscription login, and the small `thooh.yaml` config.
 
 ### 3. Start in a repository
 
 ```bash
 cd your-project
-neo
+thooh
 ```
 
-Then give Neo the outcome and the process you expect:
+Then give Thooh the outcome and the process you expect:
 
 ```text
 Find the cause of the failing test, plan the fix, implement it, run the
@@ -78,13 +78,13 @@ relevant checks, and review the final diff.
 
 ## Make the workflow yours
 
-Neo follows repository instructions from `AGENTS.md` and reusable skills from
-`.neo/skills/`. Define how your team plans, tests, reviews, and ships once, then
+Thooh follows repository instructions from `AGENTS.md` and reusable skills from
+`.thooh/skills/`. Define how your team plans, tests, reviews, and ships once, then
 let every task follow the same process.
 
-Neo also ships with focused `/design`, `/plan`, `/build`, and `/review`
+Thooh also ships with focused `/design`, `/plan`, `/build`, and `/review`
 skills. Each is a named prompt shown as the turn label in the UI. Replace one
-by adding a skill with the same name to `.neo/skills/`.
+by adding a skill with the same name to `.thooh/skills/`.
 
 Continue with the [user guide](website/src/content/docs/docs/quick-start.md),
 or explore the [technical reference](docs/developer/index.md) for configuration,
@@ -93,10 +93,10 @@ sandboxing, tool approvals, sessions, tools, skills, and the CLI.
 ## Contributing
 
 ```bash
-git clone https://github.com/owainlewis/neo.git
-cd neo
+git clone https://github.com/x-thooh/thooh.git
+cd thooh
 go test ./...
-go run ./cmd/neo
+go run ./cmd/thooh
 ```
 
 Start with the [developer documentation](docs/developer/index.md) before
@@ -104,4 +104,4 @@ changing the agent loop, providers, tools, or TUI.
 
 ## License
 
-[MIT](LICENSE) © Neo Contributors
+[MIT](LICENSE) © Thooh Contributors

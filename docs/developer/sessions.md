@@ -1,27 +1,27 @@
 # Sessions
 
-Neo stores resumable conversations under `~/.neo/sessions/` by default.
+Thooh stores resumable conversations under `~/.thooh/sessions/` by default.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.json` | Metadata index used by `neo sessions`. |
+| `index.json` | Metadata index used by `thooh sessions`. |
 | `<session-id>.json` | Full session metadata and transcript. |
 
 Session files are written atomically with a sibling temp file and rename.
 
 ## Resume Surfaces
 
-- `neo sessions` lists saved sessions from the shell.
-- `neo sessions search <query>` searches saved transcript text locally and prints matching session metadata plus a short excerpt.
-- `neo resume <id>` resumes a session from the shell and restores its saved cwd before tools are created.
+- `thooh sessions` lists saved sessions from the shell.
+- `thooh sessions search <query>` searches saved transcript text locally and prints matching session metadata plus a short excerpt.
+- `thooh resume <id>` resumes a session from the shell and restores its saved cwd before tools are created.
 
-Resume restores the session's saved provider and model when that provider's credential is still available. Otherwise Neo warns and continues with the configured default backend. Provider adapters ignore opaque history blocks they cannot safely replay, so the transcript remains usable after a backend switch.
+Resume restores the session's saved provider and model when that provider's credential is still available. Otherwise Thooh warns and continues with the configured default backend. Provider adapters ignore opaque history blocks they cannot safely replay, so the transcript remains usable after a backend switch.
 
 ## Provider-Specific History
 
-Neo persists provider-neutral text, images, tool calls, and tool results alongside
+Thooh persists provider-neutral text, images, tool calls, and tool results alongside
 opaque `raw` data that some providers require for a same-provider continuation.
 Opaque data is owned by its destination adapter and is never assumed to be
 portable:
@@ -46,7 +46,7 @@ backend.
 | `cwd` | Working directory captured for resume. |
 | `model` | Model used by the session. |
 | `provider` | Stable configuration provider ID used by the session. Adapter-specific names are normalized, so both OpenAI API-key and subscription sessions store `openai`. Legacy `openai-codex` values are accepted as `openai` when resuming. |
-| `openai_auth` | OpenAI transport used by the session: `api_key` or `subscription`. Neo restores a saved OpenAI model only when this matches current configuration. Legacy `openai` metadata is treated as API-key auth, while legacy `openai-codex` metadata is treated as subscription auth. |
+| `openai_auth` | OpenAI transport used by the session: `api_key` or `subscription`. Thooh restores a saved OpenAI model only when this matches current configuration. Legacy `openai` metadata is treated as API-key auth, while legacy `openai-codex` metadata is treated as subscription auth. |
 | `created_at` | UTC creation timestamp. |
 | `updated_at` | UTC update timestamp. |
 
@@ -74,7 +74,7 @@ settings remain active for the new conversation.
 
 ## Visible Prompt Text
 
-User messages may store `display_text` when Neo sends expanded
+User messages may store `display_text` when Thooh sends expanded
 skill instructions to the model. Transcript replay, session titles, and local
 search use this visible value, while provider adapters continue using the full
 text content. Older messages without `display_text` behave as before.

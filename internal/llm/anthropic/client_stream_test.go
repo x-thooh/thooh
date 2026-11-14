@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func TestComplete_SystemBlocksCarryCacheControl(t *testing.T) {
@@ -123,7 +123,7 @@ func TestComplete_StripsForeignRawBlocksFromMessages(t *testing.T) {
 				{Type: "tool_use", ID: "call_1", Name: "read", Input: map[string]any{"path": "README.md"}, Raw: json.RawMessage(`{"functionCall":{"name":"read","args":{"path":"README.md"}},"thoughtSignature":"tool-signature"}`)},
 			}},
 			{Role: llm.RoleUser, Content: []llm.ContentBlock{
-				{Type: "tool_result", ToolUseID: "call_1", Content: "Neo"},
+				{Type: "tool_result", ToolUseID: "call_1", Content: "Thooh"},
 			}},
 			{Role: llm.RoleAssistant, Content: []llm.ContentBlock{{
 				Type: "raw", Raw: json.RawMessage(`{"thought":true,"thoughtSignature":"tail"}`),

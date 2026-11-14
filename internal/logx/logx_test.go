@@ -10,8 +10,8 @@ import (
 )
 
 func TestInitFromEnv_DisabledByDefault(t *testing.T) {
-	t.Setenv("NEO_LOG", "")
-	t.Setenv("NEO_LOG_VERBOSE", "")
+	t.Setenv("THOOH_LOG", "")
+	t.Setenv("THOOH_LOG_VERBOSE", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Cleanup(func() { _ = Close() })
@@ -32,9 +32,9 @@ func TestInitFromEnv_DisabledByDefault(t *testing.T) {
 
 func TestInitFromEnv_WritesDebugLogsToFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "neo.log")
-	t.Setenv("NEO_LOG", path)
-	t.Setenv("NEO_LOG_VERBOSE", "")
+	path := filepath.Join(dir, "thooh.log")
+	t.Setenv("THOOH_LOG", path)
+	t.Setenv("THOOH_LOG_VERBOSE", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Cleanup(func() { _ = Close() })
@@ -60,9 +60,9 @@ func TestInitFromEnv_WritesDebugLogsToFile(t *testing.T) {
 
 func TestInitFromEnv_RedactsSecretsAndSensitiveArgs(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "neo.log")
-	t.Setenv("NEO_LOG", path)
-	t.Setenv("NEO_LOG_VERBOSE", "1")
+	path := filepath.Join(dir, "thooh.log")
+	t.Setenv("THOOH_LOG", path)
+	t.Setenv("THOOH_LOG_VERBOSE", "1")
 	t.Setenv("OPENAI_API_KEY", "sk-secret-123")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Cleanup(func() { _ = Close() })
@@ -98,7 +98,7 @@ func TestInitFromEnv_RedactsSecretsAndSensitiveArgs(t *testing.T) {
 
 func TestInitFromEnv_RedactsSupportedProviderSecretsEverywhere(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "neo.log")
+	path := filepath.Join(dir, "thooh.log")
 	providers := []struct {
 		env      string
 		sentinel string
@@ -109,8 +109,8 @@ func TestInitFromEnv_RedactsSupportedProviderSecretsEverywhere(t *testing.T) {
 		{env: "GOOGLE_API_KEY", sentinel: "google-provider-sentinel"},
 	}
 
-	t.Setenv("NEO_LOG", path)
-	t.Setenv("NEO_LOG_VERBOSE", "1")
+	t.Setenv("THOOH_LOG", path)
+	t.Setenv("THOOH_LOG_VERBOSE", "1")
 	secrets := make([]string, 0, len(providers))
 	for _, provider := range providers {
 		t.Setenv(provider.env, provider.sentinel)
@@ -179,10 +179,10 @@ func assertSecretsRedacted(t *testing.T, source string, value string, secrets []
 
 func TestPayloadValue_VerboseKeepsFullPayload(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "neo.log")
+	path := filepath.Join(dir, "thooh.log")
 	payload := strings.Repeat("x", 5000)
-	t.Setenv("NEO_LOG", path)
-	t.Setenv("NEO_LOG_VERBOSE", "1")
+	t.Setenv("THOOH_LOG", path)
+	t.Setenv("THOOH_LOG_VERBOSE", "1")
 	t.Cleanup(func() { _ = Close() })
 
 	if err := InitFromEnv(); err != nil {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // Compaction defaults. The context window default is intentionally conservative

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
 type headlessOptions struct {
@@ -34,7 +34,7 @@ func runHeadless(ctx context.Context, args []string, agentName string, streams s
 	opts, prompt, err := parseHeadlessArgs(args, streams.in)
 	if err != nil {
 		fmt.Fprintln(streams.err, err)
-		fmt.Fprintln(streams.err, "usage: neo run [--json] [--timeout 10m] <prompt> [-]")
+		fmt.Fprintln(streams.err, "usage: thooh run [--json] [--timeout 10m] <prompt> [-]")
 		return 2
 	}
 	if opts.timeout > 0 {
@@ -108,7 +108,7 @@ func parseHeadlessArgs(args []string, stdin io.Reader) (headlessOptions, string,
 	for _, arg := range args {
 		if arg == "--permission" || arg == "-permission" ||
 			strings.HasPrefix(arg, "--permission=") || strings.HasPrefix(arg, "-permission=") {
-			return opts, "", fmt.Errorf("--permission has been removed; run Neo inside a sandbox and use tool_approvals for optional interactive confirmations")
+			return opts, "", fmt.Errorf("--permission has been removed; run Thooh inside a sandbox and use tool_approvals for optional interactive confirmations")
 		}
 	}
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
@@ -121,7 +121,7 @@ func parseHeadlessArgs(args []string, stdin io.Reader) (headlessOptions, string,
 	// stdin is the prompt when no prompt argument is given, and is prepended to
 	// the arguments when one of them is "-". It is never read otherwise: a
 	// harness that keeps an idle pipe open on stdin would block io.ReadAll
-	// forever, and nothing about `neo run "prompt"` asks for stdin.
+	// forever, and nothing about `thooh run "prompt"` asks for stdin.
 	parts, wantStdin := takeStdinMarker(fs.Args())
 	if (wantStdin || len(parts) == 0) && stdin != nil && !isCharacterDevice(stdin) {
 		b, err := io.ReadAll(stdin)
@@ -134,13 +134,13 @@ func parseHeadlessArgs(args []string, stdin io.Reader) (headlessOptions, string,
 	}
 	prompt := strings.TrimSpace(strings.Join(parts, " "))
 	if prompt == "" {
-		return opts, "", fmt.Errorf("neo run: missing prompt")
+		return opts, "", fmt.Errorf("thooh run: missing prompt")
 	}
 	return opts, prompt, nil
 }
 
 // takeStdinMarker removes a literal "-" argument and reports whether one was
-// present, so `cat diff | neo run "review this" -` combines both.
+// present, so `cat diff | thooh run "review this" -` combines both.
 func takeStdinMarker(args []string) ([]string, bool) {
 	out := make([]string, 0, len(args))
 	found := false

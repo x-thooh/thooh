@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // Search tools shell out to ripgrep rather than walking the tree themselves.
@@ -21,7 +21,7 @@ import (
 // shell commands, and they give inspect-mode subagents a read-only search
 // capability that does not require handing them a shell.
 const (
-	// SearchBinary is exported so `neo doctor` can report whether search works.
+	// SearchBinary is exported so `thooh doctor` can report whether search works.
 	SearchBinary     = "rg"
 	defaultSearchMax = 200
 )
@@ -141,7 +141,7 @@ func (g Glob) Run(ctx context.Context, input map[string]any) (string, error) {
 // read incrementally and the process is stopped once the limit is reached: a
 // broad pattern over a large workspace can produce far more than we will ever
 // return, and buffering all of it first would let a model-chosen pattern decide
-// how much memory Neo uses.
+// how much memory Thooh uses.
 //
 // rg exits 1 when nothing matched, which is a result rather than a failure.
 func runSearch(ctx context.Context, root string, args []string, maxMatches int, unit string) (string, error) {

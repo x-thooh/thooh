@@ -6,7 +6,7 @@ import (
 
 	"charm.land/glamour/v2"
 
-	"github.com/owainlewis/neo/internal/skills"
+	"github.com/x-thooh/thooh/internal/skills"
 )
 
 // helpBlock renders the available slash commands and key bindings.

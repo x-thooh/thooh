@@ -1,4 +1,4 @@
-// Package profile loads agent profiles: markdown files that replace Neo's
+// Package profile loads agent profiles: markdown files that replace Thooh's
 // built-in system prompt so one binary can be a coding agent, a personal
 // assistant, or anything else the user writes down.
 //
@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
 const dirName = "agents"
@@ -31,10 +31,10 @@ type Profile struct {
 func dirs(cwd string) []string {
 	var out []string
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		out = append(out, filepath.Join(home, ".neo", dirName))
+		out = append(out, filepath.Join(home, ".thooh", dirName))
 	}
 	if cwd != "" {
-		out = append(out, filepath.Join(workspace.Root(cwd), ".neo", dirName))
+		out = append(out, filepath.Join(workspace.Root(cwd), ".thooh", dirName))
 	}
 	return out
 }

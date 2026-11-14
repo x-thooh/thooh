@@ -25,12 +25,12 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/owainlewis/neo/internal/workspace"
+	"github.com/x-thooh/thooh/internal/workspace"
 )
 
 const fileName = "SKILL.md"
 
-// defaultsFS holds the skills Neo ships with: design, plan, build, and
+// defaultsFS holds the skills Thooh ships with: design, plan, build, and
 // review. Each is an ordinary SKILL.md body stored flat as <name>.md (a
 // build/ directory would trip common global gitignores), so a user or project
 // skill with the same name replaces one outright.
@@ -72,8 +72,8 @@ type Skill struct {
 // Load returns the built-in skills plus those discovered for a session rooted
 // at cwd. Discovery looks in:
 //
-//   - ~/.neo/skills/<name>/SKILL.md            user-global
-//   - <repo-or-cwd>/.neo/skills/<name>/SKILL.md   project (overrides global)
+//   - ~/.thooh/skills/<name>/SKILL.md            user-global
+//   - <repo-or-cwd>/.thooh/skills/<name>/SKILL.md   project (overrides global)
 //
 // A skill's invocation name is its frontmatter `name`, falling back to the
 // directory name. Later sources override earlier ones of the same name, so a
@@ -94,9 +94,9 @@ func Load(cwd string) ([]Skill, error) {
 
 	var dirs []string
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		dirs = append(dirs, filepath.Join(home, ".neo", "skills"))
+		dirs = append(dirs, filepath.Join(home, ".thooh", "skills"))
 	}
-	dirs = append(dirs, filepath.Join(workspace.Root(cwd), ".neo", "skills"))
+	dirs = append(dirs, filepath.Join(workspace.Root(cwd), ".thooh", "skills"))
 
 	// Later directories override earlier ones (project beats global).
 	for _, dir := range dirs {

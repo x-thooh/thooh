@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/logx"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/logx"
 )
 
 const defaultBaseDelay = 500 * time.Millisecond

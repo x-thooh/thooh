@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 type stubSource struct {
@@ -60,7 +60,7 @@ func TestCodex_StreamAssembly(t *testing.T) {
 		if got := r.Header.Get("chatgpt-account-id"); got != "acct_1" {
 			t.Errorf("account header: got %q", got)
 		}
-		if got := r.Header.Get("originator"); got != "neo" {
+		if got := r.Header.Get("originator"); got != "thooh" {
 			t.Errorf("originator: got %q", got)
 		}
 		w.Header().Set("Content-Type", "text/event-stream")

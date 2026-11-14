@@ -1,6 +1,6 @@
-# Neo Release SOP
+# Thooh Release SOP
 
-Use this guide when asked to cut a stable Neo release. It is written for an
+Use this guide when asked to cut a stable Thooh release. It is written for an
 agent: focus on the desired outcome, verify each result, and ask before taking
 any destructive action.
 
@@ -122,10 +122,10 @@ Confirm the GitHub release exists for the new tag and is not a prerelease.
 Expected assets:
 
 - `checksums.txt`
-- `neo_darwin_amd64.tar.gz`
-- `neo_darwin_arm64.tar.gz`
-- `neo_linux_amd64.tar.gz`
-- `neo_linux_arm64.tar.gz`
+- `thooh_darwin_amd64.tar.gz`
+- `thooh_darwin_arm64.tar.gz`
+- `thooh_linux_amd64.tar.gz`
+- `thooh_linux_arm64.tar.gz`
 
 Because the installer resolves the latest stable GitHub release, a successful
 latest release with those assets is enough to confirm the download install path.

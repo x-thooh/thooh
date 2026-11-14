@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
-	"github.com/owainlewis/neo/internal/logx"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/logx"
 )
 
 // codexEndpoint is the ChatGPT/Codex subscription backend. It speaks the same
@@ -102,7 +102,7 @@ func (c *CodexClient) Complete(ctx context.Context, req llm.Request) (*llm.Respo
 
 // doRequest fetches a fresh token (refreshing if needed), issues one POST, and
 // returns the buffered body, status, and any Retry-After hint. The SSE body is
-// small enough to buffer fully — neo presents blocking results, so there is no
+// small enough to buffer fully — thooh presents blocking results, so there is no
 // need to consume deltas incrementally.
 func (c *CodexClient) doRequest(ctx context.Context, body []byte) ([]byte, int, retry.RetryAfter, error) {
 	access, accountID, err := c.Source.Token(ctx)
@@ -122,7 +122,7 @@ func (c *CodexClient) doRequest(ctx context.Context, body []byte) ([]byte, int, 
 	httpReq.Header.Set("Accept", "text/event-stream")
 	httpReq.Header.Set("Authorization", "Bearer "+access)
 	httpReq.Header.Set("chatgpt-account-id", accountID)
-	httpReq.Header.Set("originator", "neo")
+	httpReq.Header.Set("originator", "thooh")
 	httpReq.Header.Set("OpenAI-Beta", "responses=experimental")
 
 	resp, err := c.HTTP.Do(httpReq)

@@ -16,9 +16,9 @@ import (
 	"charm.land/glamour/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/skills"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/skills"
 )
 
 type model struct {
@@ -251,7 +251,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.clearApprovalSelection()
 		// Some terminals and multiplexers report vertical trackpad gestures
 		// with Shift set. The viewport interprets those as horizontal wheel
-		// events, but Neo intentionally disables horizontal transcript scrolling,
+		// events, but Thooh intentionally disables horizontal transcript scrolling,
 		// turning the gesture into a no-op. Vertical wheel buttons should always
 		// move through transcript history regardless of that modifier.
 		if msg.Button == tea.MouseWheelUp || msg.Button == tea.MouseWheelDown {

@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/agent"
-	"github.com/owainlewis/neo/internal/auth"
-	"github.com/owainlewis/neo/internal/compact"
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/llm/openai"
-	"github.com/owainlewis/neo/internal/session"
+	"github.com/x-thooh/thooh/internal/agent"
+	"github.com/x-thooh/thooh/internal/auth"
+	"github.com/x-thooh/thooh/internal/compact"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/llm/openai"
+	"github.com/x-thooh/thooh/internal/session"
 )
 
 func clearAdditionalProviderCredentials(t *testing.T) {
@@ -40,7 +40,7 @@ func TestSessionBackend_HonorsSavedModelForSameProvider(t *testing.T) {
 func TestSaveChatSession_NormalizesCodexAdapterProviderForResume(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	authStore := auth.NewStore(filepath.Join(home, ".neo", "auth.json"))
+	authStore := auth.NewStore(filepath.Join(home, ".thooh", "auth.json"))
 	if err := authStore.Set(auth.ProviderOpenAICodex, auth.Credentials{
 		AccessToken: "subscription-token",
 		ExpiresAt:   time.Now().Add(time.Hour),
@@ -171,7 +171,7 @@ func TestSaveChatSession_PreservesOpenAIAPIProvider(t *testing.T) {
 		t.Fatalf("resumed adapter = %q, want openai", got)
 	}
 
-	authStore := auth.NewStore(filepath.Join(home, ".neo", "auth.json"))
+	authStore := auth.NewStore(filepath.Join(home, ".thooh", "auth.json"))
 	if err := authStore.Set(auth.ProviderOpenAICodex, auth.Credentials{
 		AccessToken: "subscription-token",
 		ExpiresAt:   time.Now().Add(time.Hour),

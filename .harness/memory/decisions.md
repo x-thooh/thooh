@@ -41,25 +41,25 @@
 
 - 决策：以 `harness-bootstrap/templates/go-dev-harness` 为基底，只保留 bootstrap 即可
   守住的 scope；contract / release 等业务流 scope 写进断言表标 TODO，不在 verify 声明。
-- 为什么：声明即承诺——上线起没执行过的 scope 比不标更坏。Neo 当前最需要的是文档
+- 为什么：声明即承诺——上线起没执行过的 scope 比不标更坏。Thooh 当前最需要的是文档
   三边对账（已实测漂移过一次）与提交前回归，不是发布流程。
 - written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active
 
-## D-5 go-dev-harness 的 stage 模型适配 Neo
+## D-5 go-dev-harness 的 stage 模型适配 Thooh
 
-- 决策：保留模板六阶段（contract/design/impl/test/review/release），语义映射为 Neo 的
+- 决策：保留模板六阶段（contract/design/impl/test/review/release），语义映射为 Thooh 的
   任务流：接任务→定契约、方案→设计、编码→实现、验证→测试、评审→评审、发版→release
   （GitHub tag + release.yml 已存在，语义成立）。
 - 为什么：模板调度器与 gates scope 读 `flow.json` 为唯一事实源，改阶段名只改数据不改
-  代码；Neo 确有 tag 发布与 release workflow，六阶段无虚设。
+  代码；Thooh 确有 tag 发布与 release workflow，六阶段无虚设。
 - written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active
 
 ## D-6 阈值按实测校准（影响面 ratchet）
 
 - 决策：`main_max_lines` 80 → 800；`max_file_lines` 保持 400（WARN 级，现状 model.go 1438
   行等 5 个文件报警但不拦）。
-- 为什么：模板假设「cmd 只装配、装配下沉 internal/」；Neo 的 ARCHITECTURE.md 明确
-  composition root 就在 `cmd/neo`（mission：composition at the CLI boundary），779 行是
+- 为什么：模板假设「cmd 只装配、装配下沉 internal/」；Thooh 的 ARCHITECTURE.md 明确
+  composition root 就在 `cmd/thooh`（mission：composition at the CLI boundary），779 行是
   设计事实不是欠账。断言保留 ratchet 作用：越过 800 即 ERROR。
 - 代价：800 内膨胀不被机判，靠评审（人判项）。
 - written_by: session 2026-10-29 / version: 1 / supersedes: — / status: active

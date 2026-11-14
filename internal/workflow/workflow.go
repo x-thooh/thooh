@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 // Status is the state of one checklist item.
@@ -56,7 +56,7 @@ func (Tool) Name() string { return "workflow" }
 func (Tool) Spec() llm.ToolSpec {
 	return llm.ToolSpec{
 		Name:        "workflow",
-		Description: "Create or update the visible workflow checklist. Use for multi-step tasks; Neo attaches tool and subagent activity automatically.",
+		Description: "Create or update the visible workflow checklist. Use for multi-step tasks; Thooh attaches tool and subagent activity automatically.",
 		InputSchema: map[string]any{
 			"type": "object",
 			"properties": map[string]any{

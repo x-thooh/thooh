@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
-	"github.com/owainlewis/neo/internal/logx"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/logx"
 )
 
 const defaultEndpoint = "https://api.anthropic.com/v1/messages"

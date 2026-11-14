@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm/google"
-	"github.com/owainlewis/neo/internal/llm/openrouter"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm/google"
+	"github.com/x-thooh/thooh/internal/llm/openrouter"
 )
 
 func TestModelChoices_OpenAISubscriptionOnlyListsSupportedCodexModel(t *testing.T) {
@@ -77,13 +77,13 @@ func TestPrintVersion(t *testing.T) {
 	var out bytes.Buffer
 	printVersion(&out)
 
-	if got, want := out.String(), "neo version v1.2.3-test\n"; got != want {
+	if got, want := out.String(), "thooh version v1.2.3-test\n"; got != want {
 		t.Fatalf("version output = %q, want %q", got, want)
 	}
 }
 
 func TestUsageDocumentsVersionAliases(t *testing.T) {
-	for _, want := range []string{"neo version", "-v", "--version"} {
+	for _, want := range []string{"thooh version", "-v", "--version"} {
 		if !strings.Contains(usageText, want) {
 			t.Fatalf("usage does not contain %q", want)
 		}

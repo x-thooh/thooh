@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"text/tabwriter"
 
-	"github.com/owainlewis/neo/internal/logx"
-	"github.com/owainlewis/neo/internal/profile"
+	"github.com/x-thooh/thooh/internal/logx"
+	"github.com/x-thooh/thooh/internal/profile"
 )
 
 // Version is overridable at build time via -ldflags "-X main.Version=...".
@@ -21,9 +21,9 @@ var Version = "dev"
 // chatSystemPrompt is always loaded, so it stays short and assumes nothing
 // about which tools are registered. Behaviour that depends on a specific tool
 // lives in the capability blocks below and is appended only when that tool is
-// present — `neo run` has no workflow or agent tool, and instructing a model to
+// present — `thooh run` has no workflow or agent tool, and instructing a model to
 // use tools it was not given wastes tokens and invites invented calls.
-const chatSystemPrompt = `You are neo, a coding agent working in the user's current working directory.
+const chatSystemPrompt = `You are thooh, a coding agent working in the user's current working directory.
 
 Inspect the project before changing it, and prefer the smallest change that does
 the job. After changing code, run the checks that cover it and say what you ran;
@@ -59,7 +59,7 @@ const subagentCapability = `
 When the user asks for a coordinator-worker or orchestrated-agent flow, act as
 the coordinator: plan first, delegate suitable self-contained tasks to subagents
 with the agent tool, inspect their results, and base any workflow status on
-evidence. Do not mirror every tool call manually; Neo attaches tool and subagent
+evidence. Do not mirror every tool call manually; Thooh attaches tool and subagent
 activity to the active workflow item automatically. Write subagent prompts from
 the user's goal and current context, and use the normal tools directly when
 delegation is unnecessary.`
@@ -90,7 +90,7 @@ type lifecycle struct {
 // terminates the process, so deferred cleanup is never skipped on failures.
 func execute(args []string, streams stdio, life lifecycle) int {
 	if err := life.init(); err != nil {
-		fmt.Fprintf(streams.err, "warning: NEO_LOG: %v\n", err)
+		fmt.Fprintf(streams.err, "warning: THOOH_LOG: %v\n", err)
 	}
 	defer func() { _ = life.close() }()
 	return run(args, streams)
@@ -101,7 +101,7 @@ func execute(args []string, streams stdio, life lifecycle) int {
 func run(args []string, streams stdio) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	logx.Debug("neo start", "args", logx.SafeAny(args))
+	logx.Debug("thooh start", "args", logx.SafeAny(args))
 
 	// --agent is global: it selects the system prompt, not a subcommand, so it
 	// is pulled out before dispatch and works with both chat and run.
@@ -111,7 +111,7 @@ func run(args []string, streams stdio) int {
 		return 2
 	}
 
-	// `neo` with no subcommand defaults to chat — the common case.
+	// `thooh` with no subcommand defaults to chat — the common case.
 	if len(args) == 0 {
 		return runChat(ctx, agentName, streams)
 	}
@@ -129,7 +129,7 @@ func run(args []string, streams stdio) int {
 		return runDoctor(ctx, streams.out)
 	case "resume":
 		if len(args) < 2 {
-			fmt.Fprintln(streams.err, "usage: neo resume <session-id>")
+			fmt.Fprintln(streams.err, "usage: thooh resume <session-id>")
 			return 2
 		}
 		return resumeSession(ctx, args[1], agentName, streams)
@@ -144,7 +144,7 @@ func run(args []string, streams stdio) int {
 		printUsage(streams.out)
 		return 0
 	default:
-		logx.Debug("neo unknown command", "command", args[0])
+		logx.Debug("thooh unknown command", "command", args[0])
 		fmt.Fprintf(streams.err, "unknown command: %s\n", args[0])
 		printUsage(streams.out)
 		return 2
@@ -206,7 +206,7 @@ func runAgents(streams stdio) int {
 		return 1
 	}
 	if len(found) == 0 {
-		fmt.Fprintln(streams.out, "No agents defined. Create one at ~/.neo/agents/<name>.md or .neo/agents/<name>.md")
+		fmt.Fprintln(streams.out, "No agents defined. Create one at ~/.thooh/agents/<name>.md or .thooh/agents/<name>.md")
 		return 0
 	}
 	w := tabwriter.NewWriter(streams.out, 0, 0, 2, ' ', 0)
@@ -224,50 +224,50 @@ func flushTabwriter(w *tabwriter.Writer, errOut io.Writer) int {
 	return 0
 }
 
-const usageText = `neo — a Go coding agent
+const usageText = `thooh — a Go coding agent
 
 USAGE:
-  neo                Interactive chat mode (default)
-  neo chat           Interactive chat mode (explicit)
-  neo run [options] <prompt>
+  thooh                Interactive chat mode (default)
+  thooh chat           Interactive chat mode (explicit)
+  thooh run [options] <prompt>
                      Run one headless prompt and exit
-  neo agents         List available agent prompts
-  neo sessions       List saved chat sessions
-  neo sessions search <query>
+  thooh agents         List available agent prompts
+  thooh sessions       List saved chat sessions
+  thooh sessions search <query>
                      Search saved session transcripts
-  neo doctor         Check local config and environment
-  neo resume <id>    Resume a saved chat session
-  neo login          Log in to an OpenAI ChatGPT/Codex subscription (device code)
-  neo logout         Remove stored subscription credentials
-  neo version        Show the Neo version (also -v, --version)
-  neo help           Show this help
+  thooh doctor         Check local config and environment
+  thooh resume <id>    Resume a saved chat session
+  thooh login          Log in to an OpenAI ChatGPT/Codex subscription (device code)
+  thooh logout         Remove stored subscription credentials
+  thooh version        Show the Thooh version (also -v, --version)
+  thooh help           Show this help
 
 CONFIG:
-  Reads neo.yaml (cwd) → ~/.neo/config.yaml → embedded defaults.
+  Reads thooh.yaml (cwd) → ~/.thooh/config.yaml → embedded defaults.
   Select a backend with the "provider" key: "anthropic" (default), "openai", "openrouter", or "google".
 
   ANTHROPIC_API_KEY    required when provider is "anthropic"
-  OPENAI_API_KEY       required when provider is "openai" with api_key auth
+  OPENAI_API_KEY       required for "openai" api_key auth (optional with openai_base_url)
   OPENROUTER_API_KEY   required when provider is "openrouter"
   GOOGLE_API_KEY       required when provider is "google"
 
-  To use a ChatGPT subscription instead of an API key, set in neo.yaml:
+  To use a ChatGPT subscription instead of an API key, set in thooh.yaml:
     provider: openai
     openai_auth: subscription
-  then run "neo login".
+  then run "thooh login".
 
 AGENT PROMPTS:
   --agent <name>     Replace the built-in system prompt with a markdown file
-                     from ~/.neo/agents/<name>.md or .neo/agents/<name>.md.
-                     Works with chat, run, and resume. Use "neo agents" to list.
+                     from ~/.thooh/agents/<name>.md or .thooh/agents/<name>.md.
+                     Works with chat, run, and resume. Use "thooh agents" to list.
 
-    neo --agent=assistant
-    neo run --agent=reviewer "review the current diff"
+    thooh --agent=assistant
+    thooh run --agent=reviewer "review the current diff"
 
 HEADLESS RUN:
-  neo run --json --timeout 10m "Review this repo without changing files"
-  cat prompt.md | neo run --json
-  git diff | neo run "Review this diff" -
+  thooh run --json --timeout 10m "Review this repo without changing files"
+  cat prompt.md | thooh run --json
+  git diff | thooh run "Review this diff" -
 
   Options: --timeout <duration>, --json
   stdin is the prompt when no prompt argument is given; pass "-" to prepend
@@ -278,5 +278,5 @@ func printUsage(out io.Writer) {
 }
 
 func printVersion(w io.Writer) {
-	fmt.Fprintf(w, "neo version %s\n", Version)
+	fmt.Fprintf(w, "thooh version %s\n", Version)
 }

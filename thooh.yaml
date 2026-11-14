@@ -1,0 +1,22 @@
+# Local configuration for this checkout. NOTE: this file IS tracked by git;
+# changes here are real repo changes, not a private local override.
+#
+# Config files are NOT merged: the first one found wins, and ./thooh.yaml beats
+# ~/.thooh/config.yaml. Delete this file to fall back to the global setup.
+#
+# Backend: Magpie, a local OpenAI-compatible router at 127.0.0.1:3425/v1.
+# It serves /v1/responses (what thooh uses via openai_base_url) and /v1/models
+# (what the /model picker lists). Magpie needs no credentials; with a gateway
+# base URL configured, thooh treats OPENAI_API_KEY as optional and omits the
+# Authorization header when it is unset. Set the key only if your gateway
+# requires one.
+#
+# To restore the previous ChatGPT/Codex subscription setup, set
+# provider: openai / openai_auth: subscription and remove openai_base_url.
+provider: openai
+openai_auth: api_key
+openai_base_url: http://127.0.0.1:3425/v1
+model: group/thooh
+
+features:
+  prompt_caching: false

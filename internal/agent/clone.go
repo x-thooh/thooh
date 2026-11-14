@@ -3,7 +3,7 @@ package agent
 import (
 	"encoding/json"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 func addUsage(a, b llm.Usage) llm.Usage {

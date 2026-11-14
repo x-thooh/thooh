@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/session"
-	"github.com/owainlewis/neo/internal/tools"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/session"
+	"github.com/x-thooh/thooh/internal/tools"
 )
 
 func TestAgent_StoresBoundedBashToolResultBeforeTranscript(t *testing.T) {

@@ -2,13 +2,13 @@
 
 ## The Simple Idea
 
-The agent loop is Neo's heartbeat. A user sends a message, the model answers, Neo runs any requested tools, then the model continues until it has a final answer.
+The agent loop is Thooh's heartbeat. A user sends a message, the model answers, Thooh runs any requested tools, then the model continues until it has a final answer.
 
 Think of it like:
 
 1. User asks for work.
 2. Model decides what to do.
-3. Neo runs tools the model asked for.
+3. Thooh runs tools the model asked for.
 4. Tool results go back to the model.
 5. Repeat until the model is done.
 
@@ -18,7 +18,7 @@ Coding agents need more than one model response. A model might first need to ins
 
 The tricky part is preserving the transcript correctly. If the model asks for a tool, the next provider request must include the matching tool result. Splitting those apart can break provider APIs and confuse the model.
 
-## How Neo Solves It
+## How Thooh Solves It
 
 The core loop lives in `internal/agent`. It is deliberately policy-free:
 
@@ -36,7 +36,7 @@ that marks interactive tool calls requiring confirmation so they remain serial.
 
 Every assistant `tool_use` must be followed by a matching user `tool_result` before the transcript is sent back to the provider.
 
-Neo builds the assistant message and tool results together before committing them to the transcript. That keeps the conversation valid even when a tool fails.
+Thooh builds the assistant message and tool results together before committing them to the transcript. That keeps the conversation valid even when a tool fails.
 
 Oversized tool output is capped at the agent boundary before it enters the transcript or session payload. The capped content includes a visible truncation marker with the original byte size and line count.
 

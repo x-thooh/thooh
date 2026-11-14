@@ -7,12 +7,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/retry"
-	"github.com/owainlewis/neo/internal/logx"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
+	"github.com/x-thooh/thooh/internal/logx"
 )
 
 const defaultEndpoint = "https://api.openai.com/v1/responses"
@@ -30,13 +31,21 @@ type Client struct {
 // New constructs a Client from the OPENAI_API_KEY environment variable.
 func New() (*Client, error) { return NewWithBaseURL("") }
 
-// NewWithBaseURL constructs a Client from OPENAI_API_KEY against an
-// OpenAI-compatible gateway. A baseURL of "" targets OpenAI itself; anything
-// else names the gateway root (…/v1) or its Responses endpoint directly.
+// NewWithBaseURL constructs a Client against OpenAI or an OpenAI-compatible
+// gateway. A baseURL of "" targets OpenAI itself and requires OPENAI_API_KEY.
+// Any other baseURL names a gateway root (…/v1) or its Responses endpoint;
+// gateways are often local and unauthenticated, so the key is optional there.
+// When it is absent, no Authorization header is sent (see Models).
 func NewWithBaseURL(baseURL string) (*Client, error) {
-	key, err := llm.APIKeyFromEnv("OPENAI_API_KEY", apiKeyURL)
-	if err != nil {
-		return nil, err
+	var key string
+	if strings.TrimSpace(baseURL) == "" {
+		var err error
+		key, err = llm.APIKeyFromEnv("OPENAI_API_KEY", apiKeyURL)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		key = strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
 	}
 	endpoint, err := EndpointFor(baseURL)
 	if err != nil {
@@ -145,7 +154,11 @@ func (c *Client) doRequest(ctx context.Context, body []byte) ([]byte, int, retry
 		return nil, 0, retry.Absent(), err
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("Authorization", "Bearer "+c.APIKey)
+	// An unauthenticated local gateway gets no Authorization header at all;
+	// sending "Bearer " is worse than sending nothing.
+	if c.APIKey != "" {
+		httpReq.Header.Set("Authorization", "Bearer "+c.APIKey)
+	}
 
 	resp, err := c.HTTP.Do(httpReq)
 	if err != nil {

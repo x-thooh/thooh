@@ -99,7 +99,7 @@
       "kind": "dir"
     },
     {
-      "path": "cmd/neo",
+      "path": "cmd/thooh",
       "kind": "dir"
     },
     {
@@ -223,10 +223,6 @@
       "kind": "file"
     },
     {
-      "path": "neo.yaml",
-      "kind": "file"
-    },
-    {
       "path": "scripts",
       "kind": "dir"
     },
@@ -252,6 +248,10 @@
     },
     {
       "path": "tests/reverse.py",
+      "kind": "file"
+    },
+    {
+      "path": "thooh.yaml",
       "kind": "file"
     },
     {

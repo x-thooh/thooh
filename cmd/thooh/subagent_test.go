@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/config"
-	"github.com/owainlewis/neo/internal/llm"
-	"github.com/owainlewis/neo/internal/llm/llmtest"
-	"github.com/owainlewis/neo/internal/profile"
-	"github.com/owainlewis/neo/internal/subagent"
-	"github.com/owainlewis/neo/internal/tools"
-	"github.com/owainlewis/neo/internal/workflow"
+	"github.com/x-thooh/thooh/internal/config"
+	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/llmtest"
+	"github.com/x-thooh/thooh/internal/profile"
+	"github.com/x-thooh/thooh/internal/subagent"
+	"github.com/x-thooh/thooh/internal/tools"
+	"github.com/x-thooh/thooh/internal/workflow"
 )
 
 func TestSubagentBackendFollowsCoordinatorByDefault(t *testing.T) {
@@ -64,7 +64,7 @@ func TestChatAgentToolPassesCompactionContextWindowToRunner(t *testing.T) {
 	}
 }
 
-// The prompt must describe a tool only where that tool exists. `neo run` builds
+// The prompt must describe a tool only where that tool exists. `thooh run` builds
 // the base registry with no workflow or agent tool, so instructing it to use
 // them would be a contract the model cannot keep.
 func TestChatSystemScopesCapabilityGuidanceToRegisteredTools(t *testing.T) {
@@ -164,10 +164,10 @@ func TestChatSystemWarnsAndExcludesEscapingAgentsSymlink(t *testing.T) {
 	home := filepath.Join(base, "home")
 	t.Setenv("HOME", home)
 	const global = "safe global instructions remain loaded"
-	if err := os.MkdirAll(filepath.Join(home, ".neo"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(home, ".thooh"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(home, ".neo", "AGENTS.md"), []byte(global), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(home, ".thooh", "AGENTS.md"), []byte(global), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	const local = "safe local instructions remain loaded"

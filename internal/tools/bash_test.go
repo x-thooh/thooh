@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owainlewis/neo/internal/testutil"
+	"github.com/x-thooh/thooh/internal/testutil"
 )
 
 func TestBash_SuccessReturnsOutput(t *testing.T) {

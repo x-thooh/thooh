@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/owainlewis/neo/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm"
 )
 
 // --- translation: llm.Request -> Responses ----------------------------------
@@ -30,7 +30,7 @@ func systemText(req llm.Request) string {
 	return b.String()
 }
 
-// toInput converts neo's content-block messages into Responses input items.
+// toInput converts thooh's content-block messages into Responses input items.
 // Assistant tool_use blocks and user tool_result blocks become top-level
 // function_call / function_call_output items; text and images become message
 // items with the role-appropriate content parts.
@@ -166,7 +166,7 @@ func toResponse(out apiResponse) (*llm.Response, error) {
 				content = append(content, llm.ContentBlock{Type: "raw", Raw: item.Raw})
 			}
 		}
-		// Other item types are ignored: neo only understands text and tools, plus
+		// Other item types are ignored: thooh only understands text and tools, plus
 		// opaque reasoning items that must be replayed for stateless Responses API
 		// conversations on reasoning models.
 	}
@@ -178,7 +178,7 @@ func toResponse(out apiResponse) (*llm.Response, error) {
 	}, nil
 }
 
-// stopReason normalizes the Responses status into neo's stop-reason vocabulary
+// stopReason normalizes the Responses status into thooh's stop-reason vocabulary
 // (which mirrors Anthropic's). The agent loop keys off "tool_use".
 func stopReason(out apiResponse, sawToolCall bool) string {
 	if sawToolCall {

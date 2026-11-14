@@ -52,7 +52,7 @@ func TestLoad_NoFilesReturnsEmpty(t *testing.T) {
 
 func TestLoad_OrdersGlobalThenOutermostToCwd(t *testing.T) {
 	root, cwd, home := repo(t)
-	write(t, filepath.Join(home, ".neo", "AGENTS.md"), "global rules")
+	write(t, filepath.Join(home, ".thooh", "AGENTS.md"), "global rules")
 	write(t, filepath.Join(root, "AGENTS.md"), "repo rules")
 	write(t, filepath.Join(cwd, "AGENTS.md"), "local rules")
 
@@ -91,7 +91,7 @@ func TestLoad_SkipsProjectSymlinkOutsideWorkspaceAndPreservesSafeDocs(t *testing
 	outside := filepath.Join(t.TempDir(), "outside-AGENTS.md")
 	const sentinel = "outside sentinel must never be loaded"
 	write(t, outside, sentinel)
-	write(t, filepath.Join(home, ".neo", "AGENTS.md"), "global rules")
+	write(t, filepath.Join(home, ".thooh", "AGENTS.md"), "global rules")
 	write(t, filepath.Join(cwd, "AGENTS.md"), "local rules")
 	if err := os.Symlink(outside, filepath.Join(root, "AGENTS.md")); err != nil {
 		t.Fatal(err)
@@ -217,10 +217,10 @@ func TestLoad_AllowsGlobalSymlinkOutsideWorkspace(t *testing.T) {
 	_, cwd, home := repo(t)
 	outside := filepath.Join(t.TempDir(), "global-AGENTS.md")
 	write(t, outside, "global rules")
-	if err := os.MkdirAll(filepath.Join(home, ".neo"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(home, ".thooh"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(outside, filepath.Join(home, ".neo", "AGENTS.md")); err != nil {
+	if err := os.Symlink(outside, filepath.Join(home, ".thooh", "AGENTS.md")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -270,14 +270,14 @@ func TestLoad_WithoutRepoDoesNotReadAboveWorkingDirectory(t *testing.T) {
 }
 
 func TestAugment_NoDocsReturnsBaseUnchanged(t *testing.T) {
-	base := "you are neo"
+	base := "you are thooh"
 	if got := Augment(base, nil); got != base {
 		t.Fatalf("expected base unchanged, got %q", got)
 	}
 }
 
 func TestAugment_AppendsLabelledSections(t *testing.T) {
-	base := "you are neo"
+	base := "you are thooh"
 	docs := []Doc{
 		{Path: "/repo/AGENTS.md", Content: "use tabs"},
 		{Path: "/repo/pkg/AGENTS.md", Content: "no globals"},

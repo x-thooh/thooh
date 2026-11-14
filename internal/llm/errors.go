@@ -76,7 +76,7 @@ func (e *HTTPError) hint() string {
 	case "openai":
 		return "check OPENAI_API_KEY"
 	case "openai-codex":
-		return "run `neo login`"
+		return "run `thooh login`"
 	case "openrouter":
 		return "check OPENROUTER_API_KEY"
 	case "google":

@@ -1,23 +1,24 @@
 # Configuration
 
-Neo loads the first available config:
+Thooh loads the first available config:
 
-1. `./neo.yaml`
-2. `~/.neo/config.yaml`
-3. Embedded defaults from `internal/config/defaults/neo.yaml`
+1. `./thooh.yaml`
+2. `~/.thooh/config.yaml`
+3. Embedded defaults from `internal/config/defaults/thooh.yaml`
 
 First hit wins. Config files are not merged.
 
 ## Default Config
 
-This is the complete configuration surface. Copy it to `~/.neo/config.yaml` or
-`./neo.yaml` and change only the values you need.
+This is the complete configuration surface. Copy it to `~/.thooh/config.yaml` or
+`./thooh.yaml` and change only the values you need.
 
 ```yaml
 # LLM backend: anthropic, openai, openrouter, or google.
 provider: anthropic
 
-# OpenAI only: api_key uses OPENAI_API_KEY; subscription uses `neo login`.
+# OpenAI only: api_key uses OPENAI_API_KEY (optional with a gateway);
+# subscription uses `thooh login`.
 # openai_auth: api_key
 
 # OpenAI only: base URL of an OpenAI-compatible gateway instead of api.openai.com.
@@ -57,7 +58,7 @@ prompt size the provider reported for the previous request, so it accounts for
 the system prompt and tool definitions rather than the transcript alone.
 
 The embedded source, including annotated provider examples, is
-[`internal/config/defaults/neo.yaml`](https://github.com/owainlewis/neo/blob/main/internal/config/defaults/neo.yaml).
+[`internal/config/defaults/thooh.yaml`](https://github.com/x-thooh/thooh/blob/main/internal/config/defaults/thooh.yaml).
 
 ## Provider Selection
 
@@ -65,21 +66,24 @@ The embedded source, including annotated provider examples, is
 | --- | --- | --- |
 | `provider: anthropic` | `ANTHROPIC_API_KEY` | `internal/llm/anthropic` |
 | `provider: openai` with `openai_auth: api_key` | `OPENAI_API_KEY` | `internal/llm/openai.Client` |
-| `provider: openai` with `openai_auth: subscription` | ChatGPT/Codex device-code credentials from `~/.neo/auth.json` | `internal/llm/openai.CodexClient` |
-| `provider: openai` with `openai_base_url` | `OPENAI_API_KEY` (whatever the gateway accepts) | `internal/llm/openai.Client` against the gateway |
+| `provider: openai` with `openai_auth: subscription` | ChatGPT/Codex device-code credentials from `~/.thooh/auth.json` | `internal/llm/openai.CodexClient` |
+| `provider: openai` with `openai_base_url` | optional `OPENAI_API_KEY` (whatever the gateway accepts); no Authorization header when unset | `internal/llm/openai.Client` against the gateway |
 | `provider: openrouter` | `OPENROUTER_API_KEY` | `internal/llm/openrouter` |
 | `provider: google` | `GOOGLE_API_KEY` | `internal/llm/google` |
 
 `openai_base_url` names an OpenAI-compatible server's root (`http://127.0.0.1:3425/v1`,
 or its `…/v1/responses` endpoint directly) and must serve the Responses API. It is
 rejected together with `openai_auth: subscription`, whose backend is always chatgpt.com.
+The key is optional for gateways: when `OPENAI_API_KEY` is unset the client omits the
+Authorization header, which suits an unauthenticated local router. A gateway that
+requires a key returns 401 and the error hint names `OPENAI_API_KEY`.
 While it is set, `/model` lists what the gateway serves at `<base>/models` and falls back
 to the built-in OpenAI list when that request fails.
 
 When `provider: openai` omits `model`, both API-key and subscription auth default
 to `gpt-6.1-sol`. Explicit model settings and saved-session models are unchanged.
 
-Subscription credentials are created with `neo login` and removed with `neo logout`. The docs describe only where credentials live and which flow uses them; token values are never generated into developer docs.
+Subscription credentials are created with `thooh login` and removed with `thooh logout`. The docs describe only where credentials live and which flow uses them; token values are never generated into developer docs.
 
 The top-level `provider` selects the backend for a session. In the TUI, `/model` lists models for that provider and switches the model and compactor for the current session without rewriting configuration. Start a new session with a different `provider` value to change backends.
 
@@ -89,7 +93,7 @@ Each feature flag is tri-state in Go: absent means use the built-in default, whi
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `agents_file` | `true` | Load AGENTS.md into the chat system prompt. Project files are read through a rooted workspace boundary. Relative and absolute project symlinks load only when their resolved targets stay inside the workspace; escaping files are skipped with a warning. Safe project files and the explicit user-global `~/.neo/AGENTS.md` remain loaded. |
+| `agents_file` | `true` | Load AGENTS.md into the chat system prompt. Project files are read through a rooted workspace boundary. Relative and absolute project symlinks load only when their resolved targets stay inside the workspace; escaping files are skipped with a warning. Safe project files and the explicit user-global `~/.thooh/AGENTS.md` remain loaded. |
 | `skills` | `true` | Discover skills and expand $name references or /name slash invocations. |
 | `prompt_caching` | `true` | Mark the stable system prompt prefix as cacheable when the provider supports it. |
 
@@ -104,11 +108,11 @@ Each feature flag is tri-state in Go: absent means use the built-in default, whi
 
 ## Skills
 
-Skills are files, not config. Neo always provides `/design`, `/plan`,
+Skills are files, not config. Thooh always provides `/design`, `/plan`,
 `/build`, and `/review`; add or replace one with
-`.neo/skills/<name>/SKILL.md` in the project or `~/.neo/skills/<name>/SKILL.md`
+`.thooh/skills/<name>/SKILL.md` in the project or `~/.thooh/skills/<name>/SKILL.md`
 globally. The `features.skills` flag controls discovery of those files; the
-built-ins stay available either way. A `phases` key in `neo.yaml` is rejected
+built-ins stay available either way. A `phases` key in `thooh.yaml` is rejected
 with a message pointing at the skill layout. See [Skills](skills.md).
 
 ## Tool Approvals
@@ -128,12 +132,12 @@ Matching is literal and case-sensitive. The next command character must be
 whitespace or the end, so `git` matches `git status` but not `github`.
 
 Entries are trimmed when loaded. Empty entries are rejected and exact
-duplicates keep their first position. Neo does not parse shell chains,
+duplicates keep their first position. Thooh does not parse shell chains,
 wrappers, aliases, variables, scripts, or substitutions.
 
 This is optional user-interface friction, not a security boundary. It is not
-passed to `neo run` or child agents. The VM or sandbox must control filesystem,
+passed to `thooh run` or child agents. The VM or sandbox must control filesystem,
 process, network, credentials, and external-service access.
 
-The old `permissions:` section has been removed. Neo rejects it with migration
+The old `permissions:` section has been removed. Thooh rejects it with migration
 guidance instead of silently granting broader access.

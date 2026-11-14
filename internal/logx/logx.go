@@ -28,10 +28,10 @@ var (
 	secrets          []string
 )
 
-// InitFromEnv configures logging from NEO_LOG and NEO_LOG_VERBOSE.
+// InitFromEnv configures logging from THOOH_LOG and THOOH_LOG_VERBOSE.
 func InitFromEnv() error {
-	path := strings.TrimSpace(os.Getenv("NEO_LOG"))
-	verboseEnabled := envBool("NEO_LOG_VERBOSE")
+	path := strings.TrimSpace(os.Getenv("THOOH_LOG"))
+	verboseEnabled := envBool("THOOH_LOG_VERBOSE")
 	secretValues := envSecrets()
 
 	mu.Lock()
