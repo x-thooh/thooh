@@ -353,9 +353,12 @@ WORD_ERR = re.compile(r"\berr\b")
 # this repo once per tree and turns one real finding into hundreds of fake ones.
 # The same set gates every Go-file walk, so a stray checkout cannot inflate
 # layout/runtime/test counts either.
+# .pi/ is the local agent-host state (goal ledgers, checkpoints): machine-local
+# tool state, not part of the code map, and it appears and disappears with the
+# host rather than with the repository.
 IGNORED_DIRS = {
     ".git", "__pycache__", ".idea", ".ruff_cache", "node_modules", ".venv",
-    ".workbuddy-ai", ".worktrees", "dist", "bin",
+    ".workbuddy-ai", ".worktrees", "dist", "bin", ".pi",
 }
 GUIDE_SUFFIXES = {".py", ".json", ".md", ".sh", ".go", ".yaml", ".yml", ".toml"}
 
