@@ -111,6 +111,8 @@ func runChatSession(ctx context.Context, store *session.Store, sess *session.Ses
 		extra = append(extra, at)
 	}
 	reg := newRegistry(cwd, root, extra...)
+	mcpServers := setupMCP(ctx, cfg, reg, streams.err)
+	defer func() { _ = closeMCPServers(mcpServers) }()
 
 	if sess == nil {
 		var err error

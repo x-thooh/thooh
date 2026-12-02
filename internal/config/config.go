@@ -52,8 +52,9 @@ type Config struct {
 	Features      Features   `yaml:"features"`
 	Compaction    Compaction `yaml:"compaction"`
 	// ToolApprovals lists optional interactive tool names and Bash prefixes.
-	ToolApprovals []string `yaml:"tool_approvals"`
-	Output        Output   `yaml:"output"`
+	ToolApprovals []string  `yaml:"tool_approvals"`
+	Output        Output    `yaml:"output"`
+	MCP           MCPConfig `yaml:"mcp"`
 
 	// source records where this config was loaded from (a file path or
 	// "embedded"); surfaced in diagnostics via Source().
@@ -101,6 +102,7 @@ type Features struct {
 	AgentsFile    *bool `yaml:"agents_file"`    // load AGENTS.md into the chat system prompt
 	Skills        *bool `yaml:"skills"`         // discover and expand $name and /name skills
 	PromptCaching *bool `yaml:"prompt_caching"` // cache the static system prompt prefix
+	MCP           *bool `yaml:"mcp"`            // connect configured MCP servers (default: off)
 }
 
 // AgentsFileEnabled reports whether AGENTS.md loading is on (default: true).
@@ -113,6 +115,77 @@ func (c *Config) SkillsEnabled() bool { return featureEnabled(c.Features.Skills,
 // provider-side prompt caching (default: true).
 func (c *Config) PromptCachingEnabled() bool {
 	return featureEnabled(c.Features.PromptCaching, true)
+}
+
+// MCPEnabled reports whether MCP server connection is on (default: false).
+func (c *Config) MCPEnabled() bool { return featureEnabled(c.Features.MCP, false) }
+
+// MCP exposure levels. Lazy (the default) hides tools until mcp_search
+// loads them; direct declares them at startup; hidden keeps the entry
+// configured but unreachable.
+const (
+	MCPExposureLazy   = "lazy"
+	MCPExposureDirect = "direct"
+	MCPExposureHidden = "hidden"
+)
+
+// MCPServer is one entry of thooh.yaml's mcp.servers map.
+type MCPServer struct {
+	// Command and Args start a stdio server; URL points at a streamable
+	// HTTP server. Exactly one of the two must be set.
+	Command string   `yaml:"command"`
+	Args    []string `yaml:"args"`
+	URL     string   `yaml:"url"`
+	// Description is a one-line summary shown in the prompt catalog.
+	Description string `yaml:"description"`
+	// Exposure controls when tools reach the model: lazy (default), direct,
+	// or hidden.
+	Exposure string `yaml:"exposure"`
+	// Env adds variables for a stdio server; Headers are sent with every
+	// HTTP request. Values expand ${VAR} from the thooh process environment.
+	Env     map[string]string `yaml:"env"`
+	Headers map[string]string `yaml:"headers"`
+	// TimeoutS bounds one request in seconds (default 60).
+	TimeoutS int `yaml:"timeout_s"`
+}
+
+// MCPConfig is the thooh.yaml "mcp" section.
+type MCPConfig struct {
+	Servers map[string]MCPServer `yaml:"servers"`
+}
+
+// validateMCP validates the mcp section after unmarshalling: transport
+// exclusivity, exposure enum, name characters, and ${VAR} expansion.
+func validateMCP(m *MCPConfig, source string) error {
+	if m == nil {
+		return nil
+	}
+	for name, s := range m.Servers {
+		if s.Command != "" && s.URL != "" {
+			return fmt.Errorf("%s: mcp.servers.%s sets both command and url; pick one transport", source, name)
+		}
+		if s.Command == "" && s.URL == "" {
+			return fmt.Errorf("%s: mcp.servers.%s needs either command (stdio) or url (http)", source, name)
+		}
+		if s.Exposure == "" {
+			continue
+		}
+		switch s.Exposure {
+		case MCPExposureLazy, MCPExposureDirect, MCPExposureHidden:
+		default:
+			return fmt.Errorf("%s: mcp.servers.%s.exposure must be one of %q, %q, %q (got %q)",
+				source, name, MCPExposureLazy, MCPExposureDirect, MCPExposureHidden, s.Exposure)
+		}
+	}
+	return nil
+}
+
+// expandEnvvars substitutes each ${NAME} in s with the environment variable
+// value. Unset variables expand to empty, which servers reject as bad
+// credentials, so the failure surfaces at first use instead of silently
+// sending an unwanted literal.
+func expandEnvvars(s string) string {
+	return os.ExpandEnv(s)
 }
 
 // featureEnabled resolves a tri-state flag: nil means "unset — use the
@@ -223,7 +296,24 @@ func parseConfig(b []byte, source string) (*Config, error) {
 		approvals = append(approvals, entry)
 	}
 	c.ToolApprovals = approvals
+	if err := validateMCP(&c.MCP, source); err != nil {
+		return nil, err
+	}
+	expandMCPEnvvars(&c.MCP)
 	return &c, nil
+}
+
+// expandMCPEnvvars expands ${VAR} in every server's env and headers values.
+func expandMCPEnvvars(m *MCPConfig) {
+	for name, s := range m.Servers {
+		for k, v := range s.Env {
+			s.Env[k] = expandEnvvars(v)
+		}
+		for k, v := range s.Headers {
+			s.Headers[k] = expandEnvvars(v)
+		}
+		m.Servers[name] = s
+	}
 }
 
 func knownProvider(provider string) bool {

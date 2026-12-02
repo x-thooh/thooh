@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"runtime"
+	"sort"
 	"strings"
 	"time"
 
@@ -51,6 +52,9 @@ func chatSystem(cfg *config.Config, cwd string, sk []skills.Skill, agentProfile 
 	if section := environmentSection(cwd, time.Now()); section != "" {
 		blocks = append(blocks, llm.SystemBlock{Text: section})
 	}
+	if section := mcpServersSection(cfg, reg); section != "" {
+		blocks = append(blocks, llm.SystemBlock{Text: section})
+	}
 	if cfg.AgentsFileEnabled() && cwd != "" {
 		docs, err := projectctx.Load(cwd)
 		if err != nil {
@@ -65,6 +69,46 @@ func chatSystem(cfg *config.Config, cwd string, sk []skills.Skill, agentProfile 
 		b.WriteString(blk.Text)
 	}
 	return b.String(), blocks
+}
+
+// mcpServersSection lists the configured MCP servers whose tools are not
+// declared (lazy exposure). Like the skill catalog it is a directory, not
+// the content: one line per server, so the model knows what exists and calls
+// mcp_search to load. Direct-exposure servers need no line — their tools are
+// declared up front.
+func mcpServersSection(cfg *config.Config, reg *tools.Registry) string {
+	if cfg == nil || reg == nil || !cfg.MCPEnabled() {
+		return ""
+	}
+	if _, ok := reg.Get("mcp_search"); !ok {
+		return ""
+	}
+	names := make([]string, 0, len(cfg.MCP.Servers))
+	for name := range cfg.MCP.Servers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var b strings.Builder
+	b.WriteString("# MCP servers\n\n")
+	b.WriteString("Tools of these servers are available through mcp_search.\n")
+	for _, name := range names {
+		cs := cfg.MCP.Servers[name]
+		// hidden and direct entries are excluded: hidden is unreachable,
+		// direct tools are already declared
+		exp := cs.Exposure
+		if exp == "" {
+			exp = config.MCPExposureLazy
+		}
+		if exp != config.MCPExposureLazy {
+			continue
+		}
+		if cs.Description != "" {
+			fmt.Fprintf(&b, "- %s: %s\n", name, cs.Description)
+		} else {
+			fmt.Fprintf(&b, "- %s\n", name)
+		}
+	}
+	return strings.TrimRight(b.String(), "\n")
 }
 
 // environmentSection states where the agent is running. Without it the model
@@ -111,6 +155,9 @@ func capabilitySections(reg *tools.Registry) string {
 	}
 	if _, ok := reg.Get("agent"); ok {
 		b.WriteString(subagentCapability)
+	}
+	if _, ok := reg.Get("mcp_search"); ok {
+		b.WriteString(mcpSearchCapability)
 	}
 	return b.String()
 }

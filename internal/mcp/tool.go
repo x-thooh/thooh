@@ -22,13 +22,18 @@ func ToolName(server, tool string) string {
 	return mcpToolPrefix + sanitizeName(server) + "__" + sanitizeName(tool)
 }
 
+// isNameRune reports whether r survives tool-name sanitization: letters,
+// digits, and underscores.
+func isNameRune(r rune) bool {
+	return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_'
+}
+
 func sanitizeName(s string) string {
 	var b strings.Builder
 	for _, r := range s {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '_':
+		if isNameRune(r) {
 			b.WriteRune(r)
-		default:
+		} else {
 			b.WriteByte('_')
 		}
 	}

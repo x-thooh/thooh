@@ -62,6 +62,8 @@ func runHeadless(ctx context.Context, args []string, agentName string, streams s
 	// Skills are not advertised in headless runs: /name and $name invocation
 	// are interactive, so the catalog would only spend prompt tokens.
 	reg := newRegistry(cwd, root)
+	mcpLive := setupMCP(ctx, cfg, reg, nil)
+	defer func() { _ = closeMCPServers(mcpLive) }()
 	system, systemBlocks := chatSystem(cfg, cwd, nil, agentProfile, reg, streams.err)
 
 	var toolCalls, toolErrors int

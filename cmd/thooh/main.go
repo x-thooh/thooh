@@ -64,6 +64,17 @@ activity to the active workflow item automatically. Write subagent prompts from
 the user's goal and current context, and use the normal tools directly when
 delegation is unnecessary.`
 
+// mcpSearchCapability is appended when the mcp_search tool is registered.
+const mcpSearchCapability = `
+
+# MCP tools
+
+Tools from MCP servers are not listed in your tool declarations. When the user
+asks for a capability you lack, search for it with mcp_search using a few
+descriptive words; matching tools become available for the following calls.
+Loaded tools keep their mcp__<server>__<tool> names. Search once per need and
+reuse already-loaded tools instead of searching again.`
+
 func main() {
 	os.Exit(execute(os.Args[1:], stdio{
 		in:  os.Stdin,
