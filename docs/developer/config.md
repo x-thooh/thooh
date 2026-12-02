@@ -96,6 +96,7 @@ Each feature flag is tri-state in Go: absent means use the built-in default, whi
 | `agents_file` | `true` | Load AGENTS.md into the chat system prompt. Project files are read through a rooted workspace boundary. Relative and absolute project symlinks load only when their resolved targets stay inside the workspace; escaping files are skipped with a warning. Safe project files and the explicit user-global `~/.thooh/AGENTS.md` remain loaded. |
 | `skills` | `true` | Discover skills and expand $name references or /name slash invocations. |
 | `prompt_caching` | `true` | Mark the stable system prompt prefix as cacheable when the provider supports it. |
+| `mcp` | `false` | Connect configured MCP servers (see [MCP](mcp.md)). When off — the default — no servers are contacted and no MCP tools exist. |
 
 ## Output
 

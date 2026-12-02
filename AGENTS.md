@@ -103,6 +103,7 @@ justfile                 统一命令入口（含 harness 命令）
 cmd/thooh/                 composition root（装配与产品策略只在这）
 internal/                agent 核心循环 / llm provider / tools / approval / tui / subagent +
                          config session skills projectctx workflow compact auth atomicfile logx profile workspace
+                         mcp MCP 客户端（决策笔记 specs/notes/proposed/mcp-client.md）
 docs/                    developer/ 现状文档；design/ 与 parallel-* 历史设计（不对账）
 website/                 Astro 文档站（独立项目，不进二进制）
 scripts/                 performance.sh / sandbox.sh

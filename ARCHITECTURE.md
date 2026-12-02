@@ -2,7 +2,7 @@
 
 > **Status:** Current implementation
 >
-> **Verification basis:** `f2bc8d1` (`main` on 2026-10-29)
+> **Verification basis:** `5109fe9` (`main` on 2026-12-02)
 
 ## 1. Executive Summary
 
@@ -335,9 +335,18 @@ arguments cannot declare themselves parallel-safe.
 | `glob` | `internal/tools` | Glob search under the workspace, capped by match count. |
 | `workflow` | `internal/workflow` | Emits checklist state for the interactive UI. |
 | `agent` | `internal/subagent` | Runs a supervised child agent and returns its report. |
+| `mcp_search` | `internal/mcp` | Discovers tools of lazily exposed MCP servers and registers the matches (feature-gated). |
 
 The composition root decides which tools are present. The core loop does not
 special-case any tool name.
+
+When `features.mcp` is enabled, the composition root also adapts tools of
+configured MCP servers (stdio or streamable HTTP) into the registry through
+`internal/mcp`. Lazy-exposed servers are reachable through `mcp_search`;
+direct-exposed servers declare their tools at startup. MCP tools are named
+`mcp__<server>__<tool>`, are always serial, and share the same output cap and
+approval matching as local tools. The lazy path never changes the loop: it
+only registers tools into the registry between provider turns.
 
 ### Parallel Scheduling
 
@@ -523,6 +532,7 @@ expanded into a user turn when the user references `$name` or invokes
 | `internal/llm/chatcompletions/` | Reusable OpenAI-compatible wire conversion and HTTP client | Used by provider setup packages such as OpenRouter. |
 | `internal/llm/<provider>/` | Vendor wire conversion, HTTP transport, retry integration | Does not execute tools or own transcripts. |
 | `internal/llm/retry/` | Shared transient failure classification, backoff, and `Retry-After` handling | Does not know provider wire formats. |
+| `internal/mcp/` | Hand-written MCP client (stdio and streamable HTTP), tool adapters, and lazy `mcp_search` discovery | No plugin runtime: tools arrive as data; core loop untouched; subagents get no MCP tools. |
 | `internal/logx/` | Optional structured debug logging with payload controls | Disabled unless configured by environment. |
 | `internal/projectctx/` | AGENTS.md discovery and prompt augmentation | Layered feature, not core behavior. |
 | `internal/session/` | Local session metadata, transcripts, usage, list and search | No provider calls. |
@@ -560,6 +570,13 @@ contract.
 Shell execution remains the broadest capability. Timeouts and output limits
 control resource use and transcript growth, but they are not a security sandbox.
 Optional interactive approvals do not change that boundary.
+
+MCP servers extend that boundary rather than replace it: a stdio server is a
+child process, an HTTP server is an outbound connection, and each tool call
+can act on the far side. Thooh treats an MCP tool exactly like `bash` here —
+never retried, always serial, unjudged — and the environment remains the
+security boundary. `features.mcp` defaults to off, and credentials reach
+servers through `${VAR}` expansion in `env` and `headers`.
 
 ### Persistence Boundary
 

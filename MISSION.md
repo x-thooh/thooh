@@ -38,7 +38,9 @@ In order:
 - Thooh is not a project-management system, issue tracker, or CI service.
 - Thooh does not hide autonomous background work behind an opaque interface.
 - Thooh does not introduce a runtime plugin ecosystem when repository instructions,
-  skills, named phases, or built-in interfaces are sufficient.
+  skills, named phases, or built-in interfaces are sufficient. The Model Context
+  Protocol is not an exception to this rule: MCP support is a compiled-in
+  protocol client whose tools arrive as data, never as loaded code.
 - Thooh does not optimize hypothetical scale at the expense of local simplicity.
 - Thooh does not add provider-specific policy to the core agent loop.
 - Thooh does not preserve features whose complexity exceeds their demonstrated value.
