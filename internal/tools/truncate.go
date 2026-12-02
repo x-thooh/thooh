@@ -64,14 +64,15 @@ func (b *boundedOutput) String() string {
 	if b.total <= len(b.head)+len(b.tail) {
 		return string(append(append([]byte(nil), b.head...), b.tail...))
 	}
-	return truncateRender(b.head, b.tail, b.total)
+	return truncateRender(b.head, b.tail, b.total, "bash output")
 }
 
 // truncateRender joins head and tail around a marker that reports how much
-// was omitted. Shared by the streaming buffer and one-shot truncation.
-func truncateRender(head, tail []byte, total int) string {
+// was omitted. The label is the marker's subject ("bash output", "output")
+// so each caller keeps its established marker text while sharing the layout.
+func truncateRender(head, tail []byte, total int, label string) string {
 	omitted := total - len(head) - len(tail)
-	marker := fmt.Sprintf("\n\n[output truncated: omitted %d bytes; showing first %d and last %d bytes]\n\n", omitted, len(head), len(tail))
+	marker := fmt.Sprintf("\n\n[%s truncated: omitted %d bytes; showing first %d and last %d bytes]\n\n", label, omitted, len(head), len(tail))
 	out := make([]byte, 0, len(head)+len(marker)+len(tail))
 	out = append(out, head...)
 	out = append(out, marker...)
@@ -89,5 +90,5 @@ func TruncateOutput(s string, limit int) string {
 	}
 	head := limit / 2
 	tail := max(0, limit-head-truncateTailReserve)
-	return truncateRender([]byte(s[:head]), []byte(s[len(s)-tail:]), len(s))
+	return truncateRender([]byte(s[:head]), []byte(s[len(s)-tail:]), len(s), "output")
 }

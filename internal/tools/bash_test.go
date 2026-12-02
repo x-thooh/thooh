@@ -63,7 +63,7 @@ func TestBash_LargeOutputRetainsHeadAndTail(t *testing.T) {
 	if len(out) > MaxBashOutputBytes {
 		t.Fatalf("output length = %d, want at most %d", len(out), MaxBashOutputBytes)
 	}
-	for _, want := range []string{"HEAD", "[output truncated:", "TAIL"} {
+	for _, want := range []string{"HEAD", "[bash output truncated:", "TAIL"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("bounded output missing %q", want)
 		}
