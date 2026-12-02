@@ -8,7 +8,6 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/x-thooh/thooh/internal/llm"
@@ -197,63 +196,4 @@ func (b Bash) Run(ctx context.Context, input map[string]any) (string, error) {
 		return out, runErr
 	}
 	return out, nil
-}
-
-type boundedOutput struct {
-	mu      sync.Mutex
-	limit   int
-	headCap int
-	head    []byte
-	tail    []byte
-	total   int
-}
-
-func newBoundedOutput(limit int) boundedOutput {
-	headCap := limit / 2
-	return boundedOutput{limit: limit, headCap: headCap}
-}
-
-// Write appends p to the bounded buffer, keeping its head and tail.
-func (b *boundedOutput) Write(p []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-
-	n := len(p)
-	b.total += n
-	if remaining := b.headCap - len(b.head); remaining > 0 {
-		keep := min(remaining, len(p))
-		b.head = append(b.head, p[:keep]...)
-		p = p[keep:]
-	}
-	if len(p) > 0 {
-		// Reserve space for the truncation marker so String always remains
-		// below the advertised limit.
-		tailCap := max(0, b.limit-b.headCap-256)
-		if len(p) >= tailCap {
-			b.tail = append(b.tail[:0], p[len(p)-tailCap:]...)
-		} else {
-			b.tail = append(b.tail, p...)
-			if len(b.tail) > tailCap {
-				b.tail = append(b.tail[:0], b.tail[len(b.tail)-tailCap:]...)
-			}
-		}
-	}
-	return n, nil
-}
-
-// String renders the buffered output, with a marker when truncated.
-func (b *boundedOutput) String() string {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-
-	if b.total <= len(b.head)+len(b.tail) {
-		return string(append(append([]byte(nil), b.head...), b.tail...))
-	}
-	omitted := b.total - len(b.head) - len(b.tail)
-	marker := fmt.Sprintf("\n\n[bash output truncated: omitted %d bytes; showing first %d and last %d bytes]\n\n", omitted, len(b.head), len(b.tail))
-	out := make([]byte, 0, len(b.head)+len(marker)+len(b.tail))
-	out = append(out, b.head...)
-	out = append(out, marker...)
-	out = append(out, b.tail...)
-	return string(out)
 }

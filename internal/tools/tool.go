@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"sync"
 
 	"github.com/x-thooh/thooh/internal/llm"
 )
@@ -29,8 +30,11 @@ type ParallelTool interface {
 	ParallelSafe(input map[string]any) bool
 }
 
-// Registry holds the tools available in one session, keyed by name.
+// Registry holds the tools available in one session, keyed by name. Its
+// methods are safe for concurrent use: the agent loop reads specs while a
+// discovery tool registers lazily loaded MCP tools mid-session.
 type Registry struct {
+	mu    sync.RWMutex
 	tools map[string]Tool
 }
 
@@ -51,8 +55,19 @@ func NewRegistry(ts ...Tool) *Registry {
 	return r
 }
 
+// Register adds or replaces one tool by name. It is safe for concurrent use
+// with Get, Specs, and execution lookups, so lazily discovered tools can
+// join a live registry between provider turns.
+func (r *Registry) Register(t Tool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.tools[t.Name()] = t
+}
+
 // Get returns the tool registered under name.
 func (r *Registry) Get(name string) (Tool, bool) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	t, ok := r.tools[name]
 	return t, ok
 }
@@ -71,6 +86,8 @@ func (r *Registry) ParallelSafe(name string, input map[string]any) bool {
 // Specs returns every tool spec, sorted by name.
 func (r *Registry) Specs() []llm.ToolSpec {
 	names := r.Names()
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	out := make([]llm.ToolSpec, 0, len(names))
 	for _, name := range names {
 		out = append(out, r.tools[name].Spec())
@@ -80,6 +97,8 @@ func (r *Registry) Specs() []llm.ToolSpec {
 
 // Names returns the registered tool names, sorted.
 func (r *Registry) Names() []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	names := make([]string, 0, len(r.tools))
 	for name := range r.tools {
 		names = append(names, name)
@@ -93,6 +112,8 @@ func (r *Registry) Filter(names []string) *Registry {
 	if len(names) == 0 {
 		return r
 	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	out := &Registry{tools: map[string]Tool{}}
 	for _, n := range names {
 		if t, ok := r.tools[n]; ok {

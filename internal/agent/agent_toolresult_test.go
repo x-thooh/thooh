@@ -35,7 +35,7 @@ func TestAgent_StoresBoundedBashToolResultBeforeTranscript(t *testing.T) {
 	if len(result) > maxToolResultContentBytes {
 		t.Fatalf("tool result stored %d bytes, want at most %d", len(result), maxToolResultContentBytes)
 	}
-	for _, want := range []string{"HEAD", "[bash output truncated:", "TAIL"} {
+	for _, want := range []string{"HEAD", "[output truncated:", "TAIL"} {
 		if !strings.Contains(result, want) {
 			t.Fatalf("bounded bash result missing %q", want)
 		}
