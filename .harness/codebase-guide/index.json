@@ -223,6 +223,10 @@
       "kind": "file"
     },
     {
+      "path": "mise.toml",
+      "kind": "file"
+    },
+    {
       "path": "scripts",
       "kind": "dir"
     },
