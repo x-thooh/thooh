@@ -179,6 +179,10 @@
       "kind": "dir"
     },
     {
+      "path": "internal/mcp",
+      "kind": "dir"
+    },
+    {
       "path": "internal/profile",
       "kind": "dir"
     },

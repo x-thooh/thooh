@@ -64,6 +64,15 @@
       "updated": "2026-10-30",
       "origin": "reflect",
       "origin_ref": "IMP006 @ .harness/scripts/scopes/impl.py / TST007 @ .harness/scripts/scopes/test.py（commit 必须等于当前 HEAD）"
+    },
+    {
+      "id": "T-208",
+      "title": "thooh 接入 MCP（默认惰性加载）：客户端、动态注册、mcp_search、装配与 ADR",
+      "owner": "thooh",
+      "stage": "impl",
+      "status": "doing",
+      "updated": "2026-12-02",
+      "origin": "manual"
     }
   ]
 }
