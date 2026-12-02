@@ -28,10 +28,10 @@ mcp:
 ```
 
 One entry is either stdio (`command` + `args`, optional `env`) or streamable
-HTTP (`url`, optional `headers`). Setting both is rejected. `headers` and
-`env` values expand `${VAR}` from the thooh process environment; an unset
-variable expands to empty, which surfaces as a bad credential at first use
-instead of silently sending a literal.
+HTTP (`url`, optional `headers`). Setting both is rejected. `env` values,
+`headers` values, and `args` elements expand `${VAR}` from the thooh process
+environment; an unset variable expands to empty, which surfaces as a bad
+credential at first use instead of silently sending a literal.
 
 ## Exposure: lazy, direct, hidden
 

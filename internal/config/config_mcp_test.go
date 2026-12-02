@@ -109,6 +109,31 @@ mcp:
 	}
 }
 
+func TestMCPArgsExpansion(t *testing.T) {
+	t.Setenv("TOKEN_TEST", "s3cret")
+	yaml := `
+mcp:
+  servers:
+    local:
+      command: c
+      args: ["--token=${TOKEN_TEST}", plain]
+`
+	cfg, err := parseConfig([]byte(yaml), "test")
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	s := cfg.MCP.Servers["local"]
+	if len(s.Args) != 2 {
+		t.Fatalf("args len = %d, want 2", len(s.Args))
+	}
+	if got := s.Args[0]; got != "--token=s3cret" {
+		t.Fatalf("arg not expanded: %q", got)
+	}
+	if got := s.Args[1]; got != "plain" {
+		t.Fatalf("plain arg rewritten: %q", got)
+	}
+}
+
 func TestMCPEnvUnsetLeavesEmpty(t *testing.T) {
 	_ = os.Unsetenv("DEFINITELY_UNSET_TOKEN_9182")
 	yaml := `

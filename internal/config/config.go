@@ -142,7 +142,8 @@ type MCPServer struct {
 	// or hidden.
 	Exposure string `yaml:"exposure"`
 	// Env adds variables for a stdio server; Headers are sent with every
-	// HTTP request. Values expand ${VAR} from the thooh process environment.
+	// HTTP request. Env values, header values, and args elements expand
+	// ${VAR} from the thooh process environment.
 	Env     map[string]string `yaml:"env"`
 	Headers map[string]string `yaml:"headers"`
 	// TimeoutS bounds one request in seconds (default 60).
@@ -303,7 +304,8 @@ func parseConfig(b []byte, source string) (*Config, error) {
 	return &c, nil
 }
 
-// expandMCPEnvvars expands ${VAR} in every server's env and headers values.
+// expandMCPEnvvars expands ${VAR} in every server's env values, header
+// values, and args elements.
 func expandMCPEnvvars(m *MCPConfig) {
 	for name, s := range m.Servers {
 		for k, v := range s.Env {
@@ -311,6 +313,9 @@ func expandMCPEnvvars(m *MCPConfig) {
 		}
 		for k, v := range s.Headers {
 			s.Headers[k] = expandEnvvars(v)
+		}
+		for i, a := range s.Args {
+			s.Args[i] = expandEnvvars(a)
 		}
 		m.Servers[name] = s
 	}
