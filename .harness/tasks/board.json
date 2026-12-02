@@ -70,7 +70,7 @@
       "title": "thooh 接入 MCP（默认惰性加载）：客户端、动态注册、mcp_search、装配与 ADR",
       "owner": "thooh",
       "stage": "impl",
-      "status": "doing",
+      "status": "done",
       "updated": "2026-12-02",
       "origin": "manual"
     }
