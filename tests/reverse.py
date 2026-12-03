@@ -333,6 +333,12 @@ def reverse_case(name, scope, expected_code, mutate, resync=True):
         print(f"PASS {name}: {expected_code}")
 
 
+# 探针会连证据文件一起复制，而这些 WARN 完全由取证时的机器负载决定：
+# TST003 在每核负载 > 0.7 时把超标 benchmark 降级为 WARN。它出现与否跟被测规则
+# 无关，因此不参与「唯一 WARN」的判定——否则测试结果取决于跑测试的机器忙不忙。
+LOAD_DEPENDENT_WARNS = {"TST003"}
+
+
 def warn_case(name, scope, expected_code, mutate):
     """WARN 级断言的反向测试：期望 0 ERROR，且该 code 以 WARN 出现。"""
     if skip_unregistered(name, scope):
@@ -347,8 +353,12 @@ def warn_case(name, scope, expected_code, mutate):
         warns = {finding["code"] for finding in findings if finding["severity"] == "WARN"}
         if rc != 0 or payload["summary"]["errors"] != 0:
             raise AssertionError(f"{name}: 期望 0 ERROR，实际 {payload['summary']['errors']}")
-        if warns != {expected_code}:
-            raise AssertionError(f"{name}: 期望唯一的 WARN 是 {expected_code}，实际 {sorted(warns)}")
+        relevant = warns - LOAD_DEPENDENT_WARNS
+        if relevant != {expected_code}:
+            raise AssertionError(
+                f"{name}: 期望唯一的 WARN 是 {expected_code}（忽略负载相关的 "
+                f"{sorted(LOAD_DEPENDENT_WARNS)}），实际 {sorted(warns)}"
+            )
         print(f"PASS {name}: {expected_code} (WARN)")
 
 

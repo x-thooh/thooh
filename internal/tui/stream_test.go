@@ -214,3 +214,22 @@ func TestAppendStreamTextStartsNewBlockWhenTargetIsStale(t *testing.T) {
 		t.Fatalf("block[2] = %#v, want a new block holding %q", m.blocks[2], "fresh")
 	}
 }
+
+// The sequence that could orphan a cleared block: reasoning becomes the newest
+// block, a reset clears it in place, something else is appended, and the next
+// delta redirects the pointer to a new block. The cleared one must not survive
+// as an empty block that renders as a blank line.
+func TestResetThenAppendLeavesNoOrphanEmptyBlock(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "first"})
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+	m.appendBlock(textBlock{text: "tool card"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "second"})
+	m.finishStream()
+
+	for i, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && sb.text == "" {
+			t.Fatalf("block[%d] is an orphan empty streamBlock: renders as a blank line", i)
+		}
+	}
+}
