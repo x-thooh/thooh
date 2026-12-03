@@ -337,3 +337,44 @@ func (mutatingTool) Run(_ context.Context, in map[string]any) (string, error) {
 	}
 	return "ok", nil
 }
+
+// The loop must actually wire provider deltas into agent events. Without this,
+// every provider-side streaming test can pass while the user still sees nothing:
+// the adapter emits deltas into a callback nobody connected.
+func TestAgent_ForwardsProviderDeltasAsEvents(t *testing.T) {
+	prov := &llmtest.FakeProvider{
+		Deltas: []llm.Delta{
+			{Kind: llm.DeltaReasoning, Text: "thinking it over"},
+			{Kind: llm.DeltaText, Text: "the answer"},
+		},
+		Responses: []llm.Response{llmtest.Text("the answer")},
+	}
+	ag := newTestAgent(t, prov)
+
+	var events []Event
+	ag.SetEventHandler(func(e Event) { events = append(events, e) })
+
+	if _, err := ag.Send(context.Background(), "hi"); err != nil {
+		t.Fatalf("send: %v", err)
+	}
+
+	var reasoning, answer string
+	for _, e := range events {
+		switch e.Kind {
+		case EventReasoningDelta:
+			reasoning += e.Text
+		case EventAssistantDelta:
+			answer += e.Text
+		}
+	}
+	if reasoning != "thinking it over" {
+		t.Fatalf("reasoning deltas = %q, want %q", reasoning, "thinking it over")
+	}
+	if answer != "the answer" {
+		t.Fatalf("answer deltas = %q, want %q", answer, "the answer")
+	}
+	// The provider must have been handed the callback in the first place.
+	if len(prov.Calls) == 0 || prov.Calls[0].OnDelta == nil {
+		t.Fatal("loop did not pass OnDelta to the provider")
+	}
+}
