@@ -158,3 +158,27 @@ func TestComplete_ParsesToolCallResponse(t *testing.T) {
 		t.Fatalf("bad tool_use: %+v", block)
 	}
 }
+
+// Google's adapter buffers the whole response, so OnDelta must never fire;
+// otherwise the TUI would paint a streaming block that nothing ever replaces.
+func TestCompleteWithoutStreamingNeverCallsOnDelta(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"candidates":[{"content":{"role":"model","parts":[{"text":"hi"}]},"finishReason":"STOP"}]}`))
+	}))
+	defer srv.Close()
+
+	var deltas int
+	resp, err := newTestClient(srv).Complete(context.Background(), llm.Request{
+		Model:   "gemini-test",
+		OnDelta: func(llm.Delta) { deltas++ },
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if deltas != 0 {
+		t.Fatalf("non-streaming adapter emitted %d deltas", deltas)
+	}
+	if len(resp.Content) == 0 {
+		t.Fatal("empty response")
+	}
+}

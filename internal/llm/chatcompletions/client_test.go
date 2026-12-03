@@ -180,3 +180,29 @@ func TestToLLMResponseRejectsMalformedToolArguments(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+// A provider with no streaming transport must stay silent: an OnDelta that
+// never fires keeps the transcript free of an empty streaming block, and the
+// request body must still encode (OnDelta is a func field on llm.Request).
+func TestCompleteWithoutStreamingNeverCallsOnDelta(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}`))
+	}))
+	defer server.Close()
+
+	client := &Client{ProviderName: "openrouter", APIKey: "secret", Endpoint: server.URL, DefaultModel: "default", HTTP: server.Client(), MaxRetries: -1}
+	var deltas int
+	resp, err := client.Complete(context.Background(), llm.Request{
+		Messages: []llm.Message{{Role: llm.RoleUser, Content: []llm.ContentBlock{{Type: "text", Text: "hi"}}}},
+		OnDelta:  func(llm.Delta) { deltas++ },
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if deltas != 0 {
+		t.Fatalf("non-streaming adapter emitted %d deltas", deltas)
+	}
+	if len(resp.Content) != 1 || resp.Content[0].Text != "ok" {
+		t.Fatalf("content = %+v", resp.Content)
+	}
+}
