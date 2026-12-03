@@ -101,15 +101,22 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 ### P2-1（已修）同一 Send 内多请求曾会清空前一轮思考
 
-- 位置：`internal/llm/openai/client.go:131`、`internal/llm/anthropic/client.go:253` 发
-  `DeltaReset`；`internal/tui/events.go:333` `resetStream`。
+- 位置：`internal/llm/openai/client.go:134`、`internal/llm/anthropic/client.go:256`
+  在重试闭包里发 `DeltaReset`；消费端 `internal/tui/events.go:341` `resetStream`。
 - 原现象：`./tests/streaming/scenarios.sh steer` 输出里只有 `[第2次请求]思考`，
   `[第1次请求]思考` 消失。
-- 现在：`resetStream` 只在目标块仍是**最新块**时原地清空（重试语义），一旦中间插入过
-  工具回执就只断开指针、保留历史块。`scenarios.sh steer` 与 `tool-turn` 均已复跑，
-  轮 1 思考留在原位、轮 2 思考开新块。
-- 与 P1-2 同一处修复：把「块只能是最新块才能复用」这条不变式集中到
-  `appendStreamText`，乱序与清空两个症状一起消失。
+- 真正原因（此前判断错了两轮）：两个 provider 在 `retry.Do` 的**每一次**尝试开头都
+  无条件发 `DeltaReset`，包括首次尝试。而 reset 的语义是「重试会从头重播」——首次
+  尝试没有旧内容可丢，它这一发等于把**同一 Send 里上一轮**的思考清掉，因为那个块
+  此刻仍是最新块，正好命中 `resetStream` 的「原地清空」分支。
+- 修法：`6c660fa` 改为只在 `attempt > 0` 时发。`openai` 与 `anthropic` 同步修。
+  早先那版只在 TUI 侧加「块必须是最新块才复用」的守卫，只能治乱序（P1-2），治不了
+  清空——因为 steer 只流出思考、还没有答案时，那个块确实是最新块。
+- 复现与验证：`scenarios.sh steer`（抓屏 `captures/steer.txt`，`6c660fa`）块序为
+  `[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` →
+  `[第2次请求]思考` → `[第2次请求]答案`；provider 层由
+  `TestComplete_EmitsResetOnlyOnRetry`（503 后重试，reset 恰好 1 次）与
+  `TestComplete_NoResetWhenFirstAttemptSucceeds`（首发成功，reset 0 次）钉住。
 
 ### P2-2 长会话下每个 delta 重绘整个转录
 
