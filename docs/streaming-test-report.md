@@ -170,7 +170,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 $ just check          → 0 ERROR, WARN 数随机器负载浮动（见下）
 $ go test -race ./... → 27 个包全 ok，0 失败
 $ just selftest       → exit 0（reverse 全 PASS、13 条 commit 校验、3 条 benchmark 自检）
-$ just evidence       → case 619，覆盖率 84.0%，race pass
+$ just evidence       → race pass，case 数与覆盖率每次提交都会变，实测 84.1%（阈值见 config.json）
 ```
 
 WARN 构成固定为三块，其中只有第三块会浮动：
