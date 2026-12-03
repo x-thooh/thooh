@@ -146,10 +146,42 @@ def check_versions(files):
     if head is None:
         print("FAIL 读不到 git HEAD，无法判断抓屏是否对应当前代码")
         return failures + 1, version
-    if version is not None and version != head:
-        print(f"FAIL 抓屏版本 {version} 与仓库 HEAD {head} 不一致——用当前 HEAD 重跑 scenarios.sh")
+    if version is None:
+        return failures, version
+
+    # 判据不是「版本号等于 HEAD」——提交抓屏本身就会移动 HEAD，那会永远失败。
+    # 真正的判据是「抓屏的那个提交到 HEAD 之间没有任何非测试 .go 改动」：
+    # 二进制只由这些文件决定。用 git diff 证明，而不是口头断言「二进制等价」。
+    changed = go_changes_between(version, head)
+    if changed is None:
+        print(f"FAIL 无法比较 {version}..{head} 的 .go 改动（版本不在历史里？）")
+        return failures + 1, version
+    if changed:
+        print(f"FAIL 抓屏取 {version}，但之后有 .go 改动未重新抓屏：")
+        for path in changed[:5]:
+            print(f"       {path}")
+        print("       用当前 HEAD 重跑 scenarios.sh 后再提交")
         return failures + 1, version
     return failures, version
+
+
+def go_changes_between(base, head):
+    """base..head 之间非测试 .go 文件的改动清单；比较失败返回 None。
+
+    测试文件不影响二进制，排除掉；其余 .go 一旦改动，抓屏就可能过时。
+    """
+    root = Path(__file__).resolve().parents[2]
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "diff", "--name-only", f"{base}..{head}",
+             "--", "*.go", ":!*_test.go", ":!tests/"],
+            check=False, capture_output=True, text=True,
+        )
+    except OSError:
+        return None
+    if out.returncode != 0:
+        return None
+    return [line for line in out.stdout.splitlines() if line.strip()]
 
 
 def git_head():
