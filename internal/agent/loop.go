@@ -29,13 +29,16 @@ func (a *Agent) run(ctx context.Context) (string, error) {
 			return "", err
 		}
 		a.messages = compaction.Messages
+		stream := &streamText{emit: a.emit}
 		resp, err := provider.Complete(ctx, llm.Request{
 			Model:        model,
 			System:       a.cfg.System,
 			SystemBlocks: a.cfg.SystemBlocks,
 			Messages:     a.messages,
 			Tools:        a.cfg.Tools.Specs(),
+			OnDelta:      stream.push,
 		})
+		stream.flush()
 		if err != nil {
 			logx.Debug("agent provider error", "turn", turn+1, "error", err.Error())
 			a.emit(Event{Kind: EventError, Err: err})

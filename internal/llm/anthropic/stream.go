@@ -28,6 +28,7 @@ type streamEvent struct {
 	Delta        *struct {
 		Type        string `json:"type"`
 		Text        string `json:"text"`
+		Thinking    string `json:"thinking"`
 		PartialJSON string `json:"partial_json"`
 		StopReason  string `json:"stop_reason"`
 	} `json:"delta"`
@@ -39,10 +40,11 @@ type streamEvent struct {
 }
 
 // parseStream reassembles a streaming response into the same value the
-// non-streaming endpoint would have returned. Nothing is emitted as it
-// arrives: Thooh renders completed blocks, and streaming exists here so a long
-// generation is not bounded by a single request timeout, not to paint text.
-func parseStream(r io.Reader) (*llm.Response, error) {
+// non-streaming endpoint would have returned. Deltas also go to onDelta (when
+// non-nil) so the UI can paint text as it arrives; the assembled response is
+// still the authoritative result, and the extra thinking deltas below are not
+// added to it (the Content blocks keep the wire shape the API gave us).
+func parseStream(r io.Reader, onDelta func(llm.Delta)) (*llm.Response, error) {
 	var (
 		out      llm.Response
 		toolJSON = map[int]*strings.Builder{}
@@ -91,6 +93,11 @@ func parseStream(r io.Reader) (*llm.Response, error) {
 			switch ev.Delta.Type {
 			case "text_delta":
 				out.Content[pos].Text += ev.Delta.Text
+				emitDelta(onDelta, llm.DeltaText, ev.Delta.Text)
+			case "thinking_delta":
+				// Display only: the thinking block itself is replayed from the
+				// provider's own signature-carrying block, not from this text.
+				emitDelta(onDelta, llm.DeltaReasoning, ev.Delta.Thinking)
 			case "input_json_delta":
 				if b := toolJSON[ev.Index]; b != nil {
 					b.WriteString(ev.Delta.PartialJSON)
@@ -137,4 +144,10 @@ func parseStream(r io.Reader) (*llm.Response, error) {
 		return nil, fmt.Errorf("anthropic: stream ended before the response was complete")
 	}
 	return &out, nil
+}
+
+func emitDelta(onDelta func(llm.Delta), kind llm.DeltaKind, text string) {
+	if onDelta != nil && text != "" {
+		onDelta(llm.Delta{Kind: kind, Text: text})
+	}
 }

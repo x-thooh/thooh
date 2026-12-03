@@ -41,7 +41,7 @@ func TestParseStream_AssemblesTextAndToolInput(t *testing.T) {
 		``,
 	}, "\n")
 
-	resp, err := parseStream(strings.NewReader(stream))
+	resp, err := parseStream(strings.NewReader(stream), nil)
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
@@ -77,7 +77,7 @@ func TestParseStream_ToolWithNoArguments(t *testing.T) {
 		``,
 	}, "\n\n")
 
-	resp, err := parseStream(strings.NewReader(stream))
+	resp, err := parseStream(strings.NewReader(stream), nil)
 	if err != nil {
 		t.Fatalf("a tool called with no arguments is valid: %v", err)
 	}
@@ -103,7 +103,7 @@ func TestParseStream_Errors(t *testing.T) {
 			"decode tool input for bash"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := parseStream(strings.NewReader(tc.stream))
+			_, err := parseStream(strings.NewReader(tc.stream), nil)
 			if err == nil {
 				t.Fatal("expected an error")
 			}
@@ -151,5 +151,47 @@ func TestComplete_CancellationReportsItself(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 2*time.Second {
 		t.Fatalf("cancellation took %s", elapsed)
+	}
+}
+
+// The UI needs the model's reasoning while it waits, and the thinking text is
+// never part of the assembled response, so the deltas are the only copy.
+func TestParseStream_EmitsThinkingThenTextDeltas(t *testing.T) {
+	stream := strings.Join([]string{
+		`data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}`,
+		``,
+		`data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"weighing options "}}`,
+		``,
+		`data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"sig"}}`,
+		``,
+		`data: {"type":"content_block_stop","index":0}`,
+		``,
+		`data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}`,
+		``,
+		`data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Done."}}`,
+		``,
+		`data: {"type":"content_block_stop","index":1}`,
+		``,
+		`data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}`,
+		``,
+		`data: {"type":"message_stop"}`,
+		``,
+	}, "\n")
+
+	var got []llm.Delta
+	if _, err := parseStream(strings.NewReader(stream), func(d llm.Delta) { got = append(got, d) }); err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	want := []llm.Delta{
+		{Kind: llm.DeltaReasoning, Text: "weighing options "},
+		{Kind: llm.DeltaText, Text: "Done."},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("deltas = %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("delta %d = %+v, want %+v", i, got[i], want[i])
+		}
 	}
 }

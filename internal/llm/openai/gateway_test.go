@@ -154,9 +154,11 @@ func TestDoRequest_AuthorizationHeader(t *testing.T) {
 				MaxRetries: 1,
 				BaseDelay:  time.Millisecond,
 			}
-			if _, _, _, err := client.doRequest(context.Background(), []byte(`{}`)); err != nil {
-				t.Fatalf("doRequest: %v", err)
+			resp, err := client.send(context.Background(), []byte(`{}`))
+			if err != nil {
+				t.Fatalf("send: %v", err)
 			}
+			resp.Body.Close()
 			if gotAuth != tc.want {
 				t.Fatalf("Authorization = %q, want %q", gotAuth, tc.want)
 			}

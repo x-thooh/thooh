@@ -78,6 +78,34 @@ type Request struct {
 	// flattened text of SystemBlocks should match System.
 	SystemBlocks []SystemBlock
 	MaxTokens    int
+	// OnDelta, when non-nil, receives display text as the response streams in.
+	// It is a progress channel, not a result: the returned Response is still the
+	// only authoritative one, so a provider that cannot stream simply never
+	// calls it and a consumer that ignores it loses only live feedback. It runs
+	// on the request goroutine and must not block.
+	OnDelta func(Delta)
+}
+
+// DeltaKind separates reasoning from answer text so a consumer can show the
+// model thinking without splicing it into the answer.
+//
+// A kind change inside one stream means the model switched phase: reasoning
+// first, then the answer.
+type DeltaKind string
+
+const (
+	DeltaText      DeltaKind = "text"
+	DeltaReasoning DeltaKind = "reasoning"
+	// DeltaReset tells the consumer to discard everything it showed for this
+	// request: a retried attempt restreams the response from the beginning, so
+	// the previous attempt's deltas are not a prefix of this one.
+	DeltaReset DeltaKind = "reset"
+)
+
+// Delta is one streamed chunk of display text.
+type Delta struct {
+	Kind DeltaKind
+	Text string
 }
 
 // Usage reports token accounting for a single completion. Cache fields are

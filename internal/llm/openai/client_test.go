@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/x-thooh/thooh/internal/llm"
+	"github.com/x-thooh/thooh/internal/llm/retry"
 )
 
 func newTestClient(srv *httptest.Server) *Client {
@@ -111,7 +112,7 @@ func TestComplete_RetriesOn5xxThenSucceeds(t *testing.T) {
 	}
 }
 
-func TestClientDoRequest_ReturnsRetryAfterHeader(t *testing.T) {
+func TestSend_ReturnsRetryAfterHeader(t *testing.T) {
 	when := time.Now().UTC().Add(5 * time.Second).Truncate(time.Second)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", when.Format(http.TimeFormat))
@@ -120,10 +121,12 @@ func TestClientDoRequest_ReturnsRetryAfterHeader(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, _, retryAfter, err := newTestClient(srv).doRequest(context.Background(), []byte(`{}`))
+	resp, err := newTestClient(srv).send(context.Background(), []byte(`{}`))
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
+	defer resp.Body.Close()
+	retryAfter := retry.ParseRetryAfterHeader(resp.Header.Get("Retry-After"), time.Now())
 	if !retryAfter.Present {
 		t.Fatal("expected Retry-After header")
 	}

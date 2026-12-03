@@ -70,6 +70,12 @@ type model struct {
 	// tool created one. It lives in the transcript like any other block and
 	// is updated in place until the next turn starts.
 	workflow       *workflowBlock
+	// streamText and streamReasoning are the blocks the current request is
+	// growing as text arrives. streamText is dropped when the response's own
+	// text block arrives; streamReasoning is reused, because a reasoning
+	// summary is shown nowhere else.
+	streamText      *streamBlock
+	streamReasoning *streamBlock
 	turn           turnStats
 	approval       *approvalState
 	quitting       bool
@@ -281,6 +287,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.layout()
 
 	case sendResultMsg:
+		m.finishStream()
 		elapsed := time.Since(m.busySince)
 		m.busy = false
 		m.clearInflight()

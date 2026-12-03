@@ -1,13 +1,10 @@
 package openai
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/x-thooh/thooh/internal/llm"
@@ -146,83 +143,9 @@ func (c *CodexClient) doRequest(ctx context.Context, body []byte) ([]byte, int, 
 // that does include output (the public API shape) is honored, and a non-SSE
 // body is parsed directly.
 func parseCodexStream(raw []byte) (*llm.Response, error) {
-	if !bytes.Contains(raw, []byte("data:")) {
-		var out apiResponse
-		if err := json.Unmarshal(raw, &out); err != nil {
-			return nil, fmt.Errorf("decode: %w (body: %s)", err, string(raw))
-		}
-		return toResponse(out)
+	out, err := decodeResponsesStream(bytes.NewReader(raw), nil)
+	if err != nil {
+		return nil, err
 	}
-
-	var completed *apiResponse
-	var items []outputItem
-	sc := bufio.NewScanner(bytes.NewReader(raw))
-	sc.Buffer(make([]byte, 0, 64*1024), 8*1024*1024)
-	for sc.Scan() {
-		line := strings.TrimSpace(sc.Text())
-		data, ok := strings.CutPrefix(line, "data:")
-		if !ok {
-			continue
-		}
-		data = strings.TrimSpace(data)
-		if data == "" || data == "[DONE]" {
-			continue
-		}
-
-		var ev struct {
-			Type     string          `json:"type"`
-			Response json.RawMessage `json:"response"`
-			Item     json.RawMessage `json:"item"`
-			Error    *responseError  `json:"error"`
-			Message  string          `json:"message"`
-		}
-		if err := json.Unmarshal([]byte(data), &ev); err != nil {
-			continue // ignore malformed event lines
-		}
-
-		switch ev.Type {
-		case "response.output_item.done":
-			// Each done event carries one fully-assembled output item; this is
-			// the authoritative source of content on the Codex backend.
-			var item outputItem
-			if err := json.Unmarshal(ev.Item, &item); err == nil {
-				item.Raw = append(item.Raw[:0], ev.Item...)
-				items = append(items, item)
-			}
-		case "response.completed", "response.incomplete":
-			var out apiResponse
-			if err := json.Unmarshal(ev.Response, &out); err != nil {
-				return nil, fmt.Errorf("decode %s: %w", ev.Type, err)
-			}
-			completed = &out
-		case "response.failed", "error":
-			if ev.Error != nil && ev.Error.Message != "" {
-				return nil, fmt.Errorf("openai-codex: %s", ev.Error.Message)
-			}
-			if ev.Message != "" {
-				return nil, fmt.Errorf("openai-codex: %s", ev.Message)
-			}
-			// response.failed may nest the error inside the response object.
-			if len(ev.Response) > 0 {
-				var out apiResponse
-				if err := json.Unmarshal(ev.Response, &out); err == nil && out.Error != nil {
-					return nil, fmt.Errorf("openai-codex: %s", out.Error.Message)
-				}
-			}
-			return nil, fmt.Errorf("openai-codex: request failed")
-		}
-	}
-	if err := sc.Err(); err != nil {
-		return nil, fmt.Errorf("read codex stream: %w", err)
-	}
-	if completed == nil {
-		return nil, fmt.Errorf("openai-codex: stream ended without a completed response")
-	}
-	// The Codex backend leaves `output` empty on response.completed; fill it
-	// from the per-item done events. If the server did include output (public
-	// API shape), prefer it.
-	if len(completed.Output) == 0 {
-		completed.Output = items
-	}
-	return toResponse(*completed)
+	return toResponse(*out)
 }

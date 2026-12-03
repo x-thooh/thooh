@@ -229,8 +229,9 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 		"payload", logx.PayloadValue(string(body)),
 	)
 
-	// Streaming is the transport, not a UI feature: nothing is emitted as it
-	// arrives. It keeps a long generation from being one long request, and the
+	// Streaming is both the transport and the progress channel: deltas go to
+	// req.OnDelta as they arrive, and the assembled response is what callers
+	// act on. It keeps a long generation from being one long request, and the
 	// Messages API requires it above a max_tokens threshold, so raising
 	// defaultMaxTokens later does not need another transport change.
 	//
@@ -246,6 +247,11 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 		RetryAfterBody: parseRetryAfterBody,
 	}, func(ctx context.Context) (retry.AttemptResult, error) {
 		streamed = nil
+		// A retry restreams from the beginning, so whatever the previous attempt
+		// already painted has to be discarded by the consumer.
+		if req.OnDelta != nil {
+			req.OnDelta(llm.Delta{Kind: llm.DeltaReset})
+		}
 		// The idle guard cancels this context when the stream stalls, so it
 		// is per attempt: the outer ctx stays clean for the retry decision.
 		ctx, cancel := context.WithCancel(ctx)
@@ -262,7 +268,7 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 			raw, readErr := io.ReadAll(body)
 			return retry.AttemptResult{Body: raw, Status: resp.StatusCode, RetryAfter: retryAfter}, readErr
 		}
-		parsed, err := parseStream(body)
+		parsed, err := parseStream(body, req.OnDelta)
 		if err != nil {
 			return retry.AttemptResult{Status: resp.StatusCode, RetryAfter: retryAfter}, err
 		}

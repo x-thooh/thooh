@@ -141,8 +141,22 @@ func (m *model) refreshViewport() {
 // mutableBlock reports whether a block is updated in place after it is
 // appended, which makes its cached rendering stale.
 func mutableBlock(b block) bool {
-	_, ok := b.(*workflowBlock)
-	return ok
+	switch b.(type) {
+	case *workflowBlock, *streamBlock:
+		return true
+	}
+	return false
+}
+
+// blockIndex finds an appended block by identity, for callers that replace or
+// drop one in place. It returns -1 when the block is no longer in the list.
+func (m *model) blockIndex(b block) int {
+	for i, candidate := range m.blocks {
+		if candidate == b {
+			return i
+		}
+	}
+	return -1
 }
 
 // invalidateRenderedFrom drops cached renderings from index i onward. Callers

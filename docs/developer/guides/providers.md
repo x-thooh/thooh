@@ -25,19 +25,34 @@ The core loop sends an `llm.Request`. The provider returns an `llm.Response`. Ev
 
 ## Streaming
 
-`Complete` is blocking by design and always returns a finished response, but the
-Anthropic adapter uses the streaming endpoint underneath and reassembles the
-events in `stream.go`. Nothing is emitted as it arrives: Thooh renders completed
-blocks, so streaming here is a transport decision, not a UI one.
+`Complete` is blocking by design and always returns a finished response, and the
+assembled response stays the only authoritative result. Streaming is the
+transport for the adapters that support it (`internal/llm/anthropic/stream.go`,
+`internal/llm/openai/stream.go`), and it is also the progress channel: text
+deltas go to `req.OnDelta` as they arrive so the UI can show the model working
+instead of a spinner.
 
-Two reasons for it:
+A delta is display-only. The consumer builds its blocks from the response, not
+from the deltas, so a provider that cannot stream simply never calls `OnDelta`
+— `chatcompletions`, `google`, and the buffered Codex path do exactly that.
 
+One consequence is that a delta cannot be replayed: a retried attempt restreams
+from the beginning, so the consumer has to discard what the failed attempt
+painted. That is what `llm.DeltaReset` is for.
+
+Three reasons for the transport:
+
+- Live progress. The reasoning summary is only carried by deltas; it is never
+  part of the assembled `Response`, so a non-streaming client cannot show it.
 - No fixed client deadline. A `http.Client.Timeout` caps how long one generation
-  may take regardless of progress. The Anthropic client sets no timeout and lets
+  may take regardless of progress. The streaming clients set no timeout and let
   the caller's context bound the request; every caller has one (Ctrl-C in chat,
   `--timeout` headless).
 - The Messages API requires streaming above a `max_tokens` threshold, so raising
   `defaultMaxTokens` will not need another transport change.
+
+A gateway that ignores `stream: true` and answers with one JSON body is still
+accepted: the reader tells the two apart from the first line of the body.
 
 Adapters must propagate the error from reading a response body. Discarding it
 turns a cancelled request into an apparently successful empty body, which then

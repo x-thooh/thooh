@@ -21,13 +21,24 @@ func (m *model) handleEvent(e agent.Event) {
 		// Each call in the group also arrives as its own tool_call event, so
 		// the group announcement carries nothing the transcript needs.
 	case agent.EventAssistantText:
+		// The response's own block supersedes whatever streamed in as
+		// progress, so the answer is never rendered twice.
+		m.dropStreamText()
 		if strings.TrimSpace(e.Text) != "" {
 			m.appendBlock(textBlock{text: e.Text})
 		}
 	case agent.EventAssistantCommentary:
+		m.dropStreamText()
 		if strings.TrimSpace(e.Text) != "" {
 			m.appendBlock(thinkingBlock{text: e.Text})
 		}
+	case agent.EventReasoningDelta:
+		m.appendStreamText(&m.streamReasoning, true, e.Text)
+	case agent.EventAssistantDelta:
+		m.appendStreamText(&m.streamText, false, e.Text)
+	case agent.EventStreamReset:
+		// A retried request restreams from the beginning.
+		m.resetStream()
 	case agent.EventSteeringApplied:
 		if len(m.pendingSteering) > 0 {
 			m.pendingSteering = m.pendingSteering[1:]
@@ -84,6 +95,7 @@ func (m *model) handleEvent(e agent.Event) {
 		m.appendBlock(maxTurnsBlock{limit: e.MaxTurns, label: m.turn.label})
 	case agent.EventDone:
 		m.clearInflight()
+		m.finishStream()
 	}
 }
 
@@ -250,4 +262,55 @@ func gitBranch() string {
 		return "no-git"
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// appendStreamText grows the block text is streaming into, creating it on the
+// first chunk. The block is always the newest one when this runs: nothing else
+// is appended while a single response streams.
+func (m *model) appendStreamText(target **streamBlock, muted bool, text string) {
+	if text == "" {
+		return
+	}
+	if *target == nil {
+		*target = &streamBlock{muted: muted}
+		m.appendBlock(*target)
+	}
+	(*target).text += text
+	if i := m.blockIndex(*target); i >= 0 {
+		m.invalidateRenderedFrom(i)
+	}
+	m.refreshViewport()
+}
+
+// dropStreamText removes the answer text still streaming in, because the
+// response's own block is about to replace it.
+func (m *model) dropStreamText() {
+	if m.streamText == nil {
+		return
+	}
+	if i := m.blockIndex(m.streamText); i >= 0 {
+		m.blocks = append(m.blocks[:i], m.blocks[i+1:]...)
+		m.invalidateRenderedFrom(i)
+	}
+	m.streamText = nil
+}
+
+// finishStream ends the request without dropping what it streamed: a turn that
+// fails mid-answer leaves the partial text as the only copy of it.
+func (m *model) finishStream() {
+	m.streamText = nil
+	m.streamReasoning = nil
+}
+
+// resetStream clears streamed text in place for a retried request.
+func (m *model) resetStream() {
+	m.dropStreamText()
+	if m.streamReasoning == nil {
+		return
+	}
+	m.streamReasoning.text = ""
+	if i := m.blockIndex(m.streamReasoning); i >= 0 {
+		m.invalidateRenderedFrom(i)
+	}
+	m.refreshViewport()
 }

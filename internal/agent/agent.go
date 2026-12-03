@@ -26,6 +26,15 @@ const (
 	EventDone                EventKind = "done"
 	EventError               EventKind = "error"
 	EventMaxTurnsReached     EventKind = "max_turns_reached"
+	// EventAssistantDelta and EventReasoningDelta carry streamed text as it
+	// arrives: progress only. The block a consumer keeps is still the one it
+	// builds from EventAssistantText/EventAssistantCommentary, so ignoring
+	// deltas loses live feedback and nothing else.
+	EventAssistantDelta EventKind = "assistant_delta"
+	EventReasoningDelta EventKind = "reasoning_delta"
+	// EventStreamReset tells the consumer to discard the deltas it has shown
+	// for this turn: a retried request restreams from the beginning.
+	EventStreamReset EventKind = "stream_reset"
 )
 
 var ErrMaxTurns = errors.New("max turns reached")

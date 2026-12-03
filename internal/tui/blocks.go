@@ -143,6 +143,21 @@ func (b thinkingBlock) render(width int, _ *glamour.TermRenderer) string {
 	return "  " + styThinking.Render(body)
 }
 
+// streamBlock is text that is still arriving. It is a pointer because it grows
+// in place after it is appended (see mutableBlock).
+type streamBlock struct {
+	text  string
+	muted bool // reasoning: rendered like commentary rather than as the answer
+}
+
+func (b *streamBlock) render(width int, _ *glamour.TermRenderer) string {
+	if b.muted {
+		body := strings.ReplaceAll(wrap(b.text, width-2), "\n", "\n  ")
+		return "  " + styThinking.Render(body)
+	}
+	return indentContinuation(wrap(b.text, width))
+}
+
 type toolCallBlock struct {
 	name    string
 	args    map[string]any

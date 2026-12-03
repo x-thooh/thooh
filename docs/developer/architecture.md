@@ -55,9 +55,13 @@ The agent appends one user text message per `Send` call. Before each provider
 turn, the compactor may make its own provider call and returns both the rewritten
 transcript and that call's usage. The agent aggregates compaction and normal
 response usage exactly once. Each normal provider response becomes an assistant
-message. If the assistant requests tools, Thooh runs them, caps oversized output
-before it enters user `tool_result` blocks, and continues the provider loop until
-the assistant ends the turn or max turns is reached. A provider refusal ends the
+message. While that response streams, adapters emit display deltas that the loop
+forwards as `EventAssistantDelta` / `EventReasoningDelta` (and `EventStreamReset`
+when a retry restreams). Those deltas are progress only: every block is still
+built from the response itself, so a provider without streaming loses nothing
+but live feedback. If the assistant requests tools, Thooh runs them, caps
+oversized output before it enters user `tool_result` blocks, and continues the
+provider loop until the assistant ends the turn or max turns is reached. A provider refusal ends the
 turn with its refusal text unless accepted steering requests a continuation,
 while `pause_turn` explicitly replays the assistant response and continues.
 Unknown stop reasons fail the turn instead of repeating provider calls.

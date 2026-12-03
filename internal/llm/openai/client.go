@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -96,12 +97,16 @@ func gatewayURL(baseURL, segment string) (string, error) {
 func (c *Client) Name() string { return "openai" }
 
 // Complete sends one request and returns the parsed response.
+//
+// The request streams: deltas go to req.OnDelta as they arrive so the UI can
+// show progress, and the terminal event is reassembled into the same response
+// the non-streaming endpoint would have returned.
 func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, error) {
 	model := req.Model
 	if model == "" {
 		model = DefaultModel
 	}
-	apiReq := buildAPIRequest(req, model, false, "", false)
+	apiReq := buildAPIRequest(req, model, true, "", false)
 	body, err := json.Marshal(apiReq)
 	if err != nil {
 		return nil, err
@@ -114,59 +119,77 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 		"payload", logx.PayloadValue(string(body)),
 	)
 
+	// streamed is assigned by the attempt and read after it succeeds. The retry
+	// helper deals in buffered bodies, and a stream has no equivalent, so the
+	// assembled response comes back this way rather than through it.
+	var streamed *llm.Response
 	result, err := retry.Do(ctx, retry.Options{Provider: c.Name(), ErrorLabel: "openai", MaxRetries: c.MaxRetries, BaseDelay: c.BaseDelay}, func(ctx context.Context) (retry.AttemptResult, error) {
-		raw, status, retryAfter, err := c.doRequest(ctx, body)
-		return retry.AttemptResult{Body: raw, Status: status, RetryAfter: retryAfter}, err
+		streamed = nil
+		// A retry restreams from the beginning, so whatever the previous attempt
+		// already painted has to be discarded by the consumer.
+		if req.OnDelta != nil {
+			req.OnDelta(llm.Delta{Kind: llm.DeltaReset})
+		}
+		// The idle guard cancels this context when the stream stalls, so it is
+		// per attempt: the outer ctx stays clean for the retry decision.
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		resp, err := c.send(ctx, body)
+		if err != nil {
+			return retry.AttemptResult{}, err
+		}
+		reader := retry.IdleBody(resp.Body, retry.IdleTimeout, cancel)
+		defer reader.Close()
+		retryAfter := retry.ParseRetryAfterHeader(resp.Header.Get("Retry-After"), time.Now())
+
+		if resp.StatusCode >= 400 {
+			raw, readErr := io.ReadAll(reader)
+			return retry.AttemptResult{Body: raw, Status: resp.StatusCode, RetryAfter: retryAfter}, readErr
+		}
+		out, err := decodeResponsesStream(reader, req.OnDelta)
+		if err != nil {
+			return retry.AttemptResult{Status: resp.StatusCode, RetryAfter: retryAfter}, err
+		}
+		parsed, err := toResponse(*out)
+		if err != nil {
+			return retry.AttemptResult{Status: resp.StatusCode, RetryAfter: retryAfter}, retry.Permanent(err)
+		}
+		streamed = parsed
+		return retry.AttemptResult{Status: resp.StatusCode, RetryAfter: retryAfter}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	raw, status := result.Body, result.Status
-	if status >= 400 {
+	if result.Status >= 400 {
 		logx.Debug("provider client error",
 			"provider", c.Name(),
-			"status", status,
-			"body", logx.PayloadValue(string(raw)),
+			"status", result.Status,
+			"body", logx.PayloadValue(string(result.Body)),
 		)
-		return nil, llm.NewHTTPError("openai", status, raw)
-	}
-
-	var out apiResponse
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, fmt.Errorf("decode: %w (body: %s)", err, string(raw))
+		return nil, llm.NewHTTPError("openai", result.Status, result.Body)
 	}
 	logx.Debug("provider response",
 		"provider", c.Name(),
-		"status", status,
-		"response", logx.PayloadValue(string(raw)),
-		"items", len(out.Output),
+		"status", result.Status,
+		"stop_reason", streamed.StopReason,
+		"usage", streamed.Usage,
 	)
-	return toResponse(out)
+	return streamed, nil
 }
 
-// doRequest issues one POST and returns the body, status, and any Retry-After
-// hint from the response header.
-func (c *Client) doRequest(ctx context.Context, body []byte) ([]byte, int, retry.RetryAfter, error) {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+// send issues one POST and returns the live response with its body unread, so
+// the caller can consume the event stream incrementally.
+func (c *Client) send(ctx context.Context, body []byte) (*http.Response, error) {
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", c.Endpoint, bytes.NewReader(body))
 	if err != nil {
-		return nil, 0, retry.Absent(), err
+		return nil, err
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
+	httpReq.Header.Set("Accept", "text/event-stream")
 	// An unauthenticated local gateway gets no Authorization header at all;
 	// sending "Bearer " is worse than sending nothing.
 	if c.APIKey != "" {
 		httpReq.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
-
-	resp, err := c.HTTP.Do(httpReq)
-	if err != nil {
-		return nil, 0, retry.Absent(), err
-	}
-	// Propagate the read error. Discarding it turns a cancelled request into an
-	// apparently successful empty body, which then surfaces as a confusing
-	// decode failure instead of the cancellation that actually happened.
-	raw, err := retry.ReadAllIdle(resp.Body, cancel)
-	return raw, resp.StatusCode, retry.ParseRetryAfterHeader(resp.Header.Get("Retry-After"), time.Now()), err
+	return c.HTTP.Do(httpReq)
 }
