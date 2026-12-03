@@ -59,7 +59,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 | 编号 | 缺陷 | 修复 | 守卫（红→绿证据） |
 | --- | --- | --- | --- |
-| P1-2 | **同一 Send 内第二轮思考画在工具回执上方**（乱序）。轮与轮之间不发 `EventDone`，`streamReasoning` 仍指着上一轮的块，而 reset 原地清空后新文本又被填回旧位置 | `24c6933` 之后的修复：`appendStreamText` 只在目标块仍是最新块时才复用，`resetStream` 遇到非最新块只断开指针 | `TestReasoningAfterToolCallKeepsChronologicalOrder`：修前块序为 `[轮2思考, tool]`，修后为 `[轮1思考, tool, 轮2思考]`；`TestAppendStreamTextStartsNewBlockWhenTargetIsStale` 直接钉住该不变式 |
+| P1-2 | **同一 Send 内第二轮思考画在工具回执上方**（乱序）。轮与轮之间不发 `EventDone`，`streamReasoning` 仍指着上一轮的块，而 reset 原地清空后新文本又被填回旧位置 | `6fca276`：`appendStreamText` 只在目标块仍是最新块时才复用，`resetStream` 遇到非最新块只断开指针 | `TestReasoningAfterToolCallKeepsChronologicalOrder`：修前块序为 `[轮2思考, tool]`，修后为 `[轮1思考, tool, 轮2思考]`；`TestAppendStreamTextStartsNewBlockWhenTargetIsStale` 直接钉住该不变式 |
 | P1-1 | 重试后无思考文本时留下**空流式块**，渲染成整行空白混在答案上方。`resetStream` 只在原地清空文本、不删块，而 provider 每次尝试开头都发 `DeltaReset`，所以「第一次尝试有思考、重试后直接给答案」这个序列必然触发 | `9387100`：`finishStream` 收尾时丢掉空流式块，非空的一律保留 | `TestEmptyReasoningBlockIsDroppedWhenTheTurnEnds`：修前 `FAIL block[0] is an empty streamBlock`，修后 PASS。先用探针确认现象（`block[0] = &streamBlock{text:"", muted:true}`，render 出 80 空格持色行） |
 
 发现方式值得记一笔：这条**不是**设计时想到的，是返工期间写探针主动去找的——原先
