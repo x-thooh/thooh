@@ -21,8 +21,9 @@ ERROR impl  .harness/deliverables/artifacts/impl.json:1  IMP006 证据 commit 'c
 ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'cc1ff6695908' 不是当前 HEAD '2784f52edfdd'
 ```
 
-交付时 **0 ERROR / 11 WARN**，11 条 WARN 全部是既有账（10 条 `EXAMPLE001`
-示例门记录 + 1 条 `internal/mcp/mcp_test.go` 超 400 行），非本轮引入。
+交付时 **0 ERROR**；WARN 数随测量时的机器负载浮动（11–16 条），构成见文末
+「门禁结果」。其中 10 条 `EXAMPLE001` + 1 条 `IMP003` 是既有账、非本轮引入；
+余下的 `TST003` 不属于账，它是「机器忙时基准不可比」的如实标注。
 
 ## 覆盖面
 
