@@ -134,6 +134,8 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 - 位置：`internal/llm/google/convert.go:246` `preservedPart`；`internal/llm/google/client_convert_test.go:108`
   `TestComplete_DoesNotExposeThoughtParts` 明确断言 thought part 不进内容。
+- 复现：`go test ./internal/llm/google -run TestComplete_DoesNotExposeThoughtParts -v`
+  —— 用例喂入 `"thought": true` 的 part，断言返回内容里只有 `raw` + `answer`，没有思考文本。
 - 为什么不修：这是**刻意的既有设计**（thought part 必须原样回放给 Gemini，但不应作为
   答案显示）。要显示得新增 `DeltaReasoning` 的 google 实现，而 google 适配器是非流式
   传输，需要改传输层——在 out of scope 内。
@@ -147,12 +149,16 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 ### P3-3 `chatcompletions` / `google` 仍只有 spinner
 
+- 位置：`internal/llm/chatcompletions/client.go:33`、`internal/llm/google/client.go:52`
+  两处 `Complete` 都是整包请求/响应，从不调用 `req.OnDelta`。
+- 复现：`go test ./internal/llm/chatcompletions ./internal/llm/google -run OnDelta -v`
+  —— 两条用例断言传入 `OnDelta` 后调用次数为 0。
 - 同 P3-1/P3-2 的根因：没有流式传输。目标已把「重写这两家传输层」划出范围。
 
 ### P3-4 `just fix` 在「新增文件后索引不一致」时无法自愈
 
-- 位置：`justfile` `fix` → `verify.py --fix` 要求工作区干净，而新增文件正是导致
-  `GUIDE001` 的原因，形成先有鸡先有蛋。
+- 位置：`justfile:136` `fix` → `.harness/scripts/verify.py --fix` 要求工作区干净，
+  而新增文件正是导致 `GUIDE001` 的原因，形成先有鸡先有蛋。
 - 复现：新增任意 `.go`/`.py` 文件后跑 `just fix` → 退出码 2「工作区不干净」。
 - 为什么不修：绕过办法是直接跑 `python3 .harness/scripts/gen_guide.py`（本轮就是这么
   做的）。要修得让 `--fix` 对「索引类派生文件」放宽干净度检查，属于 harness 行为变更，
