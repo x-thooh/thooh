@@ -172,7 +172,7 @@ func TestComplete_EmitsResetOnlyOnRetry(t *testing.T) {
 
 	var resets int
 	if _, err := newTestClient(srv).Complete(context.Background(), llm.Request{
-		Model:   "m",
+		Model: "m",
 		OnDelta: func(d llm.Delta) {
 			if d.Kind == llm.DeltaReset {
 				resets++
@@ -196,7 +196,7 @@ func TestComplete_NoResetWhenFirstAttemptSucceeds(t *testing.T) {
 
 	var resets int
 	if _, err := newTestClient(srv).Complete(context.Background(), llm.Request{
-		Model:   "m",
+		Model: "m",
 		OnDelta: func(d llm.Delta) {
 			if d.Kind == llm.DeltaReset {
 				resets++

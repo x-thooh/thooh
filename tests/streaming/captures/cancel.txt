@@ -1,21 +1,21 @@
-== scenario=cancel mode=normal block=block:01a23af0-c1ff-79df-b6af-14fd13a91315 ==
+== scenario=cancel mode=normal block=block:01a23b00-aae0-7776-b9cf-9da8e6d68966 ==
 ----- before-esc -----
                           _____ _   _  ___   ___  _   _
                         |_   _| | | |/ _ \ / _ \| | | |
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    54522f2
+                                    6c660fa
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 写一篇 800 字散文，关于秋天的雨，直接写正文
   [第1次请求]思考-甲乙丙
  ● Understanding request · 3s   ↩ steer · ctrl+↩ queue · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-1SFodn                                       openai/fake-sse
+/tmp/thooh-scenario-F6nM4i                                       openai/fake-sse
 ----- after-esc -----
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    54522f2
+                                    6c660fa
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 写一篇 800 字散文，关于秋天的雨，直接写正文
@@ -24,7 +24,7 @@
 · turn canceled
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-1SFodn                                       openai/fake-sse
+/tmp/thooh-scenario-F6nM4i                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=normal
 [fake_gateway] request#1 mode=normal stream=True path=/v1/responses
