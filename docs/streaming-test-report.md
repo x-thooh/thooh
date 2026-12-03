@@ -108,7 +108,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 ### P2-3 同一响应内「答案→再思考」时块顺序按首次出现排
 
-- 位置：`internal/tui/events.go:270` `appendStreamText` 每 kind 一个累积块，位置由首次
+- 位置：`internal/tui/events.go:271` `appendStreamText` 每 kind 一个累积块，位置由首次
   出现决定。
 - 复现：真机 gpt-5 回答里出现过 `## 思考` 落在 muted 思考块**内部**（reasoning summary
   中途转 answer 又转回 reasoning）。
@@ -119,7 +119,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 ### P3-1 google 适配器把思考部分当作不透明数据回放，界面上看不到
 
-- 位置：`internal/llm/google/convert.go:247` `preservedPart`；`internal/llm/google/client_convert_test.go:108`
+- 位置：`internal/llm/google/convert.go:246` `preservedPart`；`internal/llm/google/client_convert_test.go:108`
   `TestComplete_DoesNotExposeThoughtParts` 明确断言 thought part 不进内容。
 - 为什么不修：这是**刻意的既有设计**（thought part 必须原样回放给 Gemini，但不应作为
   答案显示）。要显示得新增 `DeltaReasoning` 的 google 实现，而 google 适配器是非流式
