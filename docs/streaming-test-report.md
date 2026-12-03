@@ -38,7 +38,8 @@ ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'c
 ### 2. 流式期间的交互
 
 `scenarios.sh` 用 Rex 开窗口跑真 TUI，逐帧抓屏；`fake_gateway.py` 放慢
-delta（0.6s/片）以留出交互窗口。
+delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落在
+`tests/streaming/captures/<场景>.txt`，可直接打开核对（含网关收到的请求序列）。
 
 | 场景 | 命令 | 观察到的现象 | 结论 |
 | --- | --- | --- | --- |
@@ -82,7 +83,7 @@ delta（0.6s/片）以留出交互窗口。
 ### P2-1 同一 Send 内多请求会清空前一轮思考
 
 - 位置：`internal/llm/openai/client.go:131`、`internal/llm/anthropic/client.go:253` 发
-  `DeltaReset`；`internal/tui/events.go:306` `resetStream` 清空 reasoning 块。
+  `DeltaReset`；`internal/tui/events.go:325` `resetStream` 清空 reasoning 块。
 - 复现：`./tests/streaming/scenarios.sh steer` —— 输出里只有 `[第2次请求]思考`，
   `[第1次请求]思考` 消失，两份答案都在。
 - 为什么不修：`DeltaReset` 的语义是「重试后从头重放」，而 steer 触发的下一轮是**新的
