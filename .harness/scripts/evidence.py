@@ -167,8 +167,9 @@ def parse_bench(output):
         if name.rsplit("-", 1)[-1].isdigit():
             name = name.rsplit("-", 1)[0]
         value = round(float(match.group(2)), 1)
-        # `-count 3` 采样多次，取最小值：同一份二进制连跑三次能摆动 20% 以上，
-        # 用单样本对比上一次的单样本，会把噪声判成退化（TST003 误报）。
+        # 采样多次取最小值：同一份二进制连跑三次能摆动 20% 以上，用单样本对比
+        # 上一次的单样本会把噪声判成退化（TST003 误报）；样本太少（3 个）时
+        # 最小值本身也不可靠，故用 8 个。
         if name not in found or value < found[name]:
             found[name] = value
     return found
@@ -255,8 +256,10 @@ def main(argv=None):
 
     # -p 1：`go test ./...` 默认并发跑多个包的测试二进制，benchmark 互相抢 CPU
     # （实测同代码 2361 → 3587ns），对比出来的就是机器负载而不是代码。
-    # -count 3 + 取最小值：单样本在满载机器上不可复现，见 parse_bench。
-    bench_args = ["-run", "^$", "-bench", ".", "-benchmem", "-count", "3", "-p", "1", "./..."]
+    # -count 8 + 取最小值：3 个样本的最小值仍不可靠——实测同一份代码连测两组
+    # 三次，ChatSystem 一组 1615ns（+21.5%，误判退化）、另一组 1437ns（+8%）。
+    # 8 次采样下最小值稳定落在基线附近，见 parse_bench。
+    bench_args = ["-run", "^$", "-bench", ".", "-benchmem", "-count", "8", "-p", "1", "./..."]
     proc = run([go, "test", *bench_args], go_src, tool_env)
     if proc.returncode != 0:
         return fail("benchmark 失败；未写入证据", proc.stdout + proc.stderr)
