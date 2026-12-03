@@ -55,19 +55,23 @@ ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'c
 delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落在
 `tests/streaming/captures/<场景>.txt`，可直接打开核对（含网关收到的请求序列）。
 
-**抓屏取自哪个二进制**：全部八张图由 `54522f2` 的 `thooh` 生成，每张首屏都带
-`54522f2` 版本行，可直接核对图对应的是哪份代码。
+**抓屏取自哪个二进制**：全部八张图由 `6c660fa` 的 `thooh` 生成，每张首屏都带
+`6c660fa` 版本行，可直接核对图对应的是哪份代码。
 
-这批图被重跑过两次，原因记在这里免得再被当成「拿旧图当证据」：
-第一次是 `2784f52-dirty`（P1-1/P1-2 修复之前），被审计指出后按 `caebc4c` 重跑；
-随后 `236d2a6` 又修了 P1-3（孤儿空块），而 `events.go` 变了，所以再次按当前 HEAD
-`54522f2` 重跑。**不要用「二进制等价」去省这一步**——P1-3 正是这么漏掉的。
+这批图重跑过三次，原因记在这里免得再被当成「拿旧图当证据」：
+1. 初版 `2784f52-dirty`（P1-1/P1-2 修复之前），被审计指出；
+2. 按 `caebc4c` 重跑；
+3. `236d2a6` 修了 P1-3（`events.go` 变了），按 `54522f2` 重跑；
+4. `6c660fa` 改了 provider 的 `DeltaReset` 时机，二进制再变，按当前 HEAD 重跑。
+
+**不要用「二进制等价」去省这一步**——P1-3 正是这么漏掉的；而且 provider 层改动
+同样会改变抓屏行为（P2-1 的修复就体现在 steer 场景里）。
 
 | 场景 | 命令 | 观察到的现象 | 结论 |
 | --- | --- | --- | --- |
 | 思考边产生边显示 | `scenarios.sh frames` | `t+1` 无思考块 → `t+2` 出现 `思考-甲乙丙` 且 spinner 仍 `· 2s` → `t+3` 切到答案并 `● ready` | 通过 |
 | 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死 |
-| 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`。块序（`captures/steer.txt`，`caebc4c`）：`[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` → `[第2次请求]思考` → `[第2次请求]答案`，两份答案都在，轮 1 思考留在原位 | 通过（早先会清空轮 1 思考，已由 P2-1 / `6c660fa` 修复） |
+| 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`。块序（`captures/steer.txt`，`6c660fa`）：`[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` → `[第2次请求]思考` → `[第2次请求]答案`，两份答案都在，轮 1 思考留在原位 | 通过（早先会清空轮 1 思考，已由 P2-1 / `6c660fa` 修复） |
 | 流式中 ctrl+↩ queue | `scenarios.sh queue` | `· queued next: 排队的第四条` → 轮次结束才 `· starting queued follow-up` → 第二轮开始 | 通过 |
 | 纯工具轮次（有 reasoning 无 text） | `scenarios.sh tool-turn` | 第 1 次请求只回 reasoning + `function_call`（`response.completed.output` 里没有任何 message/text）。修复后的抓屏（`captures/tool-turn.txt`）块序为：`先看目录-甲乙`（轮 1 思考）→ `· Ran echo fake-tool-output <1s` → `[第2次请求]思考` → 答案，末尾 `✓ Done · 1 tool · 6s`。**没有空流式块、没有把工具 JSON 当答案**，且轮 1 思考留在工具回执之前（P1-2 修复前它会被轮 2 覆盖/错位） | 通过 |
 | 重试 DeltaReset | `scenarios.sh retry` | 网关 `request#1` 吐 3 个 reasoning delta 后断流 → `request#2`；视图只有 `[第2次请求]思考` | 通过：第 1 轮残留被丢弃 |
