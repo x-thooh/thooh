@@ -1,9 +1,9 @@
-== scenario=tool-turn mode=tool-turn block=block:01a23b3b-6167-774b-b629-a390d100d1d0 ==
+== scenario=tool-turn mode=tool-turn block=block:01a23b69-6855-7799-a2d3-8c2affaf17b0 ==
 ----- tool-turn -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    fb5bde6
+                                    4bf0665
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 跑一下 echo fake-tool-output
@@ -11,7 +11,7 @@
 · Ran echo fake-tool-output  <1s
  ● Reviewing results · 4s   ↩ steer · ctrl+↩ queue · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-0QE4uq                                       openai/fake-sse
+/tmp/thooh-scenario-nF9Rt2                                       openai/fake-sse
 ----- final -----
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
@@ -23,7 +23,7 @@
  ✓ Done · 1 tool · 6s
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-0QE4uq                                       openai/fake-sse
+/tmp/thooh-scenario-nF9Rt2                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=tool-turn
 [fake_gateway] request#1 mode=tool-turn stream=True path=/v1/responses

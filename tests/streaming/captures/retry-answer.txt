@@ -1,17 +1,19 @@
-== scenario=retry-answer mode=drop-answer block=block:01a23b3b-0f2b-797d-a291-974214cbb370 ==
+== scenario=retry-answer mode=drop-answer block=block:01a23b69-15bd-7b33-86ae-3bad8d5b5042 ==
 ----- final -----
-                          | | | |_| | | | | | | | |_| |
-                          | | |  _  | |_| | |_| |  _  |
-                          |_| |_| |_|\___/ \___/|_| |_|
-                                    fb5bde6
-                            @ add files · / commands
-             TIP: Press tab to show the workflow while Thooh works.
+                                                                                                                                                     _____ _   _  ___   ___  _   _
+                                                                                                                                                    |_   _| | | |/ _ \ / _ \| | | |
+                                                                                                                                                      | | | |_| | | | | | | | |_| |
+                                                                                                                                                      | | |  _  | |_| | |_| |  _  |
+                                                                                                                                                      |_| |_| |_|\___/ \___/|_| |_|
+                                                                                                                                                                4bf0665
+                                                                                                                                                       @ add files · / commands
+                                                                                                                                        TIP: Press tab to show the workflow while Thooh works.
 › 触发重试
   [第2次请求]思考-甲乙丙
   [第2次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-O1bIy5                                       openai/fake-sse
+/tmp/thooh-scenario-I7f1qv                                                                                                                                                                                                                                                                                              openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=drop-answer
 [fake_gateway] request#1 mode=drop-answer stream=True path=/v1/responses

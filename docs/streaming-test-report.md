@@ -82,10 +82,12 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 ## P1（阻断使用 / 数据错 / 渲染错误）
 
-流式链路发现 **3 条 P1（均为渲染错误）**，已修复并推送：
+流式链路发现 **5 条 P1（4 条渲染错误 + 1 条数据错）**，已修复并推送：
 
 | 编号 | 缺陷 | 修复 | 守卫（红→绿证据） |
 | --- | --- | --- | --- |
+| P1-5 | **取消/失败轮次的答案被下一轮静默删除**（数据错）。`fb5bde6` 把 `dropStreamText` 改成扫描删除**所有** `muted=false` 的 streamBlock，分不清「本轮答案片段」与「上一轮 esc 取消后残留的答案」，而后者是那段文字的唯一副本 | `c0c7232`：`finishStream` 先把本轮答案块**封存**成 `textBlock`，下一轮的 `dropStreamText` 只能扫到本轮的 streamBlock | `TestCancelledTurnPartialAnswerSurvivesTheNextTurn`：在父提交 `bd387e6` 上实测 FAIL（`turn 1's partial answer rendered 0 times, want exactly 1`），修后 PASS |
+| P1-4 | **答案与思考交错时答案渲染两遍**（渲染错误）。一个响应里可交错 text → reasoning → text；`dropStreamText` 只断一个指针，kind 切换让后半段答案新开块并把指针移走，前半段答案块留在转录里 | `fb5bde6`：`dropStreamText` 改为扫描删除所有 `muted=false` 的 streamBlock（该修法后被 P1-5 修正为「先封存再扫」） | `TestInterleavedAnswerAndReasoningRendersAnswerOnce`：在父提交 `8e37078` 上实测 FAIL（`stale answer fragments left behind: [FIRST]`），修后 PASS |
 | P1-2 | **同一 Send 内第二轮思考画在工具回执上方**（乱序）。轮与轮之间不发 `EventDone`，`streamReasoning` 仍指着上一轮的块，而 reset 原地清空后新文本又被填回旧位置 | `6fca276`：`appendStreamText` 只在目标块仍是最新块时才复用，`resetStream` 遇到非最新块只断开指针 | 红→绿（在 `6fca276` 的父提交 `f29c127` 上跑新测试）：`--- FAIL: TestReasoningAfterToolCallKeepsChronologicalOrder / block order = [round two tool], want [round one tool round two]`，同批次 `TestAppendStreamTextStartsNewBlockWhenTargetIsStale` 也 FAIL；换成 `6fca276` 的 `events.go` 后两者转 PASS |
 | P1-3 | 同一指针被重定向后，**先前被清空的块成为孤儿**：思考块是最新块 → reset 原地清空并保留指针 → 追加别的块 → 下一个 reasoning delta 把同一指针指向新块。两个指针都不再指向那个空块，`finishStream` 只查指针就漏掉它，渲染成一行空白 | `236d2a6`：`finishStream` 先断开指针，再扫描整个转录删除空 `streamBlock`（非空的一律保留） | 红→绿（在 `236d2a6` 的父提交 `4a57963` 上跑新测试）：`--- FAIL: TestOrphanedEmptyReasoningBlockIsSwept / block[0] is an orphaned empty streamBlock: renders as a blank line`；换成 `236d2a6` 的 `events.go` 后 PASS。上一版 `TestResetThenAppendLeavesNoOrphanEmptyBlock` 测的是 `streamText` 另一条指针，属假通过——这条走的正是同一指针 |
 | P1-1 | 重试后无思考文本时留下**空流式块**，渲染成整行空白混在答案上方。`resetStream` 只在原地清空文本、不删块，而 provider 每次尝试开头都发 `DeltaReset`，所以「第一次尝试有思考、重试后直接给答案」这个序列必然触发 | `9387100`：`finishStream` 收尾时丢掉空流式块，非空的一律保留 | 红→绿（在 `9387100` 的父提交 `4c07fad` 上跑新测试）：`--- FAIL: TestEmptyReasoningBlockIsDroppedWhenTheTurnEnds / block[0] is an empty streamBlock: renders as a blank line`；换成 `9387100` 的 `events.go` 后 PASS。先用探针确认现象（`block[0] = &streamBlock{text:"", muted:true}`，render 出 80 空格持色行） |
@@ -140,12 +142,17 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 - 量化（**一次 delta 的完整路径**，即 `appendStreamText`：块查找 → 失效缓存 → 重绘）：
   100 块 0.30ms、1000 块 1.40ms、**5000 块 6.0ms**（3.0MB/次分配）。
   5000 块时单次 delta 占 60fps 帧预算（16.7ms）的 36%；1 万块约 12ms，逼近整帧。
-- 只测 `refreshViewport` 一个函数时是 400/2000/10000 块 = 0.52/2.28/11.3ms——那
-  是下面这条窄口径基准，不含 delta 路径的其余开销，回答不了「每 delta 重绘耗时」。
+- 窄口径（只测 `refreshViewport` 一个函数，不含 delta 路径的其余开销，回答不了
+  「每 delta 重绘耗时」）：400 块 0.52ms、2000 块 2.43ms、10000 块 12.4ms
+  （`-benchtime 20x` 实测，20 次取单次）。
+  三个点分别由 `BenchmarkRefresh_400Blocks`、`BenchmarkRefresh_2000Blocks`、
+  `BenchmarkStreamRefreshLargeTranscript` 给出。
 - 复现：
   ```bash
+  # delta 完整路径（100 / 1000 / 5000 块）
   go test ./internal/tui -run '^$' -bench 'StreamDelta_' -benchtime 30x
-  go test ./internal/tui -run '^$' -bench StreamRefreshLargeTranscript -benchtime 20x
+  # 窄口径 refresh（400 / 2000 / 10000 块）
+  go test ./internal/tui -run '^$' -bench 'Refresh_400Blocks|Refresh_2000Blocks|StreamRefreshLargeTranscript' -benchtime 20x
   ```
 - 为什么不修：`m.rendered` 已缓存各块渲染结果，剩余成本是每帧拼接整段字符串 +
   `SetContent`。可行优化是增量追加（只拼新增尾部），但那要求 viewport 支持 append
