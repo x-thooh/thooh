@@ -1,36 +1,36 @@
-== scenario=frames mode=normal block=block:01a23acc-e0e0-7e7e-8a1d-95bfef709f4b ==
+== scenario=frames mode=normal block=block:01a23af0-8d41-7c8e-a7c9-b5975a1396ed ==
 ----- t+1 -----
                           _____ _   _  ___   ___  _   _
                         |_   _| | | |/ _ \ / _ \| | | |
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    caebc4c
+                                    54522f2
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 解释一下旁路缓存为什么要防击穿
  ● Understanding request · 1s   ↩ steer · ctrl+↩ queue · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-F3cZ1m                                       openai/fake-sse
+/tmp/thooh-scenario-qtGTOw                                       openai/fake-sse
 ----- t+2 -----
                           _____ _   _  ___   ___  _   _
                         |_   _| | | |/ _ \ / _ \| | | |
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    caebc4c
+                                    54522f2
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 解释一下旁路缓存为什么要防击穿
   [第1次请求]思考-甲乙丙
  ● Understanding request · 2s   ↩ steer · ctrl+↩ queue · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-F3cZ1m                                       openai/fake-sse
+/tmp/thooh-scenario-qtGTOw                                       openai/fake-sse
 ----- t+3 -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    caebc4c
+                                    54522f2
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 解释一下旁路缓存为什么要防击穿
@@ -38,12 +38,12 @@
   [第1次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-F3cZ1m                                       openai/fake-sse
+/tmp/thooh-scenario-qtGTOw                                       openai/fake-sse
 ----- t+4 -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    caebc4c
+                                    54522f2
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 解释一下旁路缓存为什么要防击穿
@@ -51,12 +51,12 @@
   [第1次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-F3cZ1m                                       openai/fake-sse
+/tmp/thooh-scenario-qtGTOw                                       openai/fake-sse
 ----- final -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    caebc4c
+                                    54522f2
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 解释一下旁路缓存为什么要防击穿
@@ -64,7 +64,7 @@
   [第1次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-F3cZ1m                                       openai/fake-sse
+/tmp/thooh-scenario-qtGTOw                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=normal
 [fake_gateway] request#1 mode=normal stream=True path=/v1/responses
