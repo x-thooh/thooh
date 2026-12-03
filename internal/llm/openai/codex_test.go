@@ -240,3 +240,28 @@ func TestOpenAIDefaultModels(t *testing.T) {
 		t.Fatalf("default models = %q/%q, want gpt-6.1-sol for both", DefaultModel, DefaultCodexModel)
 	}
 }
+
+// The Codex path buffers the whole SSE body before parsing, so OnDelta must
+// never fire. Firing would paint a streaming block that only gets its content
+// after generation has already finished — the wait the user sees would be a lie.
+func TestCodexCompleteNeverCallsOnDelta(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = w.Write([]byte(codexCompletedStream))
+	}))
+	defer srv.Close()
+
+	var deltas int
+	resp, err := newTestCodex(srv).Complete(context.Background(), llm.Request{
+		OnDelta: func(llm.Delta) { deltas++ },
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if deltas != 0 {
+		t.Fatalf("buffered codex path emitted %d deltas", deltas)
+	}
+	if len(resp.Content) == 0 {
+		t.Fatal("empty response")
+	}
+}

@@ -32,7 +32,7 @@ ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'c
 | --- | --- | --- |
 | chatcompletions / openrouter | `internal/llm/chatcompletions/client_test.go` `TestCompleteWithoutStreamingNeverCallsOnDelta` | 通过：`OnDelta` 零触发，请求仍能编码 |
 | google | `internal/llm/google/client_test.go` `TestCompleteWithoutStreamingNeverCallsOnDelta` | 通过：同上 |
-| Codex 订阅（缓冲） | `parseCodexStream` 调 `decodeResponsesStream(..., nil)`，`internal/llm/openai/codex_test.go` 现有用例 | 通过：整包解析路径不变 |
+| Codex 订阅（缓冲） | `internal/llm/openai/codex_test.go` `TestCodexCompleteNeverCallsOnDelta` | 通过：即使传入 `OnDelta` 也零触发；`parseCodexStream` 调 `decodeResponsesStream(..., nil)`，整包解析路径不变 |
 | 网关忽略 `stream:true` | `internal/llm/openai/stream_test.go` `TestDecodeResponsesStreamAcceptsPlainJSONBody` + `scenarios.sh fallback` | 通过：回退成整包 JSON，答案正常渲染，无残留空块 |
 
 ### 2. 流式期间的交互

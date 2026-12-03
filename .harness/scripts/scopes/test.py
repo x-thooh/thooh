@@ -61,7 +61,18 @@ def check_race(data, findings):
             f"race = {data.get('race')!r}，必须为 'pass'（go test -race 无数据竞争）")
 
 
+# 每核负载超过这个值，benchmark 数字就不是代码的度量：实测同一份二进制在
+# load 12/14 核时，ChatSystem 从 730ns 漂到 2901ns（4 倍），谁也没改。
+# 此时如实降级为 WARN —— 假装通过等于用噪声发通行证。
+BUSY_LOAD_PER_CPU = 0.7
+
+
 def check_benchmarks(data, findings):
+    load = number(data.get("load_avg"))
+    cpus = number(data.get("cpu_count"))
+    # 比值算一次：f-string 里直接写 load / cpus，类型检查器收窄不到 busy 分支内。
+    load_per_cpu = load / cpus if load is not None and cpus else None
+    busy = load_per_cpu is not None and load_per_cpu > BUSY_LOAD_PER_CPU
     for bench in as_list(data.get("benchmarks")):
         if not isinstance(bench, dict):
             add(findings, "ERROR", NAME, REL, 1, "TST003", "benchmarks 条目必须是对象")
@@ -73,6 +84,12 @@ def check_benchmarks(data, findings):
                 f"benchmark {bench.get('name', '?')} 缺 ns_per_op / baseline_ns_per_op")
             continue
         if current > baseline * 1.2:
+            if busy:
+                add(findings, "WARN", NAME, REL, 1, "TST003",
+                    f"benchmark {bench.get('name', '?')} 从 {baseline}ns 到 {current}ns（>20%），"
+                    f"但测量时每核负载 {load_per_cpu:.2f} > {BUSY_LOAD_PER_CPU}："
+                    "满载机器上基准不可比，先按机器忙处理；空闲机重跑 just evidence 再判")
+                continue
             add(findings, "ERROR", NAME, REL, 1, "TST003",
                 f"benchmark {bench.get('name', '?')} 从 {baseline}ns 退化到 {current}ns（>20%）")
 

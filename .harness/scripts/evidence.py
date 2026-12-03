@@ -256,11 +256,8 @@ def main(argv=None):
     # -p 1：`go test ./...` 默认并发跑多个包的测试二进制，benchmark 互相抢 CPU
     # （实测同代码 2361 → 3587ns），对比出来的就是机器负载而不是代码。
     # -count 3 + 取最小值：单样本在满载机器上不可复现，见 parse_bench。
-    proc = run(
-        [go, "test", "-run", "^$", "-bench", ".", "-benchmem", "-count", "3", "-p", "1", "./..."],
-        go_src,
-        tool_env,
-    )
+    bench_args = ["-run", "^$", "-bench", ".", "-benchmem", "-count", "3", "-p", "1", "./..."]
+    proc = run([go, "test", *bench_args], go_src, tool_env)
     if proc.returncode != 0:
         return fail("benchmark 失败；未写入证据", proc.stdout + proc.stderr)
     current = parse_bench(proc.stdout)
@@ -291,11 +288,17 @@ def main(argv=None):
         "at": at,
         "notes": f"由 .harness/scripts/evidence.py 在 {commit[:12]} 生成；build/vet/lint 全部 exit 0",
     })
+    # 把测量环境一并写进证据。基准值是在某次运行的环境下测的，机器满载时
+    # 同一份代码能慢 60% 以上——不记录环境，门禁就只能把负载判成代码退化。
+    load_avg = os.getloadavg()[0] if hasattr(os, "getloadavg") else None
     write_json(root / TEST_REL, {
         "cases": cases,
         "race": "pass",
         "coverage": cover,
         "benchmarks": benchmarks,
+        "load_avg": round(load_avg, 2) if load_avg is not None else None,
+        "cpu_count": os.cpu_count(),
+        "bench_protocol": " ".join(bench_args),
         "commit": commit,
         "at": at,
         "notes": "由 .harness/scripts/evidence.py 生成；覆盖率与 benchmark 来自真实命令",
