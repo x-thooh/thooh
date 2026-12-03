@@ -132,14 +132,22 @@ delta（0.6s/片）以留出交互窗口。
 ## 门禁结果
 
 ```text
-$ just check          → 0 ERROR, 14 WARN
+$ just check          → 0 ERROR, WARN 数随机器负载浮动（见下）
 $ go test -race ./... → 27 个包全 ok，0 失败
 $ just selftest       → exit 0（reverse 全 PASS、13 条 commit 校验、3 条 benchmark 自检）
 $ just evidence       → case 619，覆盖率 84.0%，race pass
 ```
 
-14 条 WARN 全部可解释：10 条既有 `EXAMPLE001`（示例门记录）+ 1 条既有
-`internal/mcp/mcp_test.go` IMP003 + 4 条 `TST003`（见下）。
+WARN 构成固定为三块，其中只有第三块会浮动：
+
+| 类别 | 条数 | 说明 |
+| --- | --- | --- |
+| `EXAMPLE001` | 10 | 既有：`.harness/deliverables/` 里门记录与 artifact 仍是示例数据 |
+| `IMP003` | 1 | 既有：`internal/mcp/mcp_test.go` 超 400 行 |
+| `TST003` | 4–5 | 随测量时机器负载浮动；每核负载 > 0.7 时按「基准不可比」降级为 WARN |
+
+交付时实测 **16 WARN**（10 + 1 + 5，`BenchmarkWorkflowRender` 也超了基线）。第三块的
+条数不该被写死进文档，也不该被当成「本轮新增的账」——它反映的是取证时机器有多忙。
 
 ### benchmark 为什么不判退化
 
