@@ -1,18 +1,29 @@
-== scenario=queue mode=normal block=block:01a23b68-af5c-7edc-922a-a5de4a3bcc3e ==
+== scenario=queue mode=normal block=block:01a23b88-8814-7422-b3af-20b57fcadb8a ==
 ----- after-queue -----
-                          | | | |_| | | | | | | | |_| |
-                          | | |  _  | |_| | |_| |  _  |
-                          |_| |_| |_|\___/ \___/|_| |_|
-                                    4bf0665
-                            @ add files · / commands
-             TIP: Press tab to show the workflow while Thooh works.
+                                                                                                                                                     _____ _   _  ___   ___  _   _
+                                                                                                                                                    |_   _| | | |/ _ \ / _ \| | | |
+                                                                                                                                                      | | | |_| | | | | | | | |_| |
+                                                                                                                                                      | | |  _  | |_| | |_| |  _  |
+                                                                                                                                                      |_| |_| |_|\___/ \___/|_| |_|
+                                                                                                                                                                d236cbf
+                                                                                                                                                       @ add files · / commands
+                                                                                                                                        TIP: Press tab to show the workflow while Thooh works.
 › 第三条
 · queued next: 排队的第四条
   [第1次请求]思考-甲乙丙
  ● Understanding request · 3s   next queued · ↩ steer · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-nB65xH                                       openai/fake-sse
+/tmp/thooh-scenario-pXXRma                                                                                                                                                                                                                                                                                              openai/fake-sse
 ----- final -----
+                                                                                                                                                     _____ _   _  ___   ___  _   _
+                                                                                                                                                    |_   _| | | |/ _ \ / _ \| | | |
+                                                                                                                                                      | | | |_| | | | | | | | |_| |
+                                                                                                                                                      | | |  _  | |_| | |_| |  _  |
+                                                                                                                                                      |_| |_| |_|\___/ \___/|_| |_|
+                                                                                                                                                                d236cbf
+                                                                                                                                                       @ add files · / commands
+                                                                                                                                        TIP: Press tab to show the workflow while Thooh works.
+› 第三条
 · queued next: 排队的第四条
   [第1次请求]思考-甲乙丙
   [第1次请求]答案：好。
@@ -22,7 +33,7 @@
   [第2次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-nB65xH                                       openai/fake-sse
+/tmp/thooh-scenario-pXXRma                                                                                                                                                                                                                                                                                              openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=normal
 [fake_gateway] request#1 mode=normal stream=True path=/v1/responses

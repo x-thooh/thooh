@@ -1,18 +1,18 @@
-== scenario=fallback mode=json-fallback block=block:01a23b69-46da-7ae1-a6e1-e00619e5a99a ==
+== scenario=fallback mode=json-fallback block=block:01a23b89-1f86-7829-8ab8-1fbf6bc3bf56 ==
 ----- final -----
                           _____ _   _  ___   ___  _   _
                         |_   _| | | |/ _ \ / _ \| | | |
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                    4bf0665
+                                    d236cbf
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 测试回退路径
   JSON 回退路径的答案：网关忽略了 stream:true。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-GSyKqt                                       openai/fake-sse
+/tmp/thooh-scenario-EGszr8                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=json-fallback
 [fake_gateway] request#1 mode=json-fallback stream=True path=/v1/responses
