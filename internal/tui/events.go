@@ -265,11 +265,15 @@ func gitBranch() string {
 }
 
 // appendStreamText grows the block text is streaming into, creating it on the
-// first chunk. The block is always the newest one when this runs: nothing else
-// is appended while a single response streams.
+// first chunk. A block is reusable only while it is the newest one: a retry
+// clears it in place, but once a tool card was appended the response has moved
+// on, and refilling the old block would paint this text above that card.
 func (m *model) appendStreamText(target **streamBlock, muted bool, text string) {
 	if text == "" {
 		return
+	}
+	if *target != nil && m.blockIndex(*target) != len(m.blocks)-1 {
+		*target = nil
 	}
 	if *target == nil {
 		*target = &streamBlock{muted: muted}
@@ -321,15 +325,22 @@ func (m *model) dropEmptyStreamBlock(target **streamBlock) {
 	*target = nil
 }
 
-// resetStream clears streamed text in place for a retried request.
+// resetStream ends the streamed text of an attempt that is starting over. A
+// retry of the same request clears the block in place, so the second attempt
+// replaces the first instead of stacking under it. Once the transcript moved on
+// (a tool card followed that reasoning), the block is history and stays where
+// it happened; the next text opens a new block below it.
 func (m *model) resetStream() {
 	m.dropStreamText()
 	if m.streamReasoning == nil {
 		return
 	}
-	m.streamReasoning.text = ""
-	if i := m.blockIndex(m.streamReasoning); i >= 0 {
-		m.invalidateRenderedFrom(i)
+	index := m.blockIndex(m.streamReasoning)
+	if index != len(m.blocks)-1 {
+		m.streamReasoning = nil
+		return
 	}
+	m.streamReasoning.text = ""
+	m.invalidateRenderedFrom(index)
 	m.refreshViewport()
 }

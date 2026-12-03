@@ -129,3 +129,88 @@ func TestEmptyDeltaCreatesNoBlock(t *testing.T) {
 		t.Fatalf("blocks = %d, want none: an empty delta is not content", len(m.blocks))
 	}
 }
+
+// A tool call sits between the two rounds of one Send, and no EventDone is
+// emitted between them. The second round's reasoning must therefore open a new
+// block: refilling the first round's block would paint it above the tool card it
+// actually came after.
+func TestReasoningAfterToolCallKeepsChronologicalOrder(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "round one"})
+	m.handleEvent(agent.Event{Kind: agent.EventToolCall, Name: "bash", Args: map[string]any{"command": "echo hi"}})
+	m.handleEvent(agent.Event{Kind: agent.EventToolResult, Name: "bash", Text: "hi"})
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "round two"})
+
+	var order []string
+	for _, b := range m.blocks {
+		switch v := b.(type) {
+		case *streamBlock:
+			order = append(order, v.text)
+		default:
+			order = append(order, "tool")
+		}
+	}
+	if len(order) != 3 || order[0] != "round one" || order[1] != "tool" || order[2] != "round two" {
+		t.Fatalf("block order = %v, want [round one tool round two]", order)
+	}
+}
+
+// Answer text and reasoning are treated differently on purpose: a retried
+// answer drops the stale progress block (the response's own block will replace
+// it anyway), while reasoning is kept — it is the only copy and stays where it
+// happened. This pins that asymmetry so a future cleanup cannot collapse them.
+func TestResetDropsStaleAnswerButKeepsReasoning(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "round one thinking"})
+	m.handleEvent(agent.Event{Kind: agent.EventToolCall, Name: "bash", Args: map[string]any{"command": "echo hi"}})
+	m.handleEvent(agent.Event{Kind: agent.EventToolResult, Name: "bash", Text: "hi"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "stale answer"})
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "fresh answer"})
+
+	var streaming []string
+	for _, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok {
+			streaming = append(streaming, sb.text)
+		}
+	}
+	want := []string{"round one thinking", "fresh answer"}
+	if len(streaming) != len(want) {
+		t.Fatalf("streaming blocks = %v, want %v", streaming, want)
+	}
+	for i := range want {
+		if streaming[i] != want[i] {
+			t.Fatalf("streaming block %d = %q, want %q", i, streaming[i], want[i])
+		}
+	}
+}
+
+// appendStreamText owns one invariant: a block may only be refilled while it is
+// the newest one. Normal flows reach the same state through resetStream, so this
+// exercises the guard directly — without it, a stale pointer would splice new
+// text into an old position (above whatever was appended in between).
+func TestAppendStreamTextStartsNewBlockWhenTargetIsStale(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "stale"})
+	stale := m.streamReasoning
+	if stale == nil {
+		t.Fatal("expected a streaming block")
+	}
+
+	// Something else lands after it, so the pointer no longer names the newest
+	// block; the next chunk must open a new one instead of refilling this.
+	m.appendBlock(textBlock{text: "in between"})
+	m.appendStreamText(&m.streamReasoning, true, "fresh")
+
+	if len(m.blocks) != 3 {
+		t.Fatalf("blocks = %d, want 3: %#v", len(m.blocks), m.blocks)
+	}
+	if got := stale.text; got != "stale" {
+		t.Fatalf("stale block text = %q, want it untouched", got)
+	}
+	fresh, ok := m.blocks[2].(*streamBlock)
+	if !ok || fresh == stale || fresh.text != "fresh" {
+		t.Fatalf("block[2] = %#v, want a new block holding %q", m.blocks[2], "fresh")
+	}
+}
