@@ -300,29 +300,37 @@ func (m *model) dropStreamText() {
 }
 
 // finishStream ends the request without dropping what it streamed: a turn that
-// fails mid-answer leaves the partial text as the only copy of it. Blocks that
-// ended up empty are dropped instead — a reset clears the text in place, so a
-// retry that answers without reasoning would otherwise leave a block rendering
-// as one blank line.
+// fails mid-answer leaves the partial text as the only copy of it.
+//
+// Empty streamed blocks are swept by scanning the transcript, not by checking
+// the two pointers. The pointers can miss one: reasoning is newest → reset
+// clears it in place and keeps the pointer → something else is appended → the
+// next reasoning delta redirects that same pointer to a new block, leaving the
+// cleared one unreachable. It would then render as a single blank line.
 func (m *model) finishStream() {
-	m.dropEmptyStreamBlock(&m.streamText)
-	m.dropEmptyStreamBlock(&m.streamReasoning)
+	m.streamText = nil
+	m.streamReasoning = nil
+	m.sweepEmptyStreamBlocks()
 }
 
-func (m *model) dropEmptyStreamBlock(target **streamBlock) {
-	if *target == nil {
+func (m *model) sweepEmptyStreamBlocks() {
+	kept := m.blocks[:0]
+	first := -1
+	for i, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && sb.text == "" {
+			if first < 0 {
+				first = i
+			}
+			continue
+		}
+		kept = append(kept, b)
+	}
+	if first < 0 {
 		return
 	}
-	if (*target).text != "" {
-		*target = nil
-		return
-	}
-	if i := m.blockIndex(*target); i >= 0 {
-		m.blocks = append(m.blocks[:i], m.blocks[i+1:]...)
-		m.invalidateRenderedFrom(i)
-		m.refreshViewport()
-	}
-	*target = nil
+	m.blocks = kept
+	m.invalidateRenderedFrom(first)
+	m.refreshViewport()
 }
 
 // resetStream ends the streamed text of an attempt that is starting over. A

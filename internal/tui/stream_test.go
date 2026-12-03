@@ -233,3 +233,33 @@ func TestResetThenAppendLeavesNoOrphanEmptyBlock(t *testing.T) {
 		}
 	}
 }
+
+// The same pointer can orphan a block that was cleared in place: reasoning is
+// newest → reset clears it (pointer kept) → something else is appended → the
+// next reasoning delta redirects the pointer to a new block. The cleared one is
+// now unreachable by the pointers finishStream inspects, so it must be swept by
+// scanning the transcript instead.
+func TestOrphanedEmptyReasoningBlockIsSwept(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "first attempt"})
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+	m.appendBlock(textBlock{text: "in between"})
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "second attempt"})
+	m.finishStream()
+
+	for i, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && sb.text == "" {
+			t.Fatalf("block[%d] is an orphaned empty streamBlock: renders as a blank line", i)
+		}
+	}
+	// 清理后只剩中间那块文本与第二次思考：被清空的孤儿块应当已经消失。
+	if len(m.blocks) != 2 {
+		t.Fatalf("blocks = %d, want 2 (text, reasoning): %#v", len(m.blocks), m.blocks)
+	}
+	if _, ok := m.blocks[0].(textBlock); !ok {
+		t.Fatalf("block[0] = %#v, want the in-between text block", m.blocks[0])
+	}
+	if sb, ok := m.blocks[1].(*streamBlock); !ok || sb.text != "second attempt" {
+		t.Fatalf("block[1] = %#v, want the second attempt's reasoning", m.blocks[1])
+	}
+}
