@@ -20,6 +20,11 @@ go test ./internal/llm/... ./internal/agent/ ./internal/tui/
 `.harness/scripts/verify.py`（各 scope 断言），不会调用 `tests/` 下的脚本。要连它
 一起跑，用 `just selftest`；交付前两者都应跑。
 
+这个脚本自己也被反向测过（否则一个从不失败的断言等于橡皮图章）：删掉
+`captures/steer.txt` 里两行 `[第1次请求]思考` 模拟「轮 1 思考被清空」的回归，脚本
+报 `FAIL steer.txt: 缺少标记 ['\[第1次请求\]思考']` 与块顺序 FAIL，退出码 1；
+恢复文件后 10 项全 PASS。
+
 ## 基线
 
 本轮开工时（HEAD = `2784f52`）`just check` 为 **2 ERROR**：
