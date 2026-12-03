@@ -46,7 +46,7 @@ delta（0.6s/片）以留出交互窗口。
 | 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死 |
 | 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`；第 1 次请求思考块被第 2 次替换，两份答案都在 | 通过（块清空见 P2-1） |
 | 流式中 ctrl+↩ queue | `scenarios.sh queue` | `· queued next: 排队的第四条` → 轮次结束才 `· starting queued follow-up` → 第二轮开始 | 通过 |
-| 纯工具轮次 | 真机 magpie：`读一下 go.mod 的前 5 行…` | tool 回执 `· Ran head -n 5 go.mod <1s` + 注释块 + 答案；无空流式块 | 通过 |
+| 纯工具轮次（有 reasoning 无 text） | `scenarios.sh tool-turn` | 第 1 次请求只回 reasoning + `function_call`（`response.completed.output` 里没有任何 message/text）：`tool-turn` 帧只有 `· Ran echo fake-tool-output <1s` + `● Reviewing results · 4s`，**没有空流式块、没有把工具 JSON 当答案**；第 2 次请求才出现 `[第2次请求]思考` + 答案，末尾 `✓ Done · 1 tool · 6s` | 通过 |
 | 重试 DeltaReset | `scenarios.sh retry` | 网关 `request#1` 吐 3 个 reasoning delta 后断流 → `request#2`；视图只有 `[第2次请求]思考` | 通过：第 1 轮残留被丢弃 |
 | 答案已流出后断流 | `scenarios.sh retry-answer` | `request#1` 吐 2 reasoning + 1 answer delta 后断流 → `request#2`；视图无「第一次尝试-答案残片」 | 通过：残片同样被丢弃 |
 | 长会话刷新成本 | `BenchmarkStreamRefreshLargeTranscript` | 400 块 0.52ms / 2000 块 2.28ms / 10000 块 11.3ms（6MB/次分配） | 见 P2-2 |

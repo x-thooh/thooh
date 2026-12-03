@@ -10,6 +10,7 @@
 #   retry     中途断流（drop-reasoning）→ 必须重试且无残留
 #   retry-answer 答案已流出后断流（drop-answer）→ 残片必须被丢弃
 #   fallback  网关忽略 stream:true 回整包 JSON
+#   tool-turn 纯工具轮次：第 1 次请求只有 reasoning + function_call，没有 text
 #
 # 依赖：rex（终端复用器）、go、python3。测完自己关窗口与网关，不留孤儿进程。
 
@@ -25,6 +26,7 @@ case "$SCENARIO" in
 retry) MODE=drop-reasoning ;;
 retry-answer) MODE=drop-answer ;;
 fallback) MODE=json-fallback ;;
+tool-turn) MODE=tool-turn ;;
 *) MODE=normal ;;
 esac
 
@@ -110,6 +112,15 @@ retry | retry-answer)
 fallback)
 	send_line '测试回退路径'
 	sleep 4
+	frame "final"
+	;;
+tool-turn)
+	# 第 1 次请求只回 reasoning + bash 工具调用；thooh 执行后发第 2 次请求，
+	# 那次才给答案。要看的是：工具轮里没有空流式块、没有把 JSON 当答案。
+	send_line '跑一下 echo fake-tool-output'
+	sleep 4
+	frame "tool-turn"
+	sleep 5
 	frame "final"
 	;;
 *)

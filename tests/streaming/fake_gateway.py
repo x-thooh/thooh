@@ -15,6 +15,8 @@
     drop-reasoning  第 1 次请求吐 3 个 reasoning delta 后断连接（无终止事件）
     drop-answer     第 1 次请求吐 2 个 reasoning + 1 个 answer delta 后断连接
     json-fallback   无视 stream:true，直接回一个普通 JSON 响应体
+    tool-turn       第 1 次请求只吐 reasoning + 一个 function_call（无任何 text），
+                    逼出「纯工具轮次」；第 2 次请求再吐 reasoning + answer
 
 服务端日志写到 stderr，一行一个请求，便于核对「客户端到底重试了几次」。
 """
@@ -99,12 +101,44 @@ class Gateway(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def _tool_turn(self):
+        """只给 reasoning + 一个工具调用，不给任何 answer text。
+
+        这一轮必须让 TUI 出现「有思考、无答案」的中间态：流式块不能是空的，
+        也不能把工具调用的 JSON 当成答案画出来。
+        """
+        for chunk in ["先看目录-甲", "先看目录-乙"]:
+            self._write(sse("response.reasoning_summary_text.delta", delta=chunk))
+
+        call = {
+            "type": "function_call",
+            "call_id": "call_fake_1",
+            "name": "bash",
+            "arguments": json.dumps({"command": "echo fake-tool-output"}),
+        }
+        self._write(sse("response.output_item.done", item=call))
+        self._write(
+            sse(
+                "response.completed",
+                response={
+                    "status": "completed",
+                    "output": [call],
+                    "usage": {"input_tokens": 10, "output_tokens": 3},
+                },
+            )
+        )
+        self.close_connection = True
+
     def _stream(self, attempt):
         self.send_response(200)
         self.send_header("content-type", "text/event-stream")
         self.send_header("cache-control", "no-cache")
         self.send_header("connection", "close")
         self.end_headers()
+
+        if Gateway.mode == "tool-turn" and attempt == 1:
+            self._tool_turn()
+            return
 
         drop_first = Gateway.mode in ("drop-reasoning", "drop-answer") and attempt == 1
         tag = f"[第{attempt}次请求]"
@@ -159,7 +193,13 @@ def main():
     parser.add_argument(
         "--mode",
         default="normal",
-        choices=["normal", "drop-reasoning", "drop-answer", "json-fallback"],
+        choices=[
+            "normal",
+            "drop-reasoning",
+            "drop-answer",
+            "json-fallback",
+            "tool-turn",
+        ],
     )
     args = parser.parse_args()
     Gateway.mode = args.mode
