@@ -152,3 +152,60 @@ func TestComplete_4xxNoRetry(t *testing.T) {
 		t.Fatalf("expected no retries on 4xx, got %d calls", calls)
 	}
 }
+
+// DeltaReset means "restream from the beginning", which only a retry does.
+// Emitting it on the first attempt would also wipe the previous round's
+// reasoning inside one Send (a steer), because that block is still the newest
+// one when the next round starts.
+func TestComplete_EmitsResetOnlyOnRetry(t *testing.T) {
+	var calls int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if atomic.AddInt32(&calls, 1) == 1 {
+			w.WriteHeader(503)
+			w.Write([]byte(`{"error":{"message":"overloaded"}}`))
+			return
+		}
+		w.WriteHeader(200)
+		w.Write([]byte(`{"status":"completed","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ok"}]}]}`))
+	}))
+	defer srv.Close()
+
+	var resets int
+	if _, err := newTestClient(srv).Complete(context.Background(), llm.Request{
+		Model:   "m",
+		OnDelta: func(d llm.Delta) {
+			if d.Kind == llm.DeltaReset {
+				resets++
+			}
+		},
+	}); err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if resets != 1 {
+		t.Fatalf("reset deltas = %d, want exactly 1 (the retry, not the first attempt)", resets)
+	}
+}
+
+// No retry means no reset at all: the first attempt has nothing to discard.
+func TestComplete_NoResetWhenFirstAttemptSucceeds(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(200)
+		w.Write([]byte(`{"status":"completed","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ok"}]}]}`))
+	}))
+	defer srv.Close()
+
+	var resets int
+	if _, err := newTestClient(srv).Complete(context.Background(), llm.Request{
+		Model:   "m",
+		OnDelta: func(d llm.Delta) {
+			if d.Kind == llm.DeltaReset {
+				resets++
+			}
+		},
+	}); err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if resets != 0 {
+		t.Fatalf("reset deltas = %d, want 0 on a first-attempt success", resets)
+	}
+}

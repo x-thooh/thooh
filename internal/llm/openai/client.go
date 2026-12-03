@@ -123,13 +123,17 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 	// helper deals in buffered bodies, and a stream has no equivalent, so the
 	// assembled response comes back this way rather than through it.
 	var streamed *llm.Response
+	var attempt int
 	result, err := retry.Do(ctx, retry.Options{Provider: c.Name(), ErrorLabel: "openai", MaxRetries: c.MaxRetries, BaseDelay: c.BaseDelay}, func(ctx context.Context) (retry.AttemptResult, error) {
 		streamed = nil
-		// A retry restreams from the beginning, so whatever the previous attempt
-		// already painted has to be discarded by the consumer.
-		if req.OnDelta != nil {
+		// Only a retry restreams, so only a retry may discard what was painted.
+		// Emitting this on the first attempt would also clear the reasoning of
+		// the *previous* round inside one Send (a steer), because that block is
+		// still the newest one when the next round starts.
+		if attempt > 0 && req.OnDelta != nil {
 			req.OnDelta(llm.Delta{Kind: llm.DeltaReset})
 		}
+		attempt++
 		// The idle guard cancels this context when the stream stalls, so it is
 		// per attempt: the outer ctx stays clean for the retry decision.
 		ctx, cancel := context.WithCancel(ctx)
