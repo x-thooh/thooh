@@ -103,3 +103,29 @@ func TestEmptyReasoningBlockIsDroppedWhenTheTurnEnds(t *testing.T) {
 		t.Fatalf("blocks = %d, want only the answer: %#v", len(m.blocks), m.blocks)
 	}
 }
+
+// resetStream runs at the start of every provider attempt, including the first
+// one, where no reasoning block exists yet. That early return must be a no-op
+// rather than creating a block to clear.
+func TestStreamResetBeforeAnyReasoningIsANoOp(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+
+	if len(m.blocks) != 0 {
+		t.Fatalf("blocks = %d, want none: reset must not create a block", len(m.blocks))
+	}
+	if m.streamReasoning != nil || m.streamText != nil {
+		t.Fatal("reset created a streaming pointer out of nothing")
+	}
+}
+
+// Empty deltas are not text: they must not create a block that renders blank.
+func TestEmptyDeltaCreatesNoBlock(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: ""})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: ""})
+
+	if len(m.blocks) != 0 {
+		t.Fatalf("blocks = %d, want none: an empty delta is not content", len(m.blocks))
+	}
+}
