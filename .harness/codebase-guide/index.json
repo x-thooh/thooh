@@ -139,6 +139,10 @@
       "kind": "file"
     },
     {
+      "path": "docs/streaming-test-report.md",
+      "kind": "file"
+    },
+    {
       "path": "install.sh",
       "kind": "file"
     },
@@ -261,6 +265,10 @@
     {
       "path": "tests/reverse.py",
       "kind": "file"
+    },
+    {
+      "path": "tests/streaming",
+      "kind": "dir"
     },
     {
       "path": "thooh.yaml",

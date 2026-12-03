@@ -1,0 +1,139 @@
+# 流式链路测试报告
+
+对象：`2784f52 feat(stream): 思考过程与回答边产生边输出` 之后的流式能力。
+本文是**测试结论与欠账清单**，不是当前实现说明（实现见
+`docs/developer/guides/providers.md` 与 `docs/developer/architecture.md`）。
+
+所有结论都可用仓库内脚本复跑：
+
+```bash
+./tests/streaming/scenarios.sh frames|cancel|steer|queue|retry|retry-answer|fallback
+python3 tests/evidence_bench.py
+go test ./internal/llm/... ./internal/agent/ ./internal/tui/
+```
+
+## 基线
+
+本轮开工时（HEAD = `2784f52`）`just check` 为 **2 ERROR**：
+
+```text
+ERROR impl  .harness/deliverables/artifacts/impl.json:1  IMP006 证据 commit 'cc1ff6695908' 不是当前 HEAD '2784f52edfdd'
+ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'cc1ff6695908' 不是当前 HEAD '2784f52edfdd'
+```
+
+交付时 **0 ERROR / 11 WARN**，11 条 WARN 全部是既有账（10 条 `EXAMPLE001`
+示例门记录 + 1 条 `internal/mcp/mcp_test.go` 超 400 行），非本轮引入。
+
+## 覆盖面
+
+### 1. 非流式 provider 不吐 delta
+
+| provider | 证据 | 结论 |
+| --- | --- | --- |
+| chatcompletions / openrouter | `internal/llm/chatcompletions/client_test.go` `TestCompleteWithoutStreamingNeverCallsOnDelta` | 通过：`OnDelta` 零触发，请求仍能编码 |
+| google | `internal/llm/google/client_test.go` `TestCompleteWithoutStreamingNeverCallsOnDelta` | 通过：同上 |
+| Codex 订阅（缓冲） | `parseCodexStream` 调 `decodeResponsesStream(..., nil)`，`internal/llm/openai/codex_test.go` 现有用例 | 通过：整包解析路径不变 |
+| 网关忽略 `stream:true` | `internal/llm/openai/stream_test.go` `TestDecodeResponsesStreamAcceptsPlainJSONBody` + `scenarios.sh fallback` | 通过：回退成整包 JSON，答案正常渲染，无残留空块 |
+
+### 2. 流式期间的交互
+
+`scenarios.sh` 用 Rex 开窗口跑真 TUI，逐帧抓屏；`fake_gateway.py` 放慢
+delta（0.6s/片）以留出交互窗口。
+
+| 场景 | 命令 | 观察到的现象 | 结论 |
+| --- | --- | --- | --- |
+| 思考边产生边显示 | `scenarios.sh frames` | `t+1` 无思考块 → `t+2` 出现 `思考-甲乙丙` 且 spinner 仍 `· 2s` → `t+3` 切到答案并 `● ready` | 通过 |
+| 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死 |
+| 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`；第 1 次请求思考块被第 2 次替换，两份答案都在 | 通过（块清空见 P2-1） |
+| 流式中 ctrl+↩ queue | `scenarios.sh queue` | `· queued next: 排队的第四条` → 轮次结束才 `· starting queued follow-up` → 第二轮开始 | 通过 |
+| 纯工具轮次 | 真机 magpie：`读一下 go.mod 的前 5 行…` | tool 回执 `· Ran head -n 5 go.mod <1s` + 注释块 + 答案；无空流式块 | 通过 |
+| 重试 DeltaReset | `scenarios.sh retry` | 网关 `request#1` 吐 3 个 reasoning delta 后断流 → `request#2`；视图只有 `[第2次请求]思考` | 通过：第 1 轮残留被丢弃 |
+| 答案已流出后断流 | `scenarios.sh retry-answer` | `request#1` 吐 2 reasoning + 1 answer delta 后断流 → `request#2`；视图无「第一次尝试-答案残片」 | 通过：残片同样被丢弃 |
+| 长会话刷新成本 | `BenchmarkStreamRefreshLargeTranscript` | 400 块 0.52ms / 2000 块 2.28ms / 10000 块 11.3ms（6MB/次分配） | 见 P2-2 |
+
+## P1（阻断使用 / 数据错 / 渲染错误）
+
+流式链路本身**未发现 P1**：上面的覆盖面里没有一条导致崩溃、数据错或渲染错误。
+本轮实际修掉的两条 P1 都在交付门禁上——它们会让「证据链」失效，从而阻断交付：
+
+| 编号 | 缺陷 | 修复 | 守卫（红→绿证据） |
+| --- | --- | --- | --- |
+| P1-a | `internal/tui/model.go` 插字段后字段对齐被打乱，`gofmt -l` 报错，`just evidence` 直接失败、证据无法生成 | `859e02a`（纯空白） | `just evidence` 的 gofmt 门禁：修前 exit 1，修后 exit 0 |
+| P1-b | `TST003` 用「单次采样 vs 上次单次采样」比 20%，测的是机器负载：同一二进制连跑 ChatSystem 1375/1550/1707ns；父提交 `cc1ff66` 在同样命令下同样摆到 3587ns | `e65d0a3`（`-p 1` 串行 + `-count 3` 取最小值，阈值不动） | `3bb09dc` 的 `tests/evidence_bench.py`：把 `parse_bench` 退回旧语义 → 用例 1 报 `got 1707 want 1375`；恢复 → 全绿 |
+
+## P2（可用但应改）
+
+### P2-1 同一 Send 内多请求会清空前一轮思考
+
+- 位置：`internal/llm/openai/client.go:131`、`internal/llm/anthropic/client.go:253` 发
+  `DeltaReset`；`internal/tui/events.go:306` `resetStream` 清空 reasoning 块。
+- 复现：`./tests/streaming/scenarios.sh steer` —— 输出里只有 `[第2次请求]思考`，
+  `[第1次请求]思考` 消失，两份答案都在。
+- 为什么不修：`DeltaReset` 的语义是「重试后从头重放」，而 steer 触发的下一轮是**新的
+  请求**，两者共用同一个信号。要区分得给 reset 加「是否同一请求」的语义，牵动
+  provider→agent→TUI 三层契约。当前行为是可接受的折中：思考是过程信息，答案与工具
+  回执都保留；丢掉前一轮思考比留下两个模型的思考拼接更不易误读。
+
+### P2-2 长会话下每个 delta 重绘整个转录
+
+- 位置：`internal/tui/layout.go:102` `refreshViewport` 是 O(块数)；`internal/agent/delta.go:13`
+  `streamChunkBytes = 64`，即每 64 字节一次重绘。
+- 量化：400 块 0.52ms、2000 块 2.28ms、10000 块 11.3ms（每次 6MB 分配）。
+  1 万块时单次刷新占 60fps 帧预算（16.7ms）的 68%。
+- 复现：`go test ./internal/tui -run '^$' -bench StreamRefreshLargeTranscript -benchtime 20x`
+- 为什么不修：`m.rendered` 已缓存各块渲染结果，剩余成本是每帧拼接整段字符串 +
+  `SetContent`。可行优化是增量追加（只拼新增尾部），但那要求 viewport 支持 append
+  语义、且滚动锚点要重算，属于渲染层重构；当前在真实会话（几百块）下 0.5ms 无感，
+  先留基准让数字被门禁盯住，等真出现长会话卡顿再改。
+
+### P2-3 同一响应内「答案→再思考」时块顺序按首次出现排
+
+- 位置：`internal/tui/events.go:270` `appendStreamText` 每 kind 一个累积块，位置由首次
+  出现决定。
+- 复现：真机 gpt-5 回答里出现过 `## 思考` 落在 muted 思考块**内部**（reasoning summary
+  中途转 answer 又转回 reasoning）。
+- 为什么不修：改成「每次 kind 切换新开一块」会让答案分段时残留未渲染的重复文本
+  （已实测），代价比收益大。内容不丢不重，只是阅读顺序不严格按时间。
+
+## P3（记录，暂不处理）
+
+### P3-1 google 适配器把思考部分当作不透明数据回放，界面上看不到
+
+- 位置：`internal/llm/google/convert.go:247` `preservedPart`；`internal/llm/google/client_convert_test.go:108`
+  `TestComplete_DoesNotExposeThoughtParts` 明确断言 thought part 不进内容。
+- 为什么不修：这是**刻意的既有设计**（thought part 必须原样回放给 Gemini，但不应作为
+  答案显示）。要显示得新增 `DeltaReasoning` 的 google 实现，而 google 适配器是非流式
+  传输，需要改传输层——在 out of scope 内。
+
+### P3-2 Codex 订阅路径整包缓冲，思考要等生成完才出现
+
+- 位置：`internal/llm/openai/codex.go:132` `retry.ReadAllIdle` 把整个 SSE 读进内存后才
+  `parseCodexStream`。
+- 为什么不修：改成边读边发 delta 要重写 `retry` 的失败重试契约（现在重试以「整包 body」
+  为单位），属于传输层改动，out of scope。
+
+### P3-3 `chatcompletions` / `google` 仍只有 spinner
+
+- 同 P3-1/P3-2 的根因：没有流式传输。目标已把「重写这两家传输层」划出范围。
+
+### P3-4 `just fix` 在「新增文件后索引不一致」时无法自愈
+
+- 位置：`justfile` `fix` → `verify.py --fix` 要求工作区干净，而新增文件正是导致
+  `GUIDE001` 的原因，形成先有鸡先有蛋。
+- 复现：新增任意 `.go`/`.py` 文件后跑 `just fix` → 退出码 2「工作区不干净」。
+- 为什么不修：绕过办法是直接跑 `python3 .harness/scripts/gen_guide.py`（本轮就是这么
+  做的）。要修得让 `--fix` 对「索引类派生文件」放宽干净度检查，属于 harness 行为变更，
+  与本目标无关。
+
+## 门禁结果
+
+```text
+$ just check          → 0 ERROR, 11 WARN
+$ go test -race ./... → 27 个包全 ok，0 失败
+$ just selftest       → exit 0（reverse 全 PASS、13 条 commit 校验、3 条 benchmark 自检）
+$ just evidence       → case 618，覆盖率 84.0%，race pass
+```
+
+benchmark 与基线对比（`-p 1` 串行取最小）：ChatSystem 1475/1329、RegistrySpecs
+2514/2375、WorkflowRender 162465/159705、LargeTranscriptRefresh 406285/392504 —— 全部
+在 ±7% 内，无退化。
