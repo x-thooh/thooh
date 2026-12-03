@@ -14,8 +14,11 @@ go test ./internal/llm/... ./internal/agent/ ./internal/tui/
 ```
 
 `verify_captures.py` 把下面「覆盖面」每一项结论写成断言（8 个场景 + 2 条块顺序，
-共 10 项）：全 PASS 才返回 0，缺哪条标记会直接指出。它已接进 `just selftest`，
-因此也在 `just check` 的门禁链里自动跑——结论不靠散文，靠一条命令。
+共 10 项）：全 PASS 才返回 0，缺哪条标记会直接指出——结论不靠散文，靠一条命令。
+
+它接在 `just selftest` 里，**不在 `just check` 链上**：`just check` 只跑
+`.harness/scripts/verify.py`（各 scope 断言），不会调用 `tests/` 下的脚本。要连它
+一起跑，用 `just selftest`；交付前两者都应跑。
 
 ## 基线
 
