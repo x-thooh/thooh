@@ -42,9 +42,13 @@ ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'c
 delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落在
 `tests/streaming/captures/<场景>.txt`，可直接打开核对（含网关收到的请求序列）。
 
-**抓屏取自哪个二进制**：全部八张图由 HEAD `caebc4c` 的 `thooh` 生成，每张首屏都带
+**抓屏取自哪个二进制**：全部八张图由 `caebc4c` 的 `thooh` 生成，每张首屏都带
 `caebc4c` 版本行，可据此判断图是否对应当前代码。早先这批图是 `2784f52-dirty`
 （P1-1/P1-2 修复之前）留下的，被审计指出「拿旧图当已修证据」后已全部重跑替换。
+
+`caebc4c..HEAD` 只改过 `docs/` 与 `tests/streaming/captures/`，**没有任何 `.go`
+改动**（`git diff --name-only caebc4c..HEAD -- '*.go'` 为空），所以这批图对应的
+二进制与当前 HEAD 的二进制等价。
 
 | 场景 | 命令 | 观察到的现象 | 结论 |
 | --- | --- | --- | --- |
