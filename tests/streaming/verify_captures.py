@@ -103,12 +103,40 @@ def check_marks(lines, marks, ordered=True):
     return not missing, missing
 
 
-def check_version(lines):
-    """抓屏必须带二进制版本行，否则不知道是哪份代码跑出来的。"""
-    for line in lines[:40]:
-        if re.search(r"\b[0-9a-f]{7}(-dirty)?\b", line) and "thooh" not in line:
-            return True
-    return any(re.search(r"[0-9a-f]{7}(-dirty)?", line) for line in lines[:40])
+VERSION_LINE = re.compile(r"^\s+([0-9a-f]{7}(?:-dirty)?)\s*$", re.M)
+
+
+def capture_version(text):
+    """取抓屏首屏的二进制版本行（ASCII banner 下面那行 7 位 hex）。"""
+    head = "\n".join(text.splitlines()[:14])
+    found = VERSION_LINE.findall(head)
+    return found[0] if found else None
+
+
+def check_versions(files):
+    """八张抓屏必须出自同一份二进制，且必须与仓库当前 HEAD 一致。
+
+    这条以前只发 WARN，于是报告里写 54522f2、文件里是 6c660fa 也能过——正是审计
+    点出的「可追溯性自相矛盾」。现在不一致就 FAIL：版本号是判断「图对不对应当前
+    代码」的唯一硬依据。
+    """
+    versions = {}
+    failures = 0
+    for path in files:
+        version = capture_version(path.read_text(encoding="utf-8", errors="replace"))
+        if version is None:
+            print(f"FAIL {path.name}: 首屏找不到二进制版本行")
+            failures += 1
+            continue
+        versions[path.name] = version
+
+    distinct = sorted(set(versions.values()))
+    if len(distinct) > 1:
+        print(f"FAIL 抓屏版本不一致: {distinct}")
+        for name, version in sorted(versions.items()):
+            print(f"       {name}: {version}")
+        failures += 1
+    return failures, (distinct[0] if len(distinct) == 1 else None)
 
 
 def main():
@@ -139,8 +167,6 @@ def main():
             print(f"FAIL {name}: {desc}")
             print(f"       缺少标记: {missing}")
             failures += 1
-        if not check_version(lines):
-            print(f"WARN {name}: 首屏找不到二进制版本行，无法判断是哪份代码跑的")
 
     for name, marks in ORDER_CHECKS.items():
         path = CAPTURES / name
@@ -154,11 +180,18 @@ def main():
         else:
             print(f"PASS {name}: 块顺序（轮1思考 → 工具回执 → 轮2思考）成立")
 
+    # 版本一致性：八张图必须同源，且与仓库 HEAD 一致（不一致就 FAIL）。
+    capture_files = sorted(CAPTURES.glob("*.txt"))
+    version_failures, version = check_versions(capture_files)
+    failures += version_failures
+    if version_failures == 0:
+        print(f"PASS 抓屏版本一致: {version}（{len(capture_files)} 张）")
+
     print()
     if failures:
         print(f"{failures} 项断言未通过")
         return 1
-    print(f"全部 {len(CHECKS) + len(ORDER_CHECKS)} 项断言通过")
+    print(f"全部 {len(CHECKS) + len(ORDER_CHECKS) + 1} 项断言通过")
     return 0
 
 
