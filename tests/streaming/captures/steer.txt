@@ -1,0 +1,31 @@
+== scenario=steer mode=normal block=block:01a23a60-29bc-733c-8b58-781cc148fcc6 ==
+----- before-steer -----
+                          _____ _   _  ___   ___  _   _
+                        |_   _| | | |/ _ \ / _ \| | | |
+                          | | | |_| | | | | | | | |_| |
+                          | | |  _  | |_| | |_| |  _  |
+                          |_| |_| |_|\___/ \___/|_| |_|
+                                 2784f52-dirty
+                            @ add files · / commands
+             TIP: Press tab to show the workflow while Thooh works.
+› 第一条：写长一点
+  [第1次请求]思考-甲乙丙
+ ● Understanding request · 2s   ↩ steer · ctrl+↩ queue · esc interrupt
+ › Describe the outcome…   ↩ send
+/tmp/thooh-scenario-HrFGe2                                       openai/fake-sse
+----- after-steer -----
+                            @ add files · / commands
+             TIP: Press tab to show the workflow while Thooh works.
+› 第一条：写长一点
+  [第2次请求]思考-甲乙丙
+› 第二条：改成一句话
+· steering current turn
+  [第1次请求]答案：好。
+  [第2次请求]答案：好。
+ ● ready
+ › Describe the outcome…   ↩ send
+/tmp/thooh-scenario-HrFGe2                                       openai/fake-sse
+== 网关收到的请求 ==
+[fake_gateway] listening on 127.0.0.1:3511 mode=normal
+[fake_gateway] request#1 mode=normal stream=True path=/v1/responses
+[fake_gateway] request#2 mode=normal stream=True path=/v1/responses

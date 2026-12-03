@@ -296,10 +296,29 @@ func (m *model) dropStreamText() {
 }
 
 // finishStream ends the request without dropping what it streamed: a turn that
-// fails mid-answer leaves the partial text as the only copy of it.
+// fails mid-answer leaves the partial text as the only copy of it. Blocks that
+// ended up empty are dropped instead — a reset clears the text in place, so a
+// retry that answers without reasoning would otherwise leave a block rendering
+// as one blank line.
 func (m *model) finishStream() {
-	m.streamText = nil
-	m.streamReasoning = nil
+	m.dropEmptyStreamBlock(&m.streamText)
+	m.dropEmptyStreamBlock(&m.streamReasoning)
+}
+
+func (m *model) dropEmptyStreamBlock(target **streamBlock) {
+	if *target == nil {
+		return
+	}
+	if (*target).text != "" {
+		*target = nil
+		return
+	}
+	if i := m.blockIndex(*target); i >= 0 {
+		m.blocks = append(m.blocks[:i], m.blocks[i+1:]...)
+		m.invalidateRenderedFrom(i)
+		m.refreshViewport()
+	}
+	*target = nil
 }
 
 // resetStream clears streamed text in place for a retried request.

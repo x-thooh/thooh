@@ -82,3 +82,24 @@ func TestPartialStreamSurvivesAFailedTurn(t *testing.T) {
 		t.Fatalf("partial text = %q", got)
 	}
 }
+
+// A retry can come back without any reasoning text (the model answers straight
+// away). Reset clears the old text but keeps the block, so the turn would end
+// with an empty muted block that renders as a whole blank line.
+func TestEmptyReasoningBlockIsDroppedWhenTheTurnEnds(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "first attempt"})
+	m.handleEvent(agent.Event{Kind: agent.EventStreamReset})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantText, Text: "answer"})
+	m.handleEvent(agent.Event{Kind: agent.EventDone})
+	m.handleEvent(agent.Event{Kind: agent.EventDone}) // sendResultMsg also calls finishStream
+
+	for i, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && sb.text == "" {
+			t.Fatalf("block[%d] is an empty streamBlock: renders as a blank line", i)
+		}
+	}
+	if len(m.blocks) != 1 {
+		t.Fatalf("blocks = %d, want only the answer: %#v", len(m.blocks), m.blocks)
+	}
+}
