@@ -102,3 +102,25 @@ func benchmarkStreamDelta(b *testing.B, blocks int) {
 func BenchmarkStreamDelta_100Blocks(b *testing.B)  { benchmarkStreamDelta(b, 100) }
 func BenchmarkStreamDelta_1000Blocks(b *testing.B) { benchmarkStreamDelta(b, 1000) }
 func BenchmarkStreamDelta_5000Blocks(b *testing.B) { benchmarkStreamDelta(b, 5000) }
+
+// The refresh-only path at the sizes the report quotes. Without the 2000 case
+// the report's "2000 blocks 2.28ms" could not be reproduced by any落盘 benchmark.
+func benchmarkRefreshN(b *testing.B, n int) {
+	blocks := make([]block, n)
+	for i := range blocks {
+		blocks[i] = textBlock{text: fmt.Sprintf("Completed repository task %d with focused checks and review.", i)}
+	}
+	m := model{
+		width:    100,
+		blocks:   blocks,
+		viewport: viewport.New(viewport.WithWidth(100), viewport.WithHeight(40)),
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		m.refreshViewport()
+	}
+}
+
+func BenchmarkRefresh_400Blocks(b *testing.B)  { benchmarkRefreshN(b, 400) }
+func BenchmarkRefresh_2000Blocks(b *testing.B) { benchmarkRefreshN(b, 2000) }
