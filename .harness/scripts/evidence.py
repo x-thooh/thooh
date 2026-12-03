@@ -166,7 +166,11 @@ def parse_bench(output):
         name = match.group(1)
         if name.rsplit("-", 1)[-1].isdigit():
             name = name.rsplit("-", 1)[0]
-        found[name] = round(float(match.group(2)), 1)
+        value = round(float(match.group(2)), 1)
+        # `-count 3` 采样多次，取最小值：同一份二进制连跑三次能摆动 20% 以上，
+        # 用单样本对比上一次的单样本，会把噪声判成退化（TST003 误报）。
+        if name not in found or value < found[name]:
+            found[name] = value
     return found
 
 
@@ -249,7 +253,14 @@ def main(argv=None):
         except ValueError as exc:
             return fail(str(exc))
 
-    proc = run([go, "test", "-run", "^$", "-bench", ".", "-benchmem", "./..."], go_src, tool_env)
+    # -p 1：`go test ./...` 默认并发跑多个包的测试二进制，benchmark 互相抢 CPU
+    # （实测同代码 2361 → 3587ns），对比出来的就是机器负载而不是代码。
+    # -count 3 + 取最小值：单样本在满载机器上不可复现，见 parse_bench。
+    proc = run(
+        [go, "test", "-run", "^$", "-bench", ".", "-benchmem", "-count", "3", "-p", "1", "./..."],
+        go_src,
+        tool_env,
+    )
     if proc.returncode != 0:
         return fail("benchmark 失败；未写入证据", proc.stdout + proc.stderr)
     current = parse_bench(proc.stdout)
