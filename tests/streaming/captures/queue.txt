@@ -1,9 +1,9 @@
-== scenario=queue mode=normal block=block:01a23a60-5d2a-7aaa-b150-ddc1900e53da ==
+== scenario=queue mode=normal block=block:01a23acd-6e07-7a96-bfb1-582560edb612 ==
 ----- after-queue -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                 2784f52-dirty
+                                    caebc4c
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 第三条
@@ -11,7 +11,7 @@
   [第1次请求]思考-甲乙丙
  ● Understanding request · 3s   next queued · ↩ steer · esc interrupt
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-u31jqZ                                       openai/fake-sse
+/tmp/thooh-scenario-DeZzwN                                       openai/fake-sse
 ----- final -----
 · queued next: 排队的第四条
   [第1次请求]思考-甲乙丙
@@ -22,7 +22,7 @@
   [第2次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-u31jqZ                                       openai/fake-sse
+/tmp/thooh-scenario-DeZzwN                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=normal
 [fake_gateway] request#1 mode=normal stream=True path=/v1/responses

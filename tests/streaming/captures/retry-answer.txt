@@ -1,9 +1,9 @@
-== scenario=retry-answer mode=drop-answer block=block:01a23aaa-05e0-7635-aefb-e17d1c555570 ==
+== scenario=retry-answer mode=drop-answer block=block:01a23acd-d3fd-724d-a123-e3197242369e ==
 ----- final -----
                           | | | |_| | | | | | | | |_| |
                           | | |  _  | |_| | |_| |  _  |
                           |_| |_| |_|\___/ \___/|_| |_|
-                                 2784f52-dirty
+                                    caebc4c
                             @ add files · / commands
              TIP: Press tab to show the workflow while Thooh works.
 › 触发重试
@@ -11,7 +11,7 @@
   [第2次请求]答案：好。
  ● ready
  › Describe the outcome…   ↩ send
-/tmp/thooh-scenario-89DclS                                       openai/fake-sse
+/tmp/thooh-scenario-fqbURj                                       openai/fake-sse
 == 网关收到的请求 ==
 [fake_gateway] listening on 127.0.0.1:3511 mode=drop-answer
 [fake_gateway] request#1 mode=drop-answer stream=True path=/v1/responses
