@@ -72,7 +72,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 | 场景 | 命令 | 观察到的现象 | 结论 |
 | --- | --- | --- | --- |
 | 思考边产生边显示 | `scenarios.sh frames` | `t+1` 无思考块 → `t+2` 出现 `思考-甲乙丙` 且 spinner 仍 `· 2s` → `t+3` 切到答案并 `● ready` | 通过 |
-| 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死 |
+| 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死。**但抓屏只拍到 `after-esc` 一帧**，证明不了「取消后的答案在下一轮之后仍在」——这由 `TestCancelledTurnPartialAnswerSurvivesTheNextTurn` 守住（P1-5 修复前 FAIL） |
 | 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`。块序（`captures/steer.txt`，`fb5bde6`）：`[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` → `[第2次请求]思考` → `[第2次请求]答案`，两份答案都在，轮 1 思考留在原位 | 通过（早先会清空轮 1 思考，已由 P2-1 / `6c660fa` 修复） |
 | 流式中 ctrl+↩ queue | `scenarios.sh queue` | `· queued next: 排队的第四条` → 轮次结束才 `· starting queued follow-up` → 第二轮开始 | 通过 |
 | 纯工具轮次（有 reasoning 无 text） | `scenarios.sh tool-turn` | 第 1 次请求只回 reasoning + `function_call`（`response.completed.output` 里没有任何 message/text）。修复后的抓屏（`captures/tool-turn.txt`）块序为：`先看目录-甲乙`（轮 1 思考）→ `· Ran echo fake-tool-output <1s` → `[第2次请求]思考` → 答案，末尾 `✓ Done · 1 tool · 6s`。**没有空流式块、没有把工具 JSON 当答案**，且轮 1 思考留在工具回执之前（P1-2 修复前它会被轮 2 覆盖/错位） | 通过 |
