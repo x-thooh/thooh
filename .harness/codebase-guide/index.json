@@ -255,6 +255,10 @@
       "kind": "file"
     },
     {
+      "path": "tests/evidence_bench.py",
+      "kind": "file"
+    },
+    {
       "path": "tests/reverse.py",
       "kind": "file"
     },
