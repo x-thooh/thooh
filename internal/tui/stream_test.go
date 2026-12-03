@@ -263,3 +263,29 @@ func TestOrphanedEmptyReasoningBlockIsSwept(t *testing.T) {
 		t.Fatalf("block[1] = %#v, want the second attempt's reasoning", m.blocks[1])
 	}
 }
+
+// One response can interleave answer and reasoning: text → reasoning → text.
+// The final EventAssistantText replaces the answer, but only the tracked pointer
+// is dropped — the earlier answer fragment (now a separate block, because the
+// kind switch opened a new one) stays behind and the answer renders twice.
+func TestInterleavedAnswerAndReasoningRendersAnswerOnce(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "FIRST"})
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "THINK"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "SECOND"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantText, Text: "FIRSTSECOND"})
+	m.handleEvent(agent.Event{Kind: agent.EventDone})
+
+	var answers []string
+	for _, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && !sb.muted {
+			answers = append(answers, sb.text)
+		}
+	}
+	if len(answers) != 0 {
+		t.Fatalf("stale answer fragments left behind: %v (the answer is rendered twice)", answers)
+	}
+	if got := strings.Count(m.viewport.View(), "FIRST"); got != 1 {
+		t.Fatalf("answer text rendered %d times, want exactly 1", got)
+	}
+}

@@ -288,15 +288,30 @@ func (m *model) appendStreamText(target **streamBlock, muted bool, text string) 
 
 // dropStreamText removes the answer text still streaming in, because the
 // response's own block is about to replace it.
+//
+// It sweeps every answer stream block, not just the tracked one. One response
+// can interleave text → reasoning → text: the kind switch opens a second answer
+// block and moves the pointer to it, so dropping only the pointer would leave
+// the first fragment on screen and render the answer twice.
 func (m *model) dropStreamText() {
-	if m.streamText == nil {
+	m.streamText = nil
+	kept := m.blocks[:0]
+	first := -1
+	for i, b := range m.blocks {
+		if sb, ok := b.(*streamBlock); ok && !sb.muted {
+			if first < 0 {
+				first = i
+			}
+			continue
+		}
+		kept = append(kept, b)
+	}
+	if first < 0 {
 		return
 	}
-	if i := m.blockIndex(m.streamText); i >= 0 {
-		m.blocks = append(m.blocks[:i], m.blocks[i+1:]...)
-		m.invalidateRenderedFrom(i)
-	}
-	m.streamText = nil
+	m.blocks = kept
+	m.invalidateRenderedFrom(first)
+	m.refreshViewport()
 }
 
 // finishStream ends the request without dropping what it streamed: a turn that
