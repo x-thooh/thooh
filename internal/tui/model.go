@@ -69,18 +69,18 @@ type model struct {
 	// workflow is the checklist block for the current turn, if the workflow
 	// tool created one. It lives in the transcript like any other block and
 	// is updated in place until the next turn starts.
-	workflow       *workflowBlock
+	workflow *workflowBlock
 	// streamText and streamReasoning are the blocks the current request is
 	// growing as text arrives. streamText is dropped when the response's own
 	// text block arrives; streamReasoning is reused, because a reasoning
 	// summary is shown nowhere else.
 	streamText      *streamBlock
 	streamReasoning *streamBlock
-	turn           turnStats
-	approval       *approvalState
-	quitting       bool
-	quitPending    bool
-	persistenceErr error
+	turn            turnStats
+	approval        *approvalState
+	quitting        bool
+	quitPending     bool
+	persistenceErr  error
 
 	// cancel for the currently in-flight Send, if any.
 	sendCancel      context.CancelFunc
