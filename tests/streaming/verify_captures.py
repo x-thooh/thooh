@@ -184,6 +184,30 @@ def go_changes_between(base, head):
     return [line for line in out.stdout.splitlines() if line.strip()]
 
 
+REPORT = Path(__file__).resolve().parents[2] / "docs" / "streaming-test-report.md"
+CLAIM = re.compile(r"全部八张图由 `([0-9a-f]{7}(?:-dirty)?)` 的 `thooh` 生成")
+
+
+def check_report_claim(version):
+    """报告里「八张图由 X 生成」必须与抓屏实际版本一致。
+
+    审计抓到过这一处：文件是 4bf0665，报告正文还写着 fb5bde6。版本号是追溯抓屏
+    的唯一线索，正文与文件对不上，整份报告的可信度就没了——所以让它自动判。
+    """
+    if version is None or not REPORT.is_file():
+        return 0
+    match = CLAIM.search(REPORT.read_text(encoding="utf-8"))
+    if match is None:
+        print(f"FAIL {REPORT.name}: 找不到「全部八张图由 X 生成」这句声明")
+        return 1
+    claimed = match.group(1)
+    if claimed != version:
+        print(f"FAIL 报告声称抓屏出自 {claimed}，实际是 {version}——同步更新报告")
+        return 1
+    print(f"PASS 报告声明与实际抓屏版本一致: {version}")
+    return 0
+
+
 def git_head():
     """仓库当前 HEAD 的短 sha；不是 git 仓库或没有提交时返回 None。"""
     root = Path(__file__).resolve().parents[2]
@@ -246,12 +270,13 @@ def main():
     failures += version_failures
     if version_failures == 0:
         print(f"PASS 抓屏版本一致: {version}（{len(capture_files)} 张）")
+        failures += check_report_claim(version)
 
     print()
     if failures:
         print(f"{failures} 项断言未通过")
         return 1
-    print(f"全部 {len(CHECKS) + len(ORDER_CHECKS) + 1} 项断言通过")
+    print(f"全部 {len(CHECKS) + len(ORDER_CHECKS) + 2} 项断言通过")
     return 0
 
 

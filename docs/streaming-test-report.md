@@ -55,16 +55,20 @@ ERROR test  .harness/deliverables/artifacts/test.json:1  TST007 证据 commit 'c
 delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落在
 `tests/streaming/captures/<场景>.txt`，可直接打开核对（含网关收到的请求序列）。
 
-**抓屏取自哪个二进制**：全部八张图由 `fb5bde6` 的 `thooh` 生成，每张首屏都带
-`fb5bde6` 版本行，可直接核对图对应的是哪份代码。`verify_captures.py` 现在会校验
-八张图同源、且与仓库 HEAD 一致，不一致直接 FAIL（以前只发 WARN，所以漂移过）。
+**抓屏取自哪个二进制**：全部八张图由 `d236cbf` 的 `thooh` 生成，每张首屏都带
+`d236cbf` 版本行。`verify_captures.py` 会校验八张图同源、且该提交到 HEAD 之间没有
+非测试 `.go` 改动，否则直接 FAIL（以前只发 WARN，所以漂移过）。
 
 这批图的来历（初版 + 三次重跑），按时间顺序记在这里，免得再被当成「拿旧图当证据」：
 1. 初版 `2784f52-dirty`（P1-1/P1-2 修复之前），被审计指出后作废；
 2. 第 1 次重跑：`caebc4c`；
 3. 第 2 次重跑：`236d2a6` 修了 P1-3（`events.go` 变了），按 `54522f2`；
 4. 第 3 次重跑：`6c660fa` 改了 provider 的 `DeltaReset` 时机；
-5. 第 4 次重跑：`fb5bde6` 修了 P1-4（答案与思考交错时答案渲染两遍），按当前 HEAD。
+5. 第 4 次重跑：`fb5bde6` 修了 P1-4（答案与思考交错时答案渲染两遍）；
+6. 第 5 次重跑：`d236cbf`（P1-5 之后再无 Go 改动，但为消除「抓屏版本 vs HEAD」的
+   歧义，直接按 HEAD 重跑一次）。
+
+注意：上面列的是**历史提交**，当前八张图的版本行一律是 `d236cbf`。两者不要混看。
 
 **不要用「二进制等价」去省这一步**——P1-3 正是这么漏掉的；而且 provider 层改动
 同样会改变抓屏行为（P2-1 的修复就体现在 steer 场景里）。
@@ -73,7 +77,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 | --- | --- | --- | --- |
 | 思考边产生边显示 | `scenarios.sh frames` | `t+1` 无思考块 → `t+2` 出现 `思考-甲乙丙` 且 spinner 仍 `· 2s` → `t+3` 切到答案并 `● ready` | 通过 |
 | 流式中 esc 取消 | `scenarios.sh cancel` | `before-esc` 有思考块 + `· 3s`；`after-esc` 保留已流出内容 + `· turn canceled` + `● ready` | 通过：已流出文本保留，不卡死。**但抓屏只拍到 `after-esc` 一帧**，证明不了「取消后的答案在下一轮之后仍在」——这由 `TestCancelledTurnPartialAnswerSurvivesTheNextTurn` 守住（P1-5 修复前 FAIL） |
-| 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`。块序（`captures/steer.txt`，`fb5bde6`）：`[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` → `[第2次请求]思考` → `[第2次请求]答案`，两份答案都在，轮 1 思考留在原位 | 通过（早先会清空轮 1 思考，已由 P2-1 / `6c660fa` 修复） |
+| 流式中 ↩ steer | `scenarios.sh steer` | `· steering current turn`。块序（`captures/steer.txt`，`d236cbf`）：`[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` → `[第2次请求]思考` → `[第2次请求]答案`，两份答案都在，轮 1 思考留在原位 | 通过（早先会清空轮 1 思考，已由 P2-1 / `6c660fa` 修复） |
 | 流式中 ctrl+↩ queue | `scenarios.sh queue` | `· queued next: 排队的第四条` → 轮次结束才 `· starting queued follow-up` → 第二轮开始 | 通过 |
 | 纯工具轮次（有 reasoning 无 text） | `scenarios.sh tool-turn` | 第 1 次请求只回 reasoning + `function_call`（`response.completed.output` 里没有任何 message/text）。修复后的抓屏（`captures/tool-turn.txt`）块序为：`先看目录-甲乙`（轮 1 思考）→ `· Ran echo fake-tool-output <1s` → `[第2次请求]思考` → 答案，末尾 `✓ Done · 1 tool · 6s`。**没有空流式块、没有把工具 JSON 当答案**，且轮 1 思考留在工具回执之前（P1-2 修复前它会被轮 2 覆盖/错位） | 通过 |
 | 重试 DeltaReset | `scenarios.sh retry` | 网关 `request#1` 吐 3 个 reasoning delta 后断流 → `request#2`；视图只有 `[第2次请求]思考` | 通过：第 1 轮残留被丢弃 |
@@ -125,7 +129,7 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 - 修法：`6c660fa` 改为只在 `attempt > 0` 时发。`openai` 与 `anthropic` 同步修。
   早先那版只在 TUI 侧加「块必须是最新块才复用」的守卫，只能治乱序（P1-2），治不了
   清空——因为 steer 只流出思考、还没有答案时，那个块确实是最新块。
-- 复现与验证：`scenarios.sh steer`（抓屏 `captures/steer.txt`，`fb5bde6`）块序为
+- 复现与验证：`scenarios.sh steer`（抓屏 `captures/steer.txt`，`d236cbf`）块序为
   `[第1次请求]思考` → `· steering current turn` → `[第1次请求]答案` →
   `[第2次请求]思考` → `[第2次请求]答案`；provider 层由
   `TestComplete_EmitsResetOnlyOnRetry`（503 后重试，reset 恰好 1 次）与
