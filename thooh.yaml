@@ -20,3 +20,16 @@ model: group/thooh
 
 features:
   prompt_caching: false
+  mcp: true
+
+mcp:
+  servers:
+    magpie:
+      url: http://127.0.0.1:3425/mcp/magpie/hub/thooh
+      description: magpie tool hub（Library 为 thooh 开启的服务器工具，惰性发现）
+      # exposure 默认 lazy：mcp_search 发现后注册
+    codegraph:
+      command: codegraph
+      args: [serve, --mcp]
+      description: 符号与调用路径索引，read 等价返回相关符号源码
+      exposure: direct
