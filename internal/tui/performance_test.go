@@ -72,3 +72,33 @@ func BenchmarkStreamRefreshLargeTranscript(b *testing.B) {
 		m.refreshViewport()
 	}
 }
+
+// The previous benchmark measured refreshViewport alone. What the success
+// criterion actually asks for is the cost of *one streamed delta* in a long
+// session — the full appendStreamText path (block lookup, invalidate, refresh).
+// Measured at 100/1000/5000 blocks to show how it scales with scrollback.
+func benchmarkStreamDelta(b *testing.B, blocks int) {
+	var seeded []block
+	for i := 0; i < blocks; i++ {
+		seeded = append(seeded, textBlock{text: fmt.Sprintf("Completed repository task %d with focused checks and review.", i)})
+	}
+	m := model{
+		width:    100,
+		blocks:   seeded,
+		viewport: viewport.New(viewport.WithWidth(100), viewport.WithHeight(40)),
+	}
+	live := &streamBlock{muted: true}
+	m.blocks = append(m.blocks, live)
+	m.streamReasoning = live
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		// One 64-byte chunk, the unit the agent emits (streamChunkBytes).
+		m.appendStreamText(&m.streamReasoning, true, "思考文本片段共六十四字节宽度用来模拟一次 delta 的负载")
+	}
+}
+
+func BenchmarkStreamDelta_100Blocks(b *testing.B)  { benchmarkStreamDelta(b, 100) }
+func BenchmarkStreamDelta_1000Blocks(b *testing.B) { benchmarkStreamDelta(b, 1000) }
+func BenchmarkStreamDelta_5000Blocks(b *testing.B) { benchmarkStreamDelta(b, 5000) }

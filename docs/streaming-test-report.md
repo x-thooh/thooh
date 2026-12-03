@@ -127,13 +127,23 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 - 位置：`internal/tui/layout.go:102` `refreshViewport` 是 O(块数)；`internal/agent/delta.go:13`
   `streamChunkBytes = 64`，即每 64 字节一次重绘。
-- 量化：400 块 0.52ms、2000 块 2.28ms、10000 块 11.3ms（每次 6MB 分配）。
-  1 万块时单次刷新占 60fps 帧预算（16.7ms）的 68%。
-- 复现：`go test ./internal/tui -run '^$' -bench StreamRefreshLargeTranscript -benchtime 20x`
+- 量化（**一次 delta 的完整路径**，即 `appendStreamText`：块查找 → 失效缓存 → 重绘）：
+  100 块 0.30ms、1000 块 1.40ms、**5000 块 6.0ms**（3.0MB/次分配）。
+  5000 块时单次 delta 占 60fps 帧预算（16.7ms）的 36%；1 万块约 12ms，逼近整帧。
+- 只测 `refreshViewport` 一个函数时是 400/2000/10000 块 = 0.52/2.28/11.3ms——那
+  是下面这条窄口径基准，不含 delta 路径的其余开销，回答不了「每 delta 重绘耗时」。
+- 复现：
+  ```bash
+  go test ./internal/tui -run '^$' -bench 'StreamDelta_' -benchtime 30x
+  go test ./internal/tui -run '^$' -bench StreamRefreshLargeTranscript -benchtime 20x
+  ```
 - 为什么不修：`m.rendered` 已缓存各块渲染结果，剩余成本是每帧拼接整段字符串 +
   `SetContent`。可行优化是增量追加（只拼新增尾部），但那要求 viewport 支持 append
-  语义、且滚动锚点要重算，属于渲染层重构；当前在真实会话（几百块）下 0.5ms 无感，
-  先留基准让数字被门禁盯住，等真出现长会话卡顿再改。
+  语义、且滚动锚点要重算，属于渲染层重构。
+- 判断依据（不再笼统说「无感」）：100 块 0.30ms 确实无感；1000 块 1.40ms 仍在预算内
+  （8%）；**5000 块 6.0ms 已占 36%**，此时连续 delta 会出现可感知的发涩。本轮的取舍
+  是「先把数字量出来并留成基准」，因为优化要动渲染层；等真实会话真的过千块再改，
+  届时用 `-bench StreamDelta_` 验证收益。
 
 ### P2-3 同一响应内「答案→再思考」时块顺序按首次出现排
 
