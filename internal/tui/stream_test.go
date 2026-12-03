@@ -78,7 +78,16 @@ func TestPartialStreamSurvivesAFailedTurn(t *testing.T) {
 	if len(m.blocks) != 1 {
 		t.Fatalf("blocks = %d, want the partial text: %#v", len(m.blocks), m.blocks)
 	}
-	if got := m.blocks[0].(*streamBlock).text; !strings.Contains(got, "half an ans") {
+	// The partial text may be a live streamBlock (mid-turn) or, after
+	// finishStream, a sealed textBlock — what matters is that the text survives.
+	var got string
+	switch b := m.blocks[0].(type) {
+	case *streamBlock:
+		got = b.text
+	case textBlock:
+		got = b.text
+	}
+	if !strings.Contains(got, "half an ans") {
 		t.Fatalf("partial text = %q", got)
 	}
 }
@@ -287,5 +296,28 @@ func TestInterleavedAnswerAndReasoningRendersAnswerOnce(t *testing.T) {
 	}
 	if got := strings.Count(m.viewport.View(), "FIRST"); got != 1 {
 		t.Fatalf("answer text rendered %d times, want exactly 1", got)
+	}
+}
+
+// A cancelled or failed turn keeps its partial answer because that text is the
+// only copy of it (finishStream's own contract). The next turn's final text must
+// not sweep it away: dropStreamText may only remove the *current* turn's answer
+// fragments, never a previous turn's leftover.
+func TestCancelledTurnPartialAnswerSurvivesTheNextTurn(t *testing.T) {
+	m := makeTestModel()
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "T1-think"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "T1-PARTIAL-ANSWER"})
+	m.finishStream() // what sendResultMsg does on esc / provider failure
+
+	m.handleEvent(agent.Event{Kind: agent.EventReasoningDelta, Text: "T2-think"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantDelta, Text: "T2-stream"})
+	m.handleEvent(agent.Event{Kind: agent.EventAssistantText, Text: "T2-FINAL"})
+	m.handleEvent(agent.Event{Kind: agent.EventDone})
+
+	if got := strings.Count(m.viewport.View(), "T1-PARTIAL-ANSWER"); got != 1 {
+		t.Fatalf("turn 1's partial answer rendered %d times, want exactly 1", got)
+	}
+	if got := strings.Count(m.viewport.View(), "T2-FINAL"); got != 1 {
+		t.Fatalf("turn 2's answer rendered %d times, want exactly 1", got)
 	}
 }

@@ -325,7 +325,37 @@ func (m *model) dropStreamText() {
 func (m *model) finishStream() {
 	m.streamText = nil
 	m.streamReasoning = nil
+	m.sealAnswerBlocks()
 	m.sweepEmptyStreamBlocks()
+}
+
+// sealAnswerBlocks turns the answer fragments streamed during the turn just
+// ended into permanent blocks.
+//
+// A cancelled or failed turn keeps its partial answer because that text is the
+// only copy of it. Leaving it as a streamBlock would make the next turn's
+// dropStreamText sweep it away — that function has to clear *all* answer
+// fragments of the current turn (one response can interleave text → reasoning →
+// text), and it cannot tell this turn's from the last one's. Sealing at the end
+// of the turn removes the ambiguity: what survives to the next turn is plain
+// content, not a streaming block.
+func (m *model) sealAnswerBlocks() {
+	first := -1
+	for i, b := range m.blocks {
+		sb, ok := b.(*streamBlock)
+		if !ok || sb.muted || sb.text == "" {
+			continue
+		}
+		m.blocks[i] = textBlock{text: sb.text}
+		if first < 0 {
+			first = i
+		}
+	}
+	if first < 0 {
+		return
+	}
+	m.invalidateRenderedFrom(first)
+	m.refreshViewport()
 }
 
 func (m *model) sweepEmptyStreamBlocks() {
