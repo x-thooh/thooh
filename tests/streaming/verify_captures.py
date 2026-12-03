@@ -13,6 +13,7 @@
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -136,7 +137,34 @@ def check_versions(files):
         for name, version in sorted(versions.items()):
             print(f"       {name}: {version}")
         failures += 1
-    return failures, (distinct[0] if len(distinct) == 1 else None)
+        return failures, None
+
+    # 与仓库 HEAD 比对：八张图同源还不够，它们必须就是当前代码跑出来的。
+    # 这一条以前只写进文档、没有实现，于是「图是 fb5bde6、HEAD 是 bd387e6」也能过。
+    head = git_head()
+    version = distinct[0] if distinct else None
+    if head is None:
+        print("FAIL 读不到 git HEAD，无法判断抓屏是否对应当前代码")
+        return failures + 1, version
+    if version is not None and version != head:
+        print(f"FAIL 抓屏版本 {version} 与仓库 HEAD {head} 不一致——用当前 HEAD 重跑 scenarios.sh")
+        return failures + 1, version
+    return failures, version
+
+
+def git_head():
+    """仓库当前 HEAD 的短 sha；不是 git 仓库或没有提交时返回 None。"""
+    root = Path(__file__).resolve().parents[2]
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
+            check=False, capture_output=True, text=True,
+        )
+    except OSError:
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
 
 
 def main():
