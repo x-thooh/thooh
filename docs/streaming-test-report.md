@@ -7,10 +7,15 @@
 所有结论都可用仓库内脚本复跑：
 
 ```bash
-./tests/streaming/scenarios.sh frames|cancel|steer|queue|retry|retry-answer|fallback
+python3 tests/streaming/verify_captures.py   # 核对抓屏是否支撑下面每一条结论
+./tests/streaming/scenarios.sh frames|cancel|steer|queue|retry|retry-answer|fallback|tool-turn
 python3 tests/evidence_bench.py
 go test ./internal/llm/... ./internal/agent/ ./internal/tui/
 ```
+
+`verify_captures.py` 把下面「覆盖面」每一项结论写成断言（8 个场景 + 2 条块顺序，
+共 10 项）：全 PASS 才返回 0，缺哪条标记会直接指出。它已接进 `just selftest`，
+因此也在 `just check` 的门禁链里自动跑——结论不靠散文，靠一条命令。
 
 ## 基线
 
