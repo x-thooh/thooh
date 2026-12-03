@@ -128,6 +128,10 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
   `[第2次请求]思考` → `[第2次请求]答案`；provider 层由
   `TestComplete_EmitsResetOnlyOnRetry`（503 后重试，reset 恰好 1 次）与
   `TestComplete_NoResetWhenFirstAttemptSucceeds`（首发成功，reset 0 次）钉住。
+- 为什么不修（已修完，不再动）：修复方式是「只在 attempt > 0 时发 reset」，代价是
+  provider 层多一个计数器；不改 TUI 侧语义，因为 reset 的「原地清空」对真正的重试
+  仍是必需的。更彻底的方案是给 DeltaReset 带上「是否同一请求」的语义，但那要动
+  provider→agent→TUI 三层契约，收益不抵风险。
 
 ### P2-2 长会话下每个 delta 重绘整个转录
 
@@ -151,14 +155,20 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
   是「先把数字量出来并留成基准」，因为优化要动渲染层；等真实会话真的过千块再改，
   届时用 `-bench StreamDelta_` 验证收益。
 
-### P2-3 同一响应内「答案→再思考」时块顺序按首次出现排
+### P2-3（已过期）同一响应内「答案→再思考」的块顺序
 
-- 位置：`internal/tui/events.go:271` `appendStreamText` 每 kind 一个累积块，位置由首次
-  出现决定。
-- 复现：真机 gpt-5 回答里出现过 `## 思考` 落在 muted 思考块**内部**（reasoning summary
-  中途转 answer 又转回 reasoning）。
-- 为什么不修：改成「每次 kind 切换新开一块」会让答案分段时残留未渲染的重复文本
-  （已实测），代价比收益大。内容不丢不重，只是阅读顺序不严格按时间。
+- 位置：`internal/tui/events.go:271` `appendStreamText`。
+- 原先的现象：块按 kind **首次出现**排，真机 gpt-5 回答里出现过 `## 思考` 落在
+  muted 思考块内部（reasoning summary 中途转 answer 又转回 reasoning）。
+- 现状（本条已不成立）：`appendStreamText` 的「块必须是最新块才复用」守卫（P1-2）
+  使每次 kind 切换都新开一块，块序因此回到时间序。实测 text→reasoning→text 得到
+  `block[0] false "A"` / `block[1] true "R"` / `block[2] false "B"`。
+- 复现命令（落库测试，不再是回忆）：
+  ```bash
+  go test ./internal/tui -run TestInterleavedAnswerAndReasoningRendersAnswerOnce -v
+  ```
+  该用例同时守住 P1-4：最终答案块到达时，所有答案流式块都必须被清掉（否则答案渲染两遍）。
+- 为什么不修：已无需修——原现象被 P1-2/P1-4 的修复顺带消除，本条留作历史记录。
 
 ## P3（记录，暂不处理）
 
@@ -176,6 +186,8 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 
 - 位置：`internal/llm/openai/codex.go:132` `retry.ReadAllIdle` 把整个 SSE 读进内存后才
   `parseCodexStream`。
+- 复现：`go test ./internal/llm/openai -run TestCodexCompleteNeverCallsOnDelta -v`
+  —— 该用例断言 Codex 路径即使传入 `OnDelta` 也一次不触发，即「整包缓冲、无法边流边显示」。
 - 为什么不修：改成边读边发 delta 要重写 `retry` 的失败重试契约（现在重试以「整包 body」
   为单位），属于传输层改动，out of scope。
 
@@ -186,6 +198,8 @@ delta（0.6s/片）以留出交互窗口。下表每一行的原始输出都落�
 - 复现：`go test ./internal/llm/chatcompletions ./internal/llm/google -run OnDelta -v`
   —— 两条用例断言传入 `OnDelta` 后调用次数为 0。
 - 同 P3-1/P3-2 的根因：没有流式传输。目标已把「重写这两家传输层」划出范围。
+- 为什么不修：要显示思考必须先把两家适配器改成 SSE 增量解析（含重试契约重写），
+  属于传输层改动，被目标边界明确排除；本轮只做「证明当前确实不吐 delta」的守卫测试。
 
 ### P3-4 `just fix` 在「新增文件后索引不一致」时无法自愈
 

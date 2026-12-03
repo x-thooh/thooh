@@ -146,6 +146,7 @@ selftest:
     python3 tests/commit_msg.py
     python3 tests/evidence_bench.py
     python3 tests/streaming/verify_captures.py
+    python3 tests/streaming/verify_report.py
 
 # Head-over-head comparison: ERROR counts of HEAD~1 vs this round
 round:
